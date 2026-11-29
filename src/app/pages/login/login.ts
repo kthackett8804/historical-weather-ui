@@ -60,9 +60,6 @@ import { ValidationService } from '../../services/validation.service';
           <button data-auth-login type="button" (click)="loginWithAuth0()">
             Log in with Auth0
           </button>
-          <button data-auth-signup type="button" (click)="signUpWithAuth0()">
-            Sign up with Auth0
-          </button>
           <button data-show-register type="button" (click)="showRegistration()">
             Create an email/password account
           </button>
@@ -210,10 +207,6 @@ export class Login {
 
   protected loginWithAuth0(): void {
     this.auth.startAuth0Login();
-  }
-
-  protected signUpWithAuth0(): void {
-    this.auth.startAuth0Signup();
   }
 
   protected logout(): void {

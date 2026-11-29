@@ -148,15 +148,20 @@ export class ApiAuthService {
     );
   }
 
-  startAuth0Login(): void {
-    this.auth0.loginWithRedirect();
-  }
+startAuth0Login(): void {
+  console.log('Starting Auth0 login');
+  this.error.next(null);
 
-  startAuth0Signup(): void {
-    this.auth0.loginWithRedirect({
-      authorizationParams: { screen_hint: 'signup' },
-    });
-  }
+  this.auth0.loginWithRedirect({
+    authorizationParams: {
+      prompt: 'login',
+    },
+  }).subscribe({
+    error: (error) => {
+      console.error('Auth0 redirect error:', error);
+    },
+  });
+}
 
   logout(): Observable<MessageResponse> {
     return this.track(
