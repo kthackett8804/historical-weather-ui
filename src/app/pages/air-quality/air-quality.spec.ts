@@ -8,17 +8,35 @@ import { AirQuality } from './air-quality';
 describe('AirQuality', () => {
   let apiServiceSpy: {
     getAirQualityReadings: ReturnType<typeof vi.fn>;
+    getAirQualityReading: ReturnType<typeof vi.fn>;
     createAirQualityReading: ReturnType<typeof vi.fn>;
+    updateAirQualityReading: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
     apiServiceSpy = {
-      getAirQualityReadings: vi.fn().mockReturnValue(of({
-        air_quality_readings: [{ _id: 'reading-1', type: 'pollutant', name: 'PM2.5', value: 12.5 }],
-      })),
-      createAirQualityReading: vi.fn().mockReturnValue(of({
-        air_quality_reading: { _id: 'reading-2', type: 'index', name: 'us-epa-index', value: 2 },
-      })),
+      getAirQualityReadings: vi.fn().mockReturnValue(
+        of({
+          air_quality_readings: [
+            { _id: 'reading-1', type: 'pollutant', name: 'PM2.5', value: 12.5 },
+          ],
+        }),
+      ),
+      getAirQualityReading: vi.fn().mockReturnValue(
+        of({
+          air_quality_reading: { _id: 'reading-1', type: 'pollutant', name: 'PM2.5', value: 12.5 },
+        }),
+      ),
+      createAirQualityReading: vi.fn().mockReturnValue(
+        of({
+          air_quality_reading: { _id: 'reading-2', type: 'index', name: 'us-epa-index', value: 2 },
+        }),
+      ),
+      updateAirQualityReading: vi.fn().mockReturnValue(
+        of({
+          message: 'Air-quality reading updated successfully',
+        }),
+      ),
     };
 
     await TestBed.configureTestingModule({
@@ -75,5 +93,44 @@ describe('AirQuality', () => {
     expect(fixture.nativeElement.querySelector('.form-feedback')?.textContent).toContain(
       'Reading saved.',
     );
+  });
+
+  it('updates an open reading detail view after saving its edits', () => {
+    const fixture = TestBed.createComponent(AirQuality);
+    fixture.detectChanges();
+
+    const viewButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'View Details');
+    viewButton?.click();
+    fixture.detectChanges();
+
+    const editButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Edit');
+    editButton?.click();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as {
+      editName: string;
+      editValue: string;
+    };
+    component.editName = 'PM10';
+    component.editValue = '20';
+    fixture.detectChanges();
+    (
+      fixture.nativeElement.querySelector(
+        'section[aria-labelledby="edit-reading-title"] form',
+      ) as HTMLFormElement
+    ).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+
+    expect(apiServiceSpy.updateAirQualityReading).toHaveBeenCalledWith('weather-1', 'reading-1', {
+      type: 'pollutant',
+      name: 'PM10',
+      value: 20,
+    });
+    expect(fixture.nativeElement.textContent).toContain('Name: PM10');
+    expect(fixture.nativeElement.textContent).toContain('Value: 20');
   });
 });

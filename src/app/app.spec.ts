@@ -81,6 +81,6 @@ describe('App', () => {
 
     expect(router.url).toBe('/login');
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-auth-login]')).toBeTruthy();
-    expect((fixture.nativeElement as HTMLElement).querySelector('[data-auth-signup]')).toBeTruthy();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-show-register]')).toBeTruthy();
   });
 });

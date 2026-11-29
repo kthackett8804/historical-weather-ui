@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import type { WeatherRecord, WeatherReview } from '../../models';
+import type { UpdateWeatherReviewRequest, WeatherRecord, WeatherReview } from '../../models';
 import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-weather-details',
-  imports: [RouterLink],
+  imports: [FormsModule, RouterLink],
   template: `
     <section aria-labelledby="details-title">
       <h1 id="details-title">Weather Details</h1>
@@ -28,7 +29,9 @@ import { ApiService } from '../../services/api.service';
         </dl>
         <nav aria-label="Related weather details">
           <a [routerLink]="['/weather', record._id, 'air-quality']">Air quality</a>
-          <a [routerLink]="['/weather', record._id, 'astronomical-events']"> Astronomical events </a>
+          <a [routerLink]="['/weather', record._id, 'astronomical-events']">
+            Astronomical events
+          </a>
         </nav>
       } @else {
         <p role="status">
@@ -48,6 +51,48 @@ import { ApiService } from '../../services/api.service';
               <li>
                 <h3>{{ review.username }} · {{ review.rating }} / 5</h3>
                 <p>{{ review.comment }}</p>
+                <div class="review-actions">
+                  <button type="button" (click)="startEdit(review)" [disabled]="updating()">
+                    Edit review
+                  </button>
+                  <button
+                    type="button"
+                    (click)="deleteReview(review)"
+                    [disabled]="deletingReviewId() === review._id"
+                  >
+                    {{ deletingReviewId() === review._id ? 'Deleting...' : 'Delete review' }}
+                  </button>
+                </div>
+                @if (editingReviewId() === review._id) {
+                  <form class="edit-review-form" (submit)="updateReview($event)">
+                    <label [for]="'edit-rating-' + review._id">Rating</label>
+                    <select
+                      [id]="'edit-rating-' + review._id"
+                      [(ngModel)]="editRating"
+                      name="edit-rating"
+                      required
+                    >
+                      <option value="1">1 star</option>
+                      <option value="2">2 stars</option>
+                      <option value="3">3 stars</option>
+                      <option value="4">4 stars</option>
+                      <option value="5">5 stars</option>
+                    </select>
+                    <label [for]="'edit-comment-' + review._id">Review</label>
+                    <textarea
+                      [id]="'edit-comment-' + review._id"
+                      [(ngModel)]="editComment"
+                      name="edit-comment"
+                      rows="4"
+                      required
+                    ></textarea>
+                    <div class="review-actions">
+                      <button type="submit" [disabled]="updating()">Save changes</button>
+                      <button type="button" (click)="cancelEdit()">Cancel</button>
+                    </div>
+                    <p role="status">{{ editFeedback() }}</p>
+                  </form>
+                }
               </li>
             }
           </ul>
@@ -145,6 +190,12 @@ export class WeatherDetails implements OnInit {
   protected rating = '';
   protected reviewText = '';
   protected feedback = signal('');
+  protected updating = signal(false);
+  protected deletingReviewId = signal<string | null>(null);
+  protected editingReviewId = signal<string | null>(null);
+  protected editRating = '';
+  protected editComment = '';
+  protected editFeedback = signal('');
 
   ngOnInit(): void {
     this.weatherId = this.route.snapshot.paramMap.get('id');
@@ -159,7 +210,7 @@ export class WeatherDetails implements OnInit {
       error: (error: unknown) => {
         this.error.set(
           error instanceof HttpErrorResponse
-            ? error.error?.message ?? 'Unable to load this weather record.'
+            ? (error.error?.message ?? 'Unable to load this weather record.')
             : 'Unable to load this weather record.',
         );
         this.loading.set(false);
@@ -170,7 +221,7 @@ export class WeatherDetails implements OnInit {
       error: (error: unknown) => {
         this.feedback.set(
           error instanceof HttpErrorResponse
-            ? error.error?.message ?? 'Unable to load reviews.'
+            ? (error.error?.message ?? 'Unable to load reviews.')
             : 'Unable to load reviews.',
         );
       },
@@ -188,14 +239,11 @@ export class WeatherDetails implements OnInit {
   protected submitReview(event: Event): void {
     event.preventDefault();
 
-    if (!this.rating || !this.reviewText.trim()) {
+    if (!this.weatherId || !this.rating || !this.reviewText.trim()) {
       this.feedback.set('Enter a rating and review to continue.');
       return;
     }
 
-    if (!this.weatherId) return;
-
-    this.feedback.set('');
     this.api
       .createWeatherReview(this.weatherId, {
         rating: Number(this.rating),
@@ -204,17 +252,89 @@ export class WeatherDetails implements OnInit {
       .subscribe({
         next: (response) => {
           this.reviews.update((reviews) => [...reviews, response.weather_review]);
-          this.feedback.set('Your review was submitted.');
           this.rating = '';
           this.reviewText = '';
+          this.feedback.set('Review submitted successfully.');
         },
         error: (error: unknown) => {
           this.feedback.set(
             error instanceof HttpErrorResponse
-              ? error.error?.message ?? 'Unable to submit your review.'
-              : 'Unable to submit your review.',
+              ? (error.error?.message ?? 'Unable to submit the review.')
+              : 'Unable to submit the review.',
           );
         },
       });
+  }
+
+  protected startEdit(review: WeatherReview): void {
+    this.editingReviewId.set(review._id);
+    this.editRating = String(review.rating);
+    this.editComment = review.comment;
+    this.editFeedback.set('');
+  }
+
+  protected cancelEdit(): void {
+    this.editingReviewId.set(null);
+    this.editRating = '';
+    this.editComment = '';
+    this.editFeedback.set('');
+  }
+
+  protected updateReview(event: Event): void {
+    event.preventDefault();
+    const reviewId = this.editingReviewId();
+
+    if (!this.weatherId || !reviewId || !this.editRating || !this.editComment.trim()) {
+      this.editFeedback.set('Enter a rating and review to continue.');
+      return;
+    }
+
+    const request: UpdateWeatherReviewRequest = {
+      rating: Number(this.editRating),
+      comment: this.editComment.trim(),
+    };
+    this.updating.set(true);
+
+    this.api.updateWeatherReview(this.weatherId, reviewId, request).subscribe({
+      next: () => {
+        this.reviews.update((reviews) =>
+          reviews.map((review) => (review._id === reviewId ? { ...review, ...request } : review)),
+        );
+        this.updating.set(false);
+        this.cancelEdit();
+        this.feedback.set('Review updated successfully.');
+      },
+      error: (error: unknown) => {
+        this.editFeedback.set(
+          error instanceof HttpErrorResponse
+            ? (error.error?.message ?? 'Unable to update the review.')
+            : 'Unable to update the review.',
+        );
+        this.updating.set(false);
+      },
+    });
+  }
+
+  protected deleteReview(review: WeatherReview): void {
+    if (!this.weatherId || !confirm('Are you sure you want to delete this review?')) {
+      return;
+    }
+
+    this.deletingReviewId.set(review._id);
+    this.api.deleteWeatherReview(this.weatherId, review._id).subscribe({
+      next: () => {
+        this.reviews.update((reviews) => reviews.filter((item) => item._id !== review._id));
+        this.deletingReviewId.set(null);
+        this.feedback.set('Review deleted successfully.');
+      },
+      error: (error: unknown) => {
+        this.deletingReviewId.set(null);
+        this.feedback.set(
+          error instanceof HttpErrorResponse
+            ? (error.error?.message ?? 'Unable to delete the review.')
+            : 'Unable to delete the review.',
+        );
+      },
+    });
   }
 }

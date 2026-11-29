@@ -35,6 +35,26 @@ describe('ApiService', () => {
     request.flush({ data: [], page: 2, per_page: 10, total_pages: 0, total_count: 0 });
   });
 
+  it('keeps date and zero-temperature filters when requesting weather records', () => {
+    service
+      .getWeatherRecords({
+        date_from: '2026-01-01',
+        date_to: '2026-01-31',
+        min_temp_celsius: 0,
+        max_temp_fahrenheit: 32,
+      })
+      .subscribe();
+
+    const request = httpTestingController.expectOne(
+      (req) => req.url === '/api/v1.0/global-weather-data',
+    );
+    expect(request.request.params.get('date_from')).toBe('2026-01-01');
+    expect(request.request.params.get('date_to')).toBe('2026-01-31');
+    expect(request.request.params.get('min_temp_celsius')).toBe('0');
+    expect(request.request.params.get('max_temp_fahrenheit')).toBe('32');
+    request.flush({ data: [], page: 1, per_page: 20, total_pages: 0, total_count: 0 });
+  });
+
   it('posts the supplied typed review to its weather record', () => {
     service
       .createWeatherReview('record/1', {
@@ -123,32 +143,42 @@ describe('ApiService', () => {
     service.updateFavourite('user-1', 'favourite-1', { preferred: true }).subscribe((response) => {
       expect(response.message).toBe('Favourite details updated successfully');
     });
-    httpTestingController.expectOne('/api/v1.0/users/user-1/favourites/favourite-1')
+    httpTestingController
+      .expectOne('/api/v1.0/users/user-1/favourites/favourite-1')
       .flush({ message: 'Favourite details updated successfully' });
 
-    service.updateComparisonArea('user-1', 'area-1', { label: 'New label' }).subscribe((response) => {
-      expect(response.message).toBe('Comparison area details updated successfully');
-    });
-    httpTestingController.expectOne('/api/v1.0/users/user-1/comparison-areas/area-1')
+    service
+      .updateComparisonArea('user-1', 'area-1', { label: 'New label' })
+      .subscribe((response) => {
+        expect(response.message).toBe('Comparison area details updated successfully');
+      });
+    httpTestingController
+      .expectOne('/api/v1.0/users/user-1/comparison-areas/area-1')
       .flush({ message: 'Comparison area details updated successfully' });
 
     service.updateWeatherReview('weather-1', 'review-1', { rating: 4 }).subscribe((response) => {
       expect(response.message).toBe('Review updated successfully');
     });
-    httpTestingController.expectOne('/api/v1.0/global-weather-data/weather-1/weather-reviews/review-1')
+    httpTestingController
+      .expectOne('/api/v1.0/global-weather-data/weather-1/weather-reviews/review-1')
       .flush({ message: 'Review updated successfully' });
 
-    service.updateAirQualityReading('weather-1', 'reading-1', { value: 10 }).subscribe((response) => {
-      expect(response.message).toBe('Air-quality reading updated successfully');
-    });
-    httpTestingController.expectOne('/api/v1.0/global-weather-data/weather-1/air-quality-readings/reading-1')
+    service
+      .updateAirQualityReading('weather-1', 'reading-1', { value: 10 })
+      .subscribe((response) => {
+        expect(response.message).toBe('Air-quality reading updated successfully');
+      });
+    httpTestingController
+      .expectOne('/api/v1.0/global-weather-data/weather-1/air-quality-readings/reading-1')
       .flush({ message: 'Air-quality reading updated successfully' });
 
-    service.updateAstronomicalEvent('weather-1', 'event-1', { event: 'sunset' })
+    service
+      .updateAstronomicalEvent('weather-1', 'event-1', { event: 'sunset' })
       .subscribe((response) => {
         expect(response.message).toBe('Astronomical event updated successfully');
       });
-    httpTestingController.expectOne('/api/v1.0/global-weather-data/weather-1/astronomical-events/event-1')
+    httpTestingController
+      .expectOne('/api/v1.0/global-weather-data/weather-1/astronomical-events/event-1')
       .flush({ message: 'Astronomical event updated successfully' });
   });
 });

@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { provideRouter, RouterLink } from '@angular/router';
 import { Weather } from './weather';
 
 describe('Weather', () => {
@@ -23,26 +24,35 @@ describe('Weather', () => {
     httpTestingController
       .expectOne((req) => req.url === '/api/v1.0/global-weather-data')
       .flush({
-      data: [
-        {
-          _id: 'weather-1',
-          location_name: 'Vancouver',
-          country: 'Canada',
-          last_updated: '2026-03-10',
-          condition_text: 'Partly cloudy',
-          temperature_celsius: 12,
-          precip_mm: 0.2,
-        },
-      ],
-      page: 1,
-      per_page: 10,
-      total_pages: 1,
-      total_count: 1,
+        data: [
+          {
+            _id: 'weather-1',
+            location_name: 'Vancouver',
+            country: 'Canada',
+            last_updated: '2026-03-10',
+            condition_text: 'Partly cloudy',
+            temperature_celsius: 12,
+            precip_mm: 0.2,
+          },
+        ],
+        page: 1,
+        per_page: 10,
+        total_pages: 1,
+        total_count: 1,
       });
     await fixture.whenStable();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Weather Explorer');
+    const routerLinks = fixture.debugElement.queryAll(By.directive(RouterLink));
+    const searchLink = routerLinks
+      .map((element) => element.injector.get(RouterLink))
+      .find((link) => link.urlTree?.toString() === '/weather/search');
+    const nearbyLink = routerLinks
+      .map((element) => element.injector.get(RouterLink))
+      .find((link) => link.urlTree?.toString() === '/weather/nearby');
+    expect(searchLink).toBeDefined();
+    expect(nearbyLink).toBeDefined();
     expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
       '1 weather record',
     );
@@ -53,17 +63,17 @@ describe('Weather', () => {
     expect(links[0]?.getAttribute('href')).toBe('/weather/weather-1');
   });
 
-  it('sends location and country filters to the API', async () => {
+  it('sends every selected filter to the API when the user applies filters', async () => {
     const fixture = TestBed.createComponent(Weather);
     fixture.detectChanges();
     httpTestingController
       .expectOne((req) => req.url === '/api/v1.0/global-weather-data')
       .flush({
-      data: [],
-      page: 1,
-      per_page: 10,
-      total_pages: 0,
-      total_count: 0,
+        data: [],
+        page: 1,
+        per_page: 10,
+        total_pages: 0,
+        total_count: 0,
       });
     fixture.detectChanges();
 
@@ -73,9 +83,23 @@ describe('Weather', () => {
     const country = fixture.nativeElement.querySelector('#country') as HTMLInputElement;
     country.value = 'Iceland';
     country.dispatchEvent(new Event('input'));
-    const sort = fixture.nativeElement.querySelector('#sort') as HTMLSelectElement;
-    sort.value = 'oldest';
-    sort.dispatchEvent(new Event('change'));
+    const dateFrom = fixture.nativeElement.querySelector('#date-from') as HTMLInputElement;
+    dateFrom.value = '2026-01-01';
+    dateFrom.dispatchEvent(new Event('input'));
+    const dateTo = fixture.nativeElement.querySelector('#date-to') as HTMLInputElement;
+    dateTo.value = '2026-01-31';
+    dateTo.dispatchEvent(new Event('input'));
+    const minimumCelsius = fixture.nativeElement.querySelector('#min-celsius') as HTMLInputElement;
+    minimumCelsius.value = '2.5';
+    minimumCelsius.dispatchEvent(new Event('input'));
+    const maximumFahrenheit = fixture.nativeElement.querySelector(
+      '#max-fahrenheit',
+    ) as HTMLInputElement;
+    maximumFahrenheit.value = '50';
+    maximumFahrenheit.dispatchEvent(new Event('input'));
+    const sortOrder = fixture.nativeElement.querySelector('#sort-order') as HTMLSelectElement;
+    sortOrder.value = 'asc';
+    sortOrder.dispatchEvent(new Event('change'));
     const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
@@ -85,9 +109,62 @@ describe('Weather', () => {
         req.url === '/api/v1.0/global-weather-data' &&
         req.params.get('location_name') === 'Reykjavik' &&
         req.params.get('country') === 'Iceland' &&
+        req.params.get('date_from') === '2026-01-01' &&
+        req.params.get('date_to') === '2026-01-31' &&
+        req.params.get('min_temp_celsius') === '2.5' &&
+        req.params.get('max_temp_fahrenheit') === '50' &&
+        req.params.get('sort_by') === 'date' &&
         req.params.get('order') === 'asc',
     );
     request.flush({ data: [], page: 1, per_page: 10, total_pages: 0, total_count: 0 });
     await fixture.whenStable();
+  });
+
+  it('loads the next page and keeps the current filters', () => {
+    const fixture = TestBed.createComponent(Weather);
+    fixture.detectChanges();
+    httpTestingController
+      .expectOne((req) => req.url === '/api/v1.0/global-weather-data')
+      .flush({ data: [], page: 1, per_page: 20, total_pages: 2, total_count: 21 });
+    fixture.detectChanges();
+
+    const buttons = fixture.nativeElement.querySelectorAll(
+      'button',
+    ) as NodeListOf<HTMLButtonElement>;
+    const nextPage = Array.from(buttons).find((button) => button.textContent?.trim() === 'Next');
+    expect(nextPage).toBeDefined();
+    nextPage?.click();
+
+    const request = httpTestingController.expectOne(
+      (req) =>
+        req.url === '/api/v1.0/global-weather-data' &&
+        req.params.get('page') === '2' &&
+        req.params.get('per_page') === '20',
+    );
+    request.flush({ data: [], page: 2, per_page: 20, total_pages: 2, total_count: 21 });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Page 2 of 2');
+  });
+
+  it('resets to the first page when the user changes how many records to show', () => {
+    const fixture = TestBed.createComponent(Weather);
+    fixture.detectChanges();
+    httpTestingController
+      .expectOne((req) => req.url === '/api/v1.0/global-weather-data')
+      .flush({ data: [], page: 1, per_page: 20, total_pages: 1, total_count: 1 });
+    fixture.detectChanges();
+
+    const recordsPerPage = fixture.nativeElement.querySelector('#per-page') as HTMLSelectElement;
+    recordsPerPage.value = '50';
+    recordsPerPage.dispatchEvent(new Event('change'));
+
+    const request = httpTestingController.expectOne(
+      (req) =>
+        req.url === '/api/v1.0/global-weather-data' &&
+        req.params.get('page') === '1' &&
+        req.params.get('per_page') === '50',
+    );
+    request.flush({ data: [], page: 1, per_page: 50, total_pages: 1, total_count: 1 });
   });
 });

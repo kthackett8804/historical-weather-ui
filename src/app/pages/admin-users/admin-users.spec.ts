@@ -7,15 +7,32 @@ import { AdminUsers } from './admin-users';
 describe('AdminUsers', () => {
   let apiServiceSpy: {
     getUsers: ReturnType<typeof vi.fn>;
+    getUser: ReturnType<typeof vi.fn>;
+    updateUser: ReturnType<typeof vi.fn>;
     updateUserRole: ReturnType<typeof vi.fn>;
     deleteUser: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
     apiServiceSpy = {
-      getUsers: vi.fn().mockReturnValue(of({
-        users: [{ _id: 'user-1', username: 'weather-user', email: 'user@example.com', role: 'user' }],
-      })),
+      getUsers: vi.fn().mockReturnValue(
+        of({
+          users: [
+            { _id: 'user-1', username: 'weather-user', email: 'user@example.com', role: 'user' },
+          ],
+        }),
+      ),
+      getUser: vi.fn().mockReturnValue(
+        of({
+          user: {
+            _id: 'user-1',
+            username: 'weather-user',
+            email: 'user@example.com',
+            role: 'user',
+          },
+        }),
+      ),
+      updateUser: vi.fn().mockReturnValue(of({ message: 'User details updated successfully' })),
       updateUserRole: vi.fn().mockReturnValue(of({ message: 'User role updated successfully' })),
       deleteUser: vi.fn().mockReturnValue(of({ message: 'User deleted successfully' })),
     };
@@ -45,18 +62,61 @@ describe('AdminUsers', () => {
     fixture.detectChanges();
 
     expect(apiServiceSpy.updateUserRole).toHaveBeenCalledWith('user-1', { role: 'admin' });
-    expect(fixture.nativeElement.textContent).toContain('Role updated.');
+    expect(fixture.nativeElement.textContent).toContain('User role updated.');
+  });
+
+  it('saves edited user details and shows the updated values', () => {
+    const fixture = TestBed.createComponent(AdminUsers);
+    fixture.detectChanges();
+
+    const viewButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'View');
+    viewButton?.click();
+    fixture.detectChanges();
+
+    const editButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Edit user');
+    editButton?.click();
+    fixture.detectChanges();
+
+    const username = fixture.nativeElement.querySelector('#edit-username') as HTMLInputElement;
+    const email = fixture.nativeElement.querySelector('#edit-email') as HTMLInputElement;
+    username.value = 'forecast-fan';
+    username.dispatchEvent(new Event('input'));
+    email.value = 'fan@example.com';
+    email.dispatchEvent(new Event('input'));
+    (fixture.nativeElement.querySelector('.user-details form') as HTMLFormElement).dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+
+    expect(apiServiceSpy.getUser).toHaveBeenCalledWith('user-1');
+    expect(apiServiceSpy.updateUser).toHaveBeenCalledWith('user-1', {
+      username: 'forecast-fan',
+      email: 'fan@example.com',
+    });
+    expect(fixture.nativeElement.textContent).toContain('User details updated.');
+    expect(fixture.nativeElement.textContent).toContain('forecast-fan');
+    expect(fixture.nativeElement.textContent).toContain('fan@example.com');
   });
 
   it('requires confirmation before deleting a user and then removes the record', () => {
     const fixture = TestBed.createComponent(AdminUsers);
     fixture.detectChanges();
 
-    (fixture.nativeElement.querySelector('[data-delete-user]') as HTMLButtonElement).click();
+    const deleteButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Delete');
+    deleteButton?.click();
     fixture.detectChanges();
     expect(apiServiceSpy.deleteUser).not.toHaveBeenCalled();
 
-    (fixture.nativeElement.querySelector('[data-confirm-delete]') as HTMLButtonElement).click();
+    const confirmButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Confirm');
+    confirmButton?.click();
     fixture.detectChanges();
     expect(apiServiceSpy.deleteUser).toHaveBeenCalledWith('user-1');
     expect(fixture.nativeElement.textContent).not.toContain('weather-user');

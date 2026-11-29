@@ -16,13 +16,19 @@ describe('Favourites', () => {
   };
   let apiServiceSpy: {
     getFavourites: ReturnType<typeof vi.fn>;
+    getFavourite: ReturnType<typeof vi.fn>;
     createFavourite: ReturnType<typeof vi.fn>;
+    updateFavourite: ReturnType<typeof vi.fn>;
+    deleteFavourite: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
     apiServiceSpy = {
       getFavourites: vi.fn().mockReturnValue(of({ favourites: [] })),
+      getFavourite: vi.fn().mockReturnValue(of({ location: savedFavourite })),
       createFavourite: vi.fn().mockReturnValue(of({ location: savedFavourite })),
+      updateFavourite: vi.fn().mockReturnValue(of({ message: 'Favourite updated' })),
+      deleteFavourite: vi.fn().mockReturnValue(of({ message: 'Favourite deleted' })),
     };
   });
 
@@ -111,5 +117,53 @@ describe('Favourites', () => {
       'Favourite location saved.',
     );
     expect(fixture.nativeElement.textContent).toContain('Vancouver, Canada');
+  });
+
+  it('views, edits, and deletes a favourite location', () => {
+    vi.stubGlobal('confirm', vi.fn(() => true));
+    apiServiceSpy.getFavourites.mockReturnValue(of({ favourites: [savedFavourite] }));
+    const fixture = TestBed.createComponent(Favourites);
+    fixture.detectChanges();
+
+    const viewButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'View details');
+    viewButton?.click();
+    fixture.detectChanges();
+    expect(apiServiceSpy.getFavourite).toHaveBeenCalledWith('user-1', 'favourite-1');
+    expect(fixture.nativeElement.textContent).toContain('Favourite details');
+
+    const editButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Edit');
+    editButton?.click();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as {
+      editCountry: { set(value: string): void };
+      editLocationName: { set(value: string): void };
+      editPreferred: { set(value: boolean): void };
+    };
+    component.editCountry.set('Iceland');
+    component.editLocationName.set('Reykjavik');
+    component.editPreferred.set(true);
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('li form') as HTMLFormElement)
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+
+    expect(apiServiceSpy.updateFavourite).toHaveBeenCalledWith(
+      'user-1',
+      'favourite-1',
+      { country: 'Iceland', location_name: 'Reykjavik', preferred: true },
+    );
+    expect(fixture.nativeElement.textContent).toContain('Favourite updated successfully.');
+
+    const deleteButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Delete');
+    deleteButton?.click();
+    fixture.detectChanges();
+    expect(apiServiceSpy.deleteFavourite).toHaveBeenCalledWith('user-1', 'favourite-1');
   });
 });

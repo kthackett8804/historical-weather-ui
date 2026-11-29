@@ -1,7 +1,8 @@
+
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { WeatherRecord } from '../../models';
+import type { WeatherRecord, GetWeatherRecordsParams } from '../../models';
 import { ApiService } from '../../services/api.service';
 
 @Component({
@@ -10,6 +11,15 @@ import { ApiService } from '../../services/api.service';
   template: `
     <section aria-labelledby="weather-title">
       <h1 id="weather-title">Weather Explorer</h1>
+
+      <button type="button" routerLink="/weather/search">
+      Go to Weather Search
+      </button>
+
+        <button type="button" routerLink="/weather/nearby">
+      Go to Nearby Weather
+      </button>
+
       <p role="status" aria-live="polite">
         @if (loading()) {
           Loading weather records...
@@ -19,30 +29,121 @@ import { ApiService } from '../../services/api.service';
           {{ totalCount() }} weather record{{ totalCount() === 1 ? '' : 's' }} found.
         }
       </p>
+
       <form aria-label="Weather filters" (submit)="applyFilters($event)">
+        <h2>Search and filter weather records</h2>
+
         <label for="location">Search by location</label>
         <input
           id="location"
           type="search"
           [value]="locationQuery"
           (input)="onLocationInput($event)"
+          placeholder="e.g. London"
         />
+
         <label for="country">Country</label>
         <input
           id="country"
           type="text"
           [value]="selectedCountry"
           (input)="onCountryInput($event)"
+          placeholder="e.g. United Kingdom"
         />
-        <label for="sort">Sort by date</label>
-        <select id="sort" [value]="selectedSort" (change)="onSortChange($event)">
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
+
+        <h3>Filter by date</h3>
+
+        <label for="date-from">Date from</label>
+        <input
+          id="date-from"
+          type="date"
+          [value]="dateFrom"
+          (input)="onDateFromInput($event)"
+        />
+
+        <label for="date-to">Date to</label>
+        <input
+          id="date-to"
+          type="date"
+          [value]="dateTo"
+          (input)="onDateToInput($event)"
+        />
+
+        <h3>Temperature filters (Celsius)</h3>
+
+        <label for="min-celsius">Minimum temperature (°C)</label>
+        <input
+          id="min-celsius"
+          type="number"
+          step="any"
+          [value]="minTempCelsius"
+          (input)="onMinCelsiusInput($event)"
+          placeholder="e.g. 20"
+        />
+
+        <label for="max-celsius">Maximum temperature (°C)</label>
+        <input
+          id="max-celsius"
+          type="number"
+          step="any"
+          [value]="maxTempCelsius"
+          (input)="onMaxCelsiusInput($event)"
+          placeholder="e.g. 30"
+        />
+
+        <h3>Temperature filters (Fahrenheit)</h3>
+
+        <label for="min-fahrenheit">Minimum temperature (°F)</label>
+        <input
+          id="min-fahrenheit"
+          type="number"
+          step="any"
+          [value]="minTempFahrenheit"
+          (input)="onMinFahrenheitInput($event)"
+          placeholder="e.g. 68"
+        />
+
+        <label for="max-fahrenheit">Maximum temperature (°F)</label>
+        <input
+          id="max-fahrenheit"
+          type="number"
+          step="any"
+          [value]="maxTempFahrenheit"
+          (input)="onMaxFahrenheitInput($event)"
+          placeholder="e.g. 86"
+        />
+
+        <h3>Sorting</h3>
+
+        <label for="sort-by">Sort records by</label>
+        <select
+          id="sort-by"
+          [value]="selectedSortBy"
+          (change)="onSortByChange($event)"
+        >
+          <option value="date">Date</option>
         </select>
-        <button type="submit">Search</button>
+
+        <label for="sort-order">Sort order</label>
+        <select
+          id="sort-order"
+          [value]="selectedSort"
+          (change)="onSortChange($event)"
+        >
+          <option value="desc">Newest first</option>
+          <option value="asc">Oldest first</option>
+        </select>
+
+        <button type="submit">Apply filters</button>
+
+        <button type="button" (click)="clearFilters()">
+          Clear filters
+        </button>
       </form>
+
       <section aria-labelledby="results-title" class="results">
         <h2 id="results-title">Weather records</h2>
+
         @if (weatherRecords().length) {
           <ul>
             @for (record of weatherRecords(); track record._id) {
@@ -50,15 +151,52 @@ import { ApiService } from '../../services/api.service';
                 <a [routerLink]="['/weather', record._id]">
                   <h3>{{ record.location_name }}, {{ record.country }}</h3>
                   <p>{{ record.last_updated }} · {{ record.condition_text }}</p>
-                  <p>{{ record.temperature_celsius }}°C · {{ record.precip_mm }} mm precipitation</p>
+                  <p>
+                    {{ record.temperature_celsius }}°C ·
+                    {{ record.precip_mm }} mm precipitation
+                  </p>
                   <span>View weather details</span>
                 </a>
               </li>
             }
           </ul>
-        } @else {
+        } @else if (!loading() && !error()) {
           <p>No weather records match these filters.</p>
         }
+
+        <div class="pagination">
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="currentPage() <= 1 || loading()"
+          >
+            Previous
+          </button>
+
+          <span>
+            Page {{ currentPage() }} of {{ totalPages() }}
+          </span>
+
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="currentPage() >= totalPages() || loading()"
+          >
+            Next
+          </button>
+
+          <label for="per-page">Records per page</label>
+          <select
+            id="per-page"
+            [value]="perPage()"
+            (change)="onPerPageChange($event)"
+          >
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
       </section>
     </section>
   `,
@@ -66,12 +204,14 @@ import { ApiService } from '../../services/api.service';
     :host {
       display: block;
     }
+
     form {
       display: grid;
       gap: 0.75rem;
       max-width: 42rem;
       margin-block: 1.5rem;
     }
+
     input,
     select,
     button {
@@ -79,9 +219,11 @@ import { ApiService } from '../../services/api.service';
       padding: 0.5rem 0.75rem;
       font: inherit;
     }
+
     .results {
       margin-block: 1.5rem;
     }
+
     ul {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
@@ -89,10 +231,12 @@ import { ApiService } from '../../services/api.service';
       padding: 0;
       list-style: none;
     }
+
     li {
       border: 1px solid #d7e0ed;
       background: white;
     }
+
     a {
       display: block;
       height: 100%;
@@ -100,27 +244,57 @@ import { ApiService } from '../../services/api.service';
       color: inherit;
       text-decoration: none;
     }
+
     a:hover {
       border-color: #1d67c8;
     }
+
     a:focus-visible {
       outline: 3px solid #1d67c8;
       outline-offset: 3px;
     }
+
     h3 {
       margin-top: 0;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-block: 1.5rem;
     }
   `,
 })
 export class Weather implements OnInit {
   private readonly api = inject(ApiService);
+
   protected weatherRecords = signal<WeatherRecord[]>([]);
   protected totalCount = signal(0);
   protected loading = signal(false);
   protected error = signal('');
+
+  protected currentPage = signal(1);
+  protected perPage = signal(20);
+
   protected locationQuery = '';
   protected selectedCountry = '';
+
+  protected dateFrom = '';
+  protected dateTo = '';
+
+  protected minTempCelsius = '';
+  protected maxTempCelsius = '';
+
+  protected minTempFahrenheit = '';
+  protected maxTempFahrenheit = '';
+
+  protected selectedSortBy = 'date';
   protected selectedSort: 'newest' | 'oldest' = 'newest';
+
+  protected totalPages = () =>
+    Math.max(1, Math.ceil(this.totalCount() / this.perPage()));
 
   ngOnInit(): void {
     this.loadRecords();
@@ -129,30 +303,46 @@ export class Weather implements OnInit {
   private loadRecords(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api
-      .getWeatherRecords({
-        page: 1,
-        per_page: 20,
-        location_name: this.locationQuery.trim() || undefined,
-        country: this.selectedCountry || undefined,
-        sort_by: 'date',
-        order: this.selectedSort === 'newest' ? 'desc' : 'asc',
-      })
-      .subscribe({
-        next: (response) => {
-          this.weatherRecords.set(response.data);
-          this.totalCount.set(response.total_count);
-          this.loading.set(false);
-        },
-        error: (error: unknown) => {
-          this.error.set(
-            error instanceof HttpErrorResponse
-              ? error.error?.message ?? 'Unable to load weather records.'
-              : 'Unable to load weather records.',
-          );
-          this.loading.set(false);
-        },
-      });
+
+    const params: GetWeatherRecordsParams = {
+      page: this.currentPage(),
+      per_page: this.perPage(),
+      location_name: this.locationQuery.trim() || undefined,
+      country: this.selectedCountry.trim() || undefined,
+      date_from: this.dateFrom || undefined,
+      date_to: this.dateTo || undefined,
+      min_temp_celsius: this.toNumber(this.minTempCelsius),
+      max_temp_celsius: this.toNumber(this.maxTempCelsius),
+      min_temp_fahrenheit: this.toNumber(this.minTempFahrenheit),
+      max_temp_fahrenheit: this.toNumber(this.maxTempFahrenheit),
+      sort_by: this.selectedSortBy,
+      order: this.selectedSort === 'newest' ? 'desc' : 'asc',
+    };
+
+    this.api.getWeatherRecords(params).subscribe({
+      next: (response) => {
+        this.weatherRecords.set(response.data);
+        this.totalCount.set(response.total_count);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        this.error.set(
+          error instanceof HttpErrorResponse
+            ? error.error?.message ?? 'Unable to load weather records.'
+            : 'Unable to load weather records.'
+        );
+        this.loading.set(false);
+      },
+    });
+  }
+
+  private toNumber(value: string): number | undefined {
+    if (value.trim() === '') {
+      return undefined;
+    }
+
+    const number = Number(value);
+    return Number.isFinite(number) ? number : undefined;
   }
 
   protected onLocationInput(event: Event): void {
@@ -163,13 +353,80 @@ export class Weather implements OnInit {
     this.selectedCountry = (event.target as HTMLInputElement).value;
   }
 
+  protected onDateFromInput(event: Event): void {
+    this.dateFrom = (event.target as HTMLInputElement).value;
+  }
+
+  protected onDateToInput(event: Event): void {
+    this.dateTo = (event.target as HTMLInputElement).value;
+  }
+
+  protected onMinCelsiusInput(event: Event): void {
+    this.minTempCelsius = (event.target as HTMLInputElement).value;
+  }
+
+  protected onMaxCelsiusInput(event: Event): void {
+    this.maxTempCelsius = (event.target as HTMLInputElement).value;
+  }
+
+  protected onMinFahrenheitInput(event: Event): void {
+    this.minTempFahrenheit = (event.target as HTMLInputElement).value;
+  }
+
+  protected onMaxFahrenheitInput(event: Event): void {
+    this.maxTempFahrenheit = (event.target as HTMLInputElement).value;
+  }
+
+  protected onSortByChange(event: Event): void {
+    this.selectedSortBy = (event.target as HTMLSelectElement).value;
+  }
+
   protected onSortChange(event: Event): void {
     this.selectedSort =
-      (event.target as HTMLSelectElement).value === 'oldest' ? 'oldest' : 'newest';
+      (event.target as HTMLSelectElement).value === 'asc'
+        ? 'oldest'
+        : 'newest';
+  }
+
+  protected onPerPageChange(event: Event): void {
+    this.perPage.set(Number((event.target as HTMLSelectElement).value));
+    this.currentPage.set(1);
+    this.loadRecords();
   }
 
   protected applyFilters(event: Event): void {
     event.preventDefault();
+    this.currentPage.set(1);
+    this.loadRecords();
+  }
+
+  protected previousPage(): void {
+    if (this.currentPage() > 1) {
+      this.currentPage.update((page) => page - 1);
+      this.loadRecords();
+    }
+  }
+
+  protected nextPage(): void {
+    if (this.currentPage() < this.totalPages()) {
+      this.currentPage.update((page) => page + 1);
+      this.loadRecords();
+    }
+  }
+
+  protected clearFilters(): void {
+    this.locationQuery = '';
+    this.selectedCountry = '';
+    this.dateFrom = '';
+    this.dateTo = '';
+    this.minTempCelsius = '';
+    this.maxTempCelsius = '';
+    this.minTempFahrenheit = '';
+    this.maxTempFahrenheit = '';
+    this.selectedSortBy = 'date';
+    this.selectedSort = 'newest';
+    this.currentPage.set(1);
+
     this.loadRecords();
   }
 }

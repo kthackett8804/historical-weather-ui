@@ -46,7 +46,6 @@ describe('AppShell', () => {
       ['Analytics', '/analytics'],
       ['My Weather', '/favourites'],
       ['Compare', '/comparison'],
-      ['Reviews', '/reviews'],
       ['My Account', '/account'],
       ['Admin', '/admin/users'],
     ]);

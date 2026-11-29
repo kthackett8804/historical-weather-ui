@@ -50,12 +50,12 @@ describe('Login', () => {
     }).compileComponents();
   });
 
-  it('provides login and signup buttons through the Auth0 SDK', () => {
+  it('provides login and account creation buttons', () => {
     const fixture = TestBed.createComponent(Login);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[data-auth-login]')).toBeTruthy();
-    expect(fixture.nativeElement.querySelector('[data-auth-signup]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('[data-show-register]')).toBeTruthy();
   });
 
   it('submits username and password to the backend authentication service', () => {

@@ -29,15 +29,21 @@ describe('WeatherDetails', () => {
     getWeatherRecord: ReturnType<typeof vi.fn>;
     getWeatherRecordReviews: ReturnType<typeof vi.fn>;
     createWeatherReview: ReturnType<typeof vi.fn>;
+    updateWeatherReview: ReturnType<typeof vi.fn>;
+    deleteWeatherReview: ReturnType<typeof vi.fn>;
   };
 
   async function configure(weatherId: string | null): Promise<void> {
     apiServiceSpy = {
       getWeatherRecord: vi.fn().mockReturnValue(of({ weather: weatherRecord })),
       getWeatherRecordReviews: vi.fn().mockReturnValue(of({ weather_reviews: [weatherReview] })),
-      createWeatherReview: vi.fn().mockReturnValue(of({
-        weather_review: { ...weatherReview, _id: 'review-2' },
-      })),
+      createWeatherReview: vi.fn().mockReturnValue(
+        of({
+          weather_review: { ...weatherReview, _id: 'review-2' },
+        }),
+      ),
+      updateWeatherReview: vi.fn().mockReturnValue(of({ message: 'Review updated successfully' })),
+      deleteWeatherReview: vi.fn().mockReturnValue(of({ message: 'Review deleted successfully' })),
     };
 
     await TestBed.configureTestingModule({
@@ -102,9 +108,39 @@ describe('WeatherDetails', () => {
       comment: 'Clear skies in the afternoon.',
     });
     expect(fixture.nativeElement.querySelector('.review-feedback')?.textContent).toContain(
-      'Your review was submitted',
+      'Review submitted successfully',
     );
     expect(fixture.nativeElement.querySelectorAll('li')).toHaveLength(2);
+  });
+
+  it('updates reviews using the weather ID from the route', async () => {
+    await configure('weather-1');
+    const fixture = TestBed.createComponent(WeatherDetails);
+    fixture.detectChanges();
+
+    const editButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Edit review');
+    editButton?.click();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as {
+      editRating: string;
+      editComment: string;
+    };
+    component.editRating = '4';
+    component.editComment = 'Cloudy but dry.';
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('.edit-review-form') as HTMLFormElement).dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+
+    expect(apiServiceSpy.updateWeatherReview).toHaveBeenCalledWith('weather-1', 'review-1', {
+      rating: 4,
+      comment: 'Cloudy but dry.',
+    });
+    expect(fixture.nativeElement.textContent).toContain('Cloudy but dry.');
   });
 
   it('does not request data or show the review form without a weather ID', async () => {

@@ -10,6 +10,11 @@ import { ApiService } from '../../services/api.service';
   template: `
     <section aria-labelledby="nearby-title">
       <h1 id="nearby-title">Nearby Weather</h1>
+
+      <button type="button" routerLink="/weather">
+        Go back to Weather Explorer
+      </button>
+      
       <p role="status" aria-live="polite">
         @if (loading()) {
           Finding nearby weather...

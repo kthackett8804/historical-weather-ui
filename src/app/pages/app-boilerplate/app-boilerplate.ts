@@ -185,7 +185,6 @@ export class AppShell {
     { label: 'Analytics', path: '/analytics', exact: false },
     { label: 'My Weather', path: '/favourites', exact: false },
     { label: 'Compare', path: '/comparison', exact: false },
-    { label: 'Reviews', path: '/reviews', exact: false },
     { label: 'My Account', path: '/account', exact: false },
     { label: 'Admin', path: '/admin/users', exact: false },
   ];

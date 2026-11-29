@@ -1,7 +1,11 @@
+
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { WeatherRecord } from '../../models';
+import type {
+  WeatherRecord,
+  SearchWeatherParams,
+} from '../../models';
 import { ApiService } from '../../services/api.service';
 
 @Component({
@@ -10,6 +14,11 @@ import { ApiService } from '../../services/api.service';
   template: `
     <section aria-labelledby="search-title">
       <h1 id="search-title">Weather Search</h1>
+
+      <button type="button" routerLink="/weather">
+        Go back to Weather Explorer
+      </button>
+
       <p role="status" aria-live="polite">
         @if (loading()) {
           Searching weather records...
@@ -19,31 +28,82 @@ import { ApiService } from '../../services/api.service';
           {{ totalCount() }} weather record{{ totalCount() === 1 ? '' : 's' }} found.
         }
       </p>
+
       <form aria-label="Search weather records" (submit)="searchRecords($event)">
+        <h2>Search filters</h2>
+
         <label for="countries">Countries</label>
         <input
           id="countries"
           type="text"
-          placeholder="Country names, separated by commas"
+          placeholder="e.g. Albania, Thailand, Iceland"
           [value]="countries"
           (input)="onCountriesInput($event)"
         />
+
         <label for="condition">Weather condition</label>
         <input
           id="condition"
           type="text"
-          placeholder="Condition"
+          placeholder="e.g. Partly cloudy"
           [value]="condition"
           (input)="onConditionInput($event)"
         />
-        <button type="submit" [disabled]="loading()">Search</button>
+
+        <h2>Customise results</h2>
+
+        <label for="sort-by">Sort by</label>
+        <select
+          id="sort-by"
+          [value]="sortBy"
+          (change)="onSortByChange($event)"
+        >
+          <option value="date">Date</option>
+        </select>
+
+        <label for="order">Sort order</label>
+        <select
+          id="order"
+          [value]="sortOrder"
+          (change)="onSortOrderChange($event)"
+        >
+          <option value="desc">Newest first</option>
+          <option value="asc">Oldest first</option>
+        </select>
+
+        <label for="per-page">Records per page</label>
+        <select
+          id="per-page"
+          [value]="perPage()"
+          (change)="changePerPage($event)"
+        >
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+
+        <button type="submit" [disabled]="loading()">
+          {{ loading() ? 'Searching...' : 'Search' }}
+        </button>
+
+        <button
+          type="button"
+          (click)="clearSearch()"
+          [disabled]="loading()"
+        >
+          Clear filters
+        </button>
       </form>
+
       @if (records().length) {
+        <h2>Search results</h2>
+
         <ul>
           @for (record of records(); track record._id) {
             <li>
               <a [routerLink]="['/weather', record._id]">
-                <h2>{{ record.location_name }}, {{ record.country }}</h2>
+                <h3>{{ record.location_name }}, {{ record.country }}</h3>
                 <p>{{ record.last_updated }} · {{ record.condition_text }}</p>
                 <p>{{ record.temperature_celsius }}°C</p>
               </a>
@@ -53,50 +113,102 @@ import { ApiService } from '../../services/api.service';
       } @else if (!loading() && !error()) {
         <p>No weather records found.</p>
       }
+
+      @if (totalCount() > 0) {
+        <nav aria-label="Weather search pagination">
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="currentPage() === 1 || loading()"
+          >
+            Previous
+          </button>
+
+          <span>
+            Page {{ currentPage() }} of {{ totalPages() }}
+          </span>
+
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="currentPage() >= totalPages() || loading()"
+          >
+            Next
+          </button>
+        </nav>
+      }
     </section>
   `,
   styles: `
     :host {
       display: block;
     }
+
     form {
       display: grid;
       gap: 0.75rem;
       max-width: 36rem;
       margin-block: 1.5rem;
     }
+
     input,
+    select,
     button {
       min-height: 2.75rem;
       padding: 0.5rem 0.75rem;
       font: inherit;
     }
+
     ul {
       display: grid;
       gap: 1rem;
       padding: 0;
       list-style: none;
     }
+
     li {
       border: 1px solid #d7e0ed;
       background: white;
     }
+
     a {
       display: block;
       padding: 1rem;
       color: inherit;
       text-decoration: none;
     }
+
+    a:hover {
+      background: #f5f8fc;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-block: 1.5rem;
+    }
   `,
 })
 export class WeatherSearch {
   private readonly api = inject(ApiService);
+
   protected countries = '';
   protected condition = '';
+
+  protected sortBy: SearchWeatherParams['sort_by'] = 'date';
+  protected sortOrder: SearchWeatherParams['order'] = 'desc';
+
   protected records = signal<WeatherRecord[]>([]);
   protected totalCount = signal(0);
   protected loading = signal(false);
   protected error = signal('');
+
+  protected currentPage = signal(1);
+  protected perPage = signal(10);
+
+  protected totalPages = () =>
+    Math.max(1, Math.ceil(this.totalCount() / this.perPage()));
 
   protected onCountriesInput(event: Event): void {
     this.countries = (event.target as HTMLInputElement).value;
@@ -106,29 +218,88 @@ export class WeatherSearch {
     this.condition = (event.target as HTMLInputElement).value;
   }
 
+  protected onSortByChange(event: Event): void {
+    this.sortBy = (event.target as HTMLSelectElement).value as
+      SearchWeatherParams['sort_by'];
+
+    this.currentPage.set(1);
+  }
+
+  protected onSortOrderChange(event: Event): void {
+    this.sortOrder = (event.target as HTMLSelectElement).value as
+      SearchWeatherParams['order'];
+
+    this.currentPage.set(1);
+  }
+
+  protected changePerPage(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement).value);
+
+    this.perPage.set(value);
+    this.currentPage.set(1);
+    this.loadRecords();
+  }
+
   protected searchRecords(event: Event): void {
     event.preventDefault();
+
+    this.currentPage.set(1);
+    this.loadRecords();
+  }
+
+  protected previousPage(): void {
+    if (this.currentPage() > 1) {
+      this.currentPage.update(page => page - 1);
+      this.loadRecords();
+    }
+  }
+
+  protected nextPage(): void {
+    if (this.currentPage() < this.totalPages()) {
+      this.currentPage.update(page => page + 1);
+      this.loadRecords();
+    }
+  }
+
+  protected clearSearch(): void {
+    this.countries = '';
+    this.condition = '';
+    this.sortBy = 'date';
+    this.sortOrder = 'desc';
+    this.currentPage.set(1);
+    this.perPage.set(10);
+
+    this.loadRecords();
+  }
+
+  private loadRecords(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api
-      .searchWeatherRecords({
-        countries: this.countries.trim() || undefined,
-        condition_text: this.condition.trim() || undefined,
-      })
-      .subscribe({
-        next: (response) => {
-          this.records.set(response.data);
-          this.totalCount.set(response.total_count);
-          this.loading.set(false);
-        },
-        error: (error: unknown) => {
-          this.error.set(
-            error instanceof HttpErrorResponse
-              ? error.error?.message ?? 'Unable to search weather records.'
-              : 'Unable to search weather records.',
-          );
-          this.loading.set(false);
-        },
-      });
+
+    const params: SearchWeatherParams = {
+      countries: this.countries.trim() || undefined,
+      condition_text: this.condition.trim() || undefined,
+      page: this.currentPage(),
+      per_page: this.perPage(),
+      sort_by: this.sortBy,
+      order: this.sortOrder,
+    };
+
+    this.api.searchWeatherRecords(params).subscribe({
+      next: (response) => {
+        this.records.set(response.data);
+        this.totalCount.set(response.total_count);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        this.error.set(
+          error instanceof HttpErrorResponse
+            ? error.error?.message ?? 'Unable to search weather records.'
+            : 'Unable to search weather records.',
+        );
+
+        this.loading.set(false);
+      },
+    });
   }
 }

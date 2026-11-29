@@ -53,4 +53,51 @@ describe('Home', () => {
     expect(fixture.nativeElement.textContent).toContain('2026-11');
     expect(fixture.nativeElement.textContent).toContain('12°C');
   });
+
+  it('applies a country filter and changes pages', () => {
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as {
+      country: string;
+      applyCountryFilter(): void;
+    };
+    component.country = 'Canada';
+    component.applyCountryFilter();
+    fixture.detectChanges();
+
+    expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalledWith({
+      country: 'Canada',
+      page: 1,
+      per_page: 10,
+      sort_by: 'date',
+      order: 'desc',
+    });
+
+    const nextButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Next');
+    nextButton?.click();
+    fixture.detectChanges();
+
+    expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalledWith({
+      country: 'Canada',
+      page: 2,
+      per_page: 10,
+      sort_by: 'date',
+      order: 'desc',
+    });
+  });
+
+  it('asks unauthenticated users to sign in for favourite weather', () => {
+    TestBed.overrideProvider(ApiAuthService, {
+      useValue: { session$: of(null) },
+    });
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Sign in to see weather for your favourite locations.',
+    );
+  });
 });

@@ -9,7 +9,10 @@ import { Comparison } from './comparison';
 describe('Comparison', () => {
   let apiServiceSpy: {
     getComparisonAreas: ReturnType<typeof vi.fn>;
+    getComparisonArea: ReturnType<typeof vi.fn>;
     createComparisonArea: ReturnType<typeof vi.fn>;
+    updateComparisonArea: ReturnType<typeof vi.fn>;
+    deleteComparisonArea: ReturnType<typeof vi.fn>;
     compareCountries: ReturnType<typeof vi.fn>;
   };
 
@@ -21,9 +24,14 @@ describe('Comparison', () => {
           { _id: 'area-2', country: 'Iceland', location_name: 'Reykjavik', label: 'Trip' },
         ],
       })),
+      getComparisonArea: vi.fn().mockReturnValue(of({
+        location: { _id: 'area-1', country: 'Canada', location_name: 'Vancouver', label: 'Home' },
+      })),
       createComparisonArea: vi.fn().mockReturnValue(of({
         location: { _id: 'area-3', country: 'Japan', location_name: 'Tokyo', label: 'Trip 2' },
       })),
+      updateComparisonArea: vi.fn().mockReturnValue(of({ message: 'Area updated' })),
+      deleteComparisonArea: vi.fn().mockReturnValue(of({ message: 'Area deleted' })),
       compareCountries: vi.fn().mockReturnValue(of({
         requested: ['Canada', 'Iceland'],
         countries: [{ country: 'Canada', avg_temperature: 12, records: 5 }],
@@ -90,5 +98,49 @@ describe('Comparison', () => {
     });
     expect(fixture.nativeElement.textContent).toContain('Comparison area saved.');
     expect(fixture.nativeElement.textContent).toContain('Tokyo, Japan');
+  });
+
+  it('views, edits, and deletes a comparison area', () => {
+    vi.stubGlobal('confirm', vi.fn(() => true));
+    const fixture = TestBed.createComponent(Comparison);
+    fixture.detectChanges();
+
+    const viewButton = fixture.nativeElement.querySelector('button');
+    viewButton.click();
+    fixture.detectChanges();
+    expect(apiServiceSpy.getComparisonArea).toHaveBeenCalledWith('user-1', 'area-1');
+    expect(fixture.nativeElement.textContent).toContain('Comparison area details');
+
+    const editButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Edit');
+    editButton?.click();
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance as unknown as {
+      editLabel: { set(value: string): void };
+      editLocationName: { set(value: string): void };
+      editCountry: { set(value: string): void };
+    };
+    component.editLabel.set('Primary');
+    component.editLocationName.set('Victoria');
+    component.editCountry.set('Canada');
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('[aria-labelledby="edit-area-title"] form') as HTMLFormElement)
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+
+    expect(apiServiceSpy.updateComparisonArea).toHaveBeenCalledWith(
+      'user-1',
+      'area-1',
+      { label: 'Primary', location_name: 'Victoria', country: 'Canada' },
+    );
+
+    const deleteButton = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Delete');
+    deleteButton?.click();
+    fixture.detectChanges();
+    expect(apiServiceSpy.deleteComparisonArea).toHaveBeenCalledWith('user-1', 'area-1');
   });
 });

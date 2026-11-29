@@ -12,7 +12,6 @@ import { Login } from './pages/login/login';
 import { NearbyWeather } from './pages/nearby-weather/nearby-weather';
 import { NotFound } from './pages/not-found/not-found';
 import { Profile } from './pages/profile/profile';
-import { Reviews } from './pages/reviews/reviews';
 import { WeatherDetails } from './pages/weather-details/weather-details';
 import { WeatherSearch } from './pages/weather-search/weather-search';
 import { Weather } from './pages/weather/weather';
@@ -33,7 +32,6 @@ export const routes: Routes = [
       { path: 'weather/:id/astronomical-events', component: AstronomicalEvents },
       { path: 'weather/:id', component: WeatherDetails },
       { path: 'analytics', component: Analytics },
-      { path: 'reviews', component: Reviews },
       { path: 'login', component: Login },
       { path: 'account', component: Account },
       { path: 'profile/:userId', component: Profile, canActivate: [authGuard] },

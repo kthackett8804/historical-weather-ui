@@ -15,7 +15,6 @@ import { Favourites } from './pages/favourites/favourites';
 import { Profile } from './pages/profile/profile';
 import { AdminUsers } from './pages/admin-users/admin-users';
 import { Account } from './pages/account/account';
-import { Reviews } from './pages/reviews/reviews';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 
@@ -34,7 +33,7 @@ describe('routes', () => {
     expect(childRoutes.find((route) => route.path === 'favourites')?.component).toBe(Favourites);
     expect(childRoutes.find((route) => route.path === 'comparison')?.component).toBe(Comparison);
     expect(childRoutes.find((route) => route.path === 'admin/users')?.component).toBe(AdminUsers);
-    expect(childRoutes.find((route) => route.path === 'reviews')?.component).toBe(Reviews);
+    expect(childRoutes.find((route) => route.path === 'reviews')).toBeUndefined();
   });
 
   it('weather routes to expected components', () => {

@@ -106,18 +106,18 @@ export class ApiService {
     );
   }
 
-  getFavourites(userId: string): Observable<FavouritesResponse> {
+   createFavourite(userId: string, request: CreateFavouriteRequest): Observable<FavouriteResponse> {
+    return this.http.post<FavouriteResponse>(`${this.userPath(userId)}/favourites`, request);
+  }
+
+   getFavourites(userId: string): Observable<FavouritesResponse> {
     return this.http.get<FavouritesResponse>(`${this.userPath(userId)}/favourites`);
   }
 
-  getFavourite(userId: string, favouriteId: string): Observable<FavouriteResponse> {
+    getFavourite(userId: string, favouriteId: string): Observable<FavouriteResponse> {
     return this.http.get<FavouriteResponse>(
       `${this.userPath(userId)}/favourites/${this.segment(favouriteId)}`,
     );
-  }
-
-  createFavourite(userId: string, request: CreateFavouriteRequest): Observable<FavouriteResponse> {
-    return this.http.post<FavouriteResponse>(`${this.userPath(userId)}/favourites`, request);
   }
 
   updateFavourite(
@@ -137,6 +137,16 @@ export class ApiService {
     );
   }
 
+   createComparisonArea(
+    userId: string,
+    request: CreateComparisonAreaRequest,
+  ): Observable<ComparisonAreaResponse> {
+    return this.http.post<ComparisonAreaResponse>(
+      `${this.userPath(userId)}/comparison-areas`,
+      request,
+    );
+  }
+
   getComparisonAreas(userId: string): Observable<ComparisonAreasResponse> {
     return this.http.get<ComparisonAreasResponse>(`${this.userPath(userId)}/comparison-areas`);
   }
@@ -144,16 +154,6 @@ export class ApiService {
   getComparisonArea(userId: string, locationId: string): Observable<ComparisonAreaResponse> {
     return this.http.get<ComparisonAreaResponse>(
       `${this.userPath(userId)}/comparison-areas/${this.segment(locationId)}`,
-    );
-  }
-
-  createComparisonArea(
-    userId: string,
-    request: CreateComparisonAreaRequest,
-  ): Observable<ComparisonAreaResponse> {
-    return this.http.post<ComparisonAreaResponse>(
-      `${this.userPath(userId)}/comparison-areas`,
-      request,
     );
   }
 
