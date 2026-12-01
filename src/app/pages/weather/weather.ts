@@ -189,17 +189,25 @@ import { ApiService } from '../../services/api.service';
             Next
           </button>
 
-          <label for="per-page">Records per page</label>
-          <select
-            id="per-page"
+          <label for="custom-per-page">Records per page</label>
+          <input
+            id="custom-per-page"
+            type="number"
+            min="1"
+            max="1000"
             [value]="perPage()"
-            (change)="onPerPageChange($event)"
-          >
-            <option value="10">10</option>
-            <option value="20">20</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-          </select>
+            (change)="onCustomPerPageChange($event)"
+          />
+
+          <label for="go-to-page">Go to page</label>
+          <input
+            id="go-to-page"
+            type="number"
+            min="1"
+            [max]="totalPages()"
+            [value]="currentPage()"
+            (change)="onGoToPageChange($event)"
+          />
         </div>
       </section>
     </section>
@@ -395,6 +403,23 @@ export class Weather implements OnInit {
   protected onPerPageChange(event: Event): void {
     this.perPage.set(Number((event.target as HTMLSelectElement).value));
     this.currentPage.set(1);
+    this.loadRecords();
+  }
+
+  protected onCustomPerPageChange(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value < 1) return;
+
+    this.perPage.set(Math.min(value, 1000));
+    this.currentPage.set(1);
+    this.loadRecords();
+  }
+
+  protected onGoToPageChange(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value < 1) return;
+
+    this.currentPage.set(Math.min(value, this.totalPages()));
     this.loadRecords();
   }
 

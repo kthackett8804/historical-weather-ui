@@ -83,6 +83,46 @@ import { ValidationService } from '../../services/validation.service';
         <p role="status">No user records are available.</p>
       }
 
+      @if (allUsers().length) {
+        <nav class="pagination" aria-label="User pagination">
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="currentPage() === 1"
+          >
+            Previous
+          </button>
+          <span>Page {{ currentPage() }} of {{ totalPages() }}</span>
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="currentPage() >= totalPages()"
+          >
+            Next
+          </button>
+
+          <label for="admin-custom-per-page">Users per page</label>
+          <input
+            id="admin-custom-per-page"
+            type="number"
+            min="1"
+            max="1000"
+            [value]="perPage()"
+            (change)="onPerPageChange($event)"
+          />
+
+          <label for="admin-go-to-page">Go to page</label>
+          <input
+            id="admin-go-to-page"
+            type="number"
+            min="1"
+            [max]="totalPages()"
+            [value]="currentPage()"
+            (change)="onGoToPageChange($event)"
+          />
+        </nav>
+      }
+
       @if (loadingDetails()) {
         <p role="status">Loading user details...</p>
       }
@@ -231,6 +271,14 @@ import { ValidationService } from '../../services/validation.service';
       white-space: nowrap;
       border: 0;
     }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-block: 1.5rem;
+    }
   `,
 })
 export class AdminUsers implements OnInit {
@@ -238,6 +286,9 @@ export class AdminUsers implements OnInit {
   private readonly validation = inject(ValidationService);
 
   protected users = signal<User[]>([]);
+  protected allUsers = signal<User[]>([]);
+  protected currentPage = signal(1);
+  protected perPage = signal(10);
   protected loading = signal(false);
   protected error = signal('');
   protected feedback = signal('');
@@ -253,12 +304,16 @@ export class AdminUsers implements OnInit {
   protected editUsername = signal('');
   protected editEmail = signal('');
 
+  protected totalPages = () =>
+    Math.max(1, Math.ceil(this.allUsers().length / this.perPage()));
+
   ngOnInit(): void {
     this.loading.set(true);
 
     this.api.getUsers().subscribe({
       next: (response) => {
-        this.users.set(response.users);
+        this.allUsers.set(response.users);
+        this.refreshPage();
         this.loading.set(false);
       },
       error: (error: unknown) => {
@@ -332,9 +387,10 @@ export class AdminUsers implements OnInit {
       next: () => {
         const updatedUser = { ...user, ...request };
 
-        this.users.update((users) =>
+        this.allUsers.update((users) =>
           users.map((item) => (item._id === user._id ? updatedUser : item)),
         );
+        this.refreshPage();
         this.selectedUser.set(updatedUser);
         this.editing.set(false);
         this.feedback.set('User details updated.');
@@ -358,9 +414,10 @@ export class AdminUsers implements OnInit {
 
     this.api.updateUserRole(user._id, { role }).subscribe({
       next: () => {
-        this.users.update((users) =>
+        this.allUsers.update((users) =>
           users.map((item) => (item._id === user._id ? { ...item, role } : item)),
         );
+        this.refreshPage();
 
         if (this.selectedUser()?._id === user._id) {
           this.selectedUser.update((item) => (item ? { ...item, role } : null));
@@ -382,7 +439,8 @@ export class AdminUsers implements OnInit {
 
     this.api.deleteUser(user._id).subscribe({
       next: () => {
-        this.users.update((users) => users.filter((item) => item._id !== user._id));
+        this.allUsers.update((users) => users.filter((item) => item._id !== user._id));
+        this.refreshPage();
 
         if (this.selectedUser()?._id === user._id) {
           this.closeDetails();
@@ -397,6 +455,43 @@ export class AdminUsers implements OnInit {
         this.savingId.set(null);
       },
     });
+  }
+
+  protected previousPage(): void {
+    if (this.currentPage() > 1) {
+      this.currentPage.update((page) => page - 1);
+      this.refreshPage();
+    }
+  }
+
+  protected nextPage(): void {
+    if (this.currentPage() < this.totalPages()) {
+      this.currentPage.update((page) => page + 1);
+      this.refreshPage();
+    }
+  }
+
+  protected onPerPageChange(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value < 1) return;
+
+    this.perPage.set(Math.min(value, 1000));
+    this.currentPage.set(1);
+    this.refreshPage();
+  }
+
+  protected onGoToPageChange(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value < 1) return;
+
+    this.currentPage.set(Math.min(value, this.totalPages()));
+    this.refreshPage();
+  }
+
+  private refreshPage(): void {
+    this.currentPage.set(Math.min(this.currentPage(), this.totalPages()));
+    const start = (this.currentPage() - 1) * this.perPage();
+    this.users.set(this.allUsers().slice(start, start + this.perPage()));
   }
 
   private errorMessage(error: unknown, fallback: string): string {

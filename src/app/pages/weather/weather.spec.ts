@@ -155,7 +155,7 @@ describe('Weather', () => {
       .flush({ data: [], page: 1, per_page: 20, total_pages: 1, total_count: 1 });
     fixture.detectChanges();
 
-    const recordsPerPage = fixture.nativeElement.querySelector('#per-page') as HTMLSelectElement;
+    const recordsPerPage = fixture.nativeElement.querySelector('#custom-per-page') as HTMLInputElement;
     recordsPerPage.value = '50';
     recordsPerPage.dispatchEvent(new Event('change'));
 
@@ -166,5 +166,42 @@ describe('Weather', () => {
         req.params.get('per_page') === '50',
     );
     request.flush({ data: [], page: 1, per_page: 50, total_pages: 1, total_count: 1 });
+  });
+
+  it('supports a custom records-per-page value and a direct page jump', () => {
+    const fixture = TestBed.createComponent(Weather);
+    fixture.detectChanges();
+    httpTestingController
+      .expectOne((req) => req.url === '/api/v1.0/global-weather-data')
+      .flush({ data: [], page: 1, per_page: 20, total_pages: 5, total_count: 137 });
+    fixture.detectChanges();
+
+    const customPerPage = fixture.nativeElement.querySelector('#custom-per-page') as HTMLInputElement;
+    customPerPage.value = '37';
+    customPerPage.dispatchEvent(new Event('change'));
+
+    httpTestingController
+      .expectOne((req) =>
+        req.url === '/api/v1.0/global-weather-data' &&
+        req.params.get('page') === '1' &&
+        req.params.get('per_page') === '37',
+      )
+      .flush({ data: [], page: 1, per_page: 37, total_pages: 4, total_count: 137 });
+    fixture.detectChanges();
+
+    const pageInput = fixture.nativeElement.querySelector('#go-to-page') as HTMLInputElement;
+    pageInput.value = '3';
+    pageInput.dispatchEvent(new Event('change'));
+
+    httpTestingController
+      .expectOne((req) =>
+        req.url === '/api/v1.0/global-weather-data' &&
+        req.params.get('page') === '3' &&
+        req.params.get('per_page') === '37',
+      )
+      .flush({ data: [], page: 3, per_page: 37, total_pages: 4, total_count: 137 });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Page 3 of 4');
   });
 });

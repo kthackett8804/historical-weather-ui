@@ -81,6 +81,26 @@ import { ApiService } from '../../services/api.service';
             >
               Next
             </button>
+
+            <label for="home-custom-per-page">Records per page</label>
+            <input
+              id="home-custom-per-page"
+              type="number"
+              min="1"
+              max="1000"
+              [value]="perPage()"
+              (change)="onPerPageChange($event)"
+            />
+
+            <label for="home-go-to-page">Go to page</label>
+            <input
+              id="home-go-to-page"
+              type="number"
+              min="1"
+              [max]="totalPages()"
+              [value]="currentPage()"
+              (change)="onGoToPageChange($event)"
+            />
           </div>
         } @else {
           <p role="status">No weather records are available.</p>
@@ -171,6 +191,7 @@ import { ApiService } from '../../services/api.service';
     }
     .pagination {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
       gap: 1rem;
@@ -199,7 +220,7 @@ export class Home implements OnInit {
 
   protected country = '';
 
-  protected readonly perPage = 10;
+  protected perPage = signal(10);
   protected currentPage = signal(1);
 
   protected latestRecord = signal<WeatherRecord | null>(null);
@@ -217,7 +238,7 @@ export class Home implements OnInit {
   protected hasSession = signal(false);
 
   protected totalPages = () =>
-    Math.max(1, Math.ceil(this.totalCount() / this.perPage));
+    Math.max(1, Math.ceil(this.totalCount() / this.perPage()));
 
   ngOnInit(): void {
     // Initially load the first page of all weather records.
@@ -258,6 +279,23 @@ export class Home implements OnInit {
     }
   }
 
+  protected onPerPageChange(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value < 1) return;
+
+    this.perPage.set(Math.min(value, 1000));
+    this.currentPage.set(1);
+    this.loadWeatherSummary();
+  }
+
+  protected onGoToPageChange(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value < 1) return;
+
+    this.currentPage.set(Math.min(value, this.totalPages()));
+    this.loadWeatherSummary();
+  }
+
   private loadWeatherSummary(): void {
     this.loading.set(true);
     this.error.set('');
@@ -269,7 +307,7 @@ export class Home implements OnInit {
     this.api.getWeatherRecords({
       ...(selectedCountry ? { country: selectedCountry } : {}),
       page: this.currentPage(),
-      per_page: this.perPage,
+      per_page: this.perPage(),
       sort_by: 'date',
       order: 'desc',
     }).subscribe({

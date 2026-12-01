@@ -121,4 +121,34 @@ describe('AdminUsers', () => {
     expect(apiServiceSpy.deleteUser).toHaveBeenCalledWith('user-1');
     expect(fixture.nativeElement.textContent).not.toContain('weather-user');
   });
+
+  it('allows custom user page sizes and direct page jumps', () => {
+    const users = Array.from({ length: 12 }, (_, index) => ({
+      _id: `user-${index + 1}`,
+      username: `weather-user-${index + 1}`,
+      email: `user${index + 1}@example.com`,
+      role: 'user',
+    }));
+    apiServiceSpy.getUsers.mockReturnValue(of({ users }));
+
+    const fixture = TestBed.createComponent(AdminUsers);
+    fixture.detectChanges();
+
+    const customPerPage = fixture.nativeElement.querySelector('#admin-custom-per-page') as HTMLInputElement;
+    customPerPage.value = '5';
+    customPerPage.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('weather-user-5');
+    expect(fixture.nativeElement.textContent).not.toContain('weather-user-6');
+
+    const pageInput = fixture.nativeElement.querySelector('#admin-go-to-page') as HTMLInputElement;
+    pageInput.value = '3';
+    pageInput.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const tableText = fixture.nativeElement.querySelector('tbody')?.textContent ?? '';
+    expect(tableText).toContain('weather-user-11');
+    expect(tableText).toContain('weather-user-12');
+    expect(tableText).not.toContain('weather-user-6');
+  });
 });

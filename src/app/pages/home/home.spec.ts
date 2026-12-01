@@ -89,6 +89,33 @@ describe('Home', () => {
     });
   });
 
+  it('allows a custom page size and direct page jump', () => {
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+
+    const perPage = fixture.nativeElement.querySelector('#home-custom-per-page') as HTMLInputElement;
+    perPage.value = '25';
+    perPage.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalledWith({
+      page: 1,
+      per_page: 25,
+      sort_by: 'date',
+      order: 'desc',
+    });
+
+    const page = fixture.nativeElement.querySelector('#home-go-to-page') as HTMLInputElement;
+    page.value = '2';
+    page.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalledWith({
+      page: 2,
+      per_page: 25,
+      sort_by: 'date',
+      order: 'desc',
+    });
+  });
+
   it('asks unauthenticated users to sign in for favourite weather', () => {
     TestBed.overrideProvider(ApiAuthService, {
       useValue: { session$: of(null) },

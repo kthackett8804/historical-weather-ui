@@ -43,4 +43,42 @@ describe('WeatherSearch', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('No weather records found');
   });
+
+  it('supports custom page sizes and direct page jumps', () => {
+    const fixture = TestBed.createComponent(WeatherSearch);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('form').dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      (req) => req.url === '/api/v1.0/global-weather-data/search',
+    );
+    request.flush({ data: [], page: 1, per_page: 10, total_pages: 4, total_count: 137 });
+    fixture.detectChanges();
+
+    const perPage = fixture.nativeElement.querySelector('#search-custom-per-page') as HTMLInputElement;
+    perPage.value = '37';
+    perPage.dispatchEvent(new Event('change'));
+    const perPageRequest = TestBed.inject(HttpTestingController).expectOne(
+      (req) =>
+        req.url === '/api/v1.0/global-weather-data/search' &&
+        req.params.get('per_page') === '37',
+    );
+    perPageRequest.flush({ data: [], page: 1, per_page: 37, total_pages: 4, total_count: 137 });
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement.querySelector('#search-go-to-page') as HTMLInputElement;
+    page.value = '3';
+    page.dispatchEvent(new Event('change'));
+    const pageRequest = TestBed.inject(HttpTestingController).expectOne(
+      (req) =>
+        req.url === '/api/v1.0/global-weather-data/search' &&
+        req.params.get('page') === '3',
+    );
+    pageRequest.flush({ data: [], page: 3, per_page: 37, total_pages: 4, total_count: 137 });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Page 3 of 4');
+  });
 });

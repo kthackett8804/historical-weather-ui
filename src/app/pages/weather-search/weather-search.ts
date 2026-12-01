@@ -73,17 +73,15 @@ import { ApiService } from '../../services/api.service';
           <option value="asc">Oldest first</option>
         </select>
 
-        <label for="per-page">Records per page</label>
-        <select
-          id="per-page"
+        <label for="search-custom-per-page">Records per page</label>
+        <input
+          id="search-custom-per-page"
+          type="number"
+          min="1"
+          max="1000"
           [value]="perPage()"
           (change)="changePerPage($event)"
-        >
-          <option value="5">5</option>
-          <option value="10">10</option>
-          <option value="20">20</option>
-          <option value="50">50</option>
-        </select>
+        />
 
         <button type="submit" [disabled]="loading()">
           {{ loading() ? 'Searching...' : 'Search' }}
@@ -137,6 +135,16 @@ import { ApiService } from '../../services/api.service';
           >
             Next
           </button>
+
+          <label for="search-go-to-page">Go to page</label>
+          <input
+            id="search-go-to-page"
+            type="number"
+            min="1"
+            [max]="totalPages()"
+            [value]="currentPage()"
+            (change)="goToPage($event)"
+          />
         </nav>
       }
     </section>
@@ -186,6 +194,7 @@ import { ApiService } from '../../services/api.service';
 
     nav {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 1rem;
       margin-block: 1.5rem;
@@ -235,10 +244,19 @@ export class WeatherSearch {
   }
 
   protected changePerPage(event: Event): void {
-    const value = Number((event.target as HTMLSelectElement).value);
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value < 1) return;
 
-    this.perPage.set(value);
+    this.perPage.set(Math.min(value, 1000));
     this.currentPage.set(1);
+    this.loadRecords();
+  }
+
+  protected goToPage(event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value < 1) return;
+
+    this.currentPage.set(Math.min(value, this.totalPages()));
     this.loadRecords();
   }
 
