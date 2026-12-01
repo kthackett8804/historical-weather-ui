@@ -119,6 +119,7 @@ import { ApiService } from '../../services/api.service';
               id="edit-event-name"
               name="editEventName"
               type="text"
+              maxlength="100"
               [(ngModel)]="editEventName"
               required
             />
@@ -156,6 +157,7 @@ import { ApiService } from '../../services/api.service';
               id="event-name"
               name="event"
               type="text"
+              maxlength="100"
               [ngModel]="eventName"
               (input)="onEventNameInput($event)"
               required

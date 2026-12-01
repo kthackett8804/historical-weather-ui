@@ -29,13 +29,13 @@ import { ValidationService } from '../../services/validation.service';
           <p>Create an email/password account</p>
           <form (submit)="register($event)">
             <label for="register-username">Username</label>
-            <input id="register-username" type="text" autocomplete="username" required
+            <input id="register-username" type="text" autocomplete="username" required maxlength="20"
               [value]="username" (input)="onUsernameInput($event)" />
             <label for="register-email">Email</label>
-            <input id="register-email" type="email" autocomplete="email" required
+            <input id="register-email" type="email" autocomplete="email" required maxlength="254"
               [value]="email" (input)="onEmailInput($event)" />
             <label for="register-password">Password</label>
-            <input id="register-password" type="password" autocomplete="new-password" required
+            <input id="register-password" type="password" autocomplete="new-password" required maxlength="128"
               [value]="password" (input)="onPasswordInput($event)" />
             <button type="submit" [disabled]="isSubmitting()">Create account</button>
             @if (feedback()) {

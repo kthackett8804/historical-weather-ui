@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import type { UpdateUserRequest, User } from '../../models';
 import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
+import { ValidationService } from '../../services/validation.service';
 
 @Component({
   selector: 'app-profile',
@@ -20,10 +21,10 @@ import { ApiService } from '../../services/api.service';
         <p>Account role: {{ profile.role }}</p>
         <form (ngSubmit)="saveProfile()">
           <label for="profile-username">Username</label>
-          <input id="profile-username" name="username" type="text" required
+          <input id="profile-username" name="username" type="text" required maxlength="20"
             [ngModel]="username" (input)="onUsernameInput($event)" />
           <label for="profile-email">Email</label>
-          <input id="profile-email" name="email" type="email" required
+          <input id="profile-email" name="email" type="email" required maxlength="254"
             [ngModel]="email" (input)="onEmailInput($event)" />
           <button type="submit" [disabled]="saving()">Save profile</button>
           <p role="status" aria-live="polite">{{ feedback() }}</p>
@@ -44,6 +45,7 @@ export class Profile implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(ApiAuthService);
   private readonly api = inject(ApiService);
+  private readonly validation = inject(ValidationService);
   protected user = signal<User | null>(null);
   protected loading = signal(false);
   protected saving = signal(false);
@@ -87,6 +89,13 @@ export class Profile implements OnInit {
   protected saveProfile(): void {
     const profile = this.user();
     if (!this.userId || !profile) return;
+
+    const username = this.validation.validateUsername(this.username);
+    const email = this.validation.validateEmail(this.email);
+    if (!username.valid || !email.valid) {
+      this.feedback.set(username.error ?? email.error ?? 'Check your profile details.');
+      return;
+    }
 
     const request: UpdateUserRequest = {};
     if (this.username.trim() !== profile.username) request.username = this.username.trim();

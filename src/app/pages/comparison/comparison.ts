@@ -119,6 +119,7 @@ import { ApiService } from '../../services/api.service';
                 id="edit-label"
                 name="editLabel"
                 type="text"
+                maxlength="100"
                 [ngModel]="editLabel()"
                 (ngModelChange)="editLabel.set($event)"
                 required
@@ -129,6 +130,7 @@ import { ApiService } from '../../services/api.service';
                 id="edit-location"
                 name="editLocationName"
                 type="text"
+                maxlength="100"
                 [ngModel]="editLocationName()"
                 (ngModelChange)="editLocationName.set($event)"
                 required
@@ -139,6 +141,7 @@ import { ApiService } from '../../services/api.service';
                 id="edit-country"
                 name="editCountry"
                 type="text"
+                maxlength="100"
                 [ngModel]="editCountry()"
                 (ngModelChange)="editCountry.set($event)"
                 required
@@ -203,6 +206,7 @@ import { ApiService } from '../../services/api.service';
               id="comparison-country"
               name="country"
               type="text"
+              maxlength="100"
               [ngModel]="country"
               (input)="onCountryInput($event)"
               required
@@ -213,6 +217,7 @@ import { ApiService } from '../../services/api.service';
               id="comparison-location"
               name="locationName"
               type="text"
+              maxlength="100"
               [ngModel]="locationName"
               (input)="onLocationInput($event)"
               required
@@ -223,6 +228,7 @@ import { ApiService } from '../../services/api.service';
               id="comparison-label"
               name="label"
               type="text"
+              maxlength="100"
               [ngModel]="label"
               (input)="onLabelInput($event)"
               required

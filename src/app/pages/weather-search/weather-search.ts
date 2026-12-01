@@ -36,6 +36,7 @@ import { ApiService } from '../../services/api.service';
         <input
           id="countries"
           type="text"
+          maxlength="100"
           placeholder="e.g. Albania, Thailand, Iceland"
           [value]="countries"
           (input)="onCountriesInput($event)"
@@ -45,6 +46,7 @@ import { ApiService } from '../../services/api.service';
         <input
           id="condition"
           type="text"
+          maxlength="100"
           placeholder="e.g. Partly cloudy"
           [value]="condition"
           (input)="onConditionInput($event)"

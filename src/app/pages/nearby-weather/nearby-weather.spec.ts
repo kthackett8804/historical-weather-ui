@@ -145,6 +145,30 @@ describe('NearbyWeather', () => {
     );
   });
 
+  it('rejects a maximum distance below 0.1 km', () => {
+    const fixture = TestBed.createComponent(NearbyWeather);
+    fixture.detectChanges();
+
+    const values: Record<string, string> = {
+      '#latitude': '51.5',
+      '#longitude': '-0.12',
+      '#distance': '0.05',
+    };
+
+    for (const [selector, value] of Object.entries(values)) {
+      const input = fixture.nativeElement.querySelector(selector) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+
+    fixture.nativeElement.querySelector('form').dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+
+    expect(apiServiceSpy.getNearbyWeather).not.toHaveBeenCalled();
+  });
+
   it('displays an error when the nearby weather API request fails', () => {
     apiServiceSpy.getNearbyWeather.mockReturnValue(
       throwError(

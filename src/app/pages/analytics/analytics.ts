@@ -39,6 +39,7 @@ import { ApiService } from '../../services/api.service';
             name="country"
             type="text"
             required
+            maxlength="100"
             [ngModel]="country"
             (input)="onCountryInput($event)"
           />
@@ -192,6 +193,7 @@ import { ApiService } from '../../services/api.service';
             name="rankingIndex"
             type="text"
             placeholder="Optional index"
+            maxlength="100"
             [(ngModel)]="rankingIndex"
           />
 

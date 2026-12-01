@@ -30,6 +30,7 @@ import { ApiService } from '../../services/api.service';
             id="country"
             name="country"
             type="text"
+            maxlength="100"
             [(ngModel)]="country"
             placeholder="Enter a country, or leave blank for all records"
           />

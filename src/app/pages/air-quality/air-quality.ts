@@ -88,7 +88,7 @@ import { ApiService } from '../../services/api.service';
             </select>
 
             <label for="edit-name">Name</label>
-            <input id="edit-name" name="editName" type="text" [(ngModel)]="editName" required />
+            <input id="edit-name" name="editName" type="text" [(ngModel)]="editName" required maxlength="100" />
 
             <label for="edit-value">Value</label>
             <input
@@ -136,6 +136,7 @@ import { ApiService } from '../../services/api.service';
               id="reading-name"
               name="name"
               type="text"
+              maxlength="100"
               [ngModel]="name"
               (input)="onNameInput($event)"
               required

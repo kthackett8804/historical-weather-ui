@@ -76,6 +76,7 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
                       [id]="'edit-country-' + favourite._id"
                       name="editCountry"
                       type="text"
+                      maxlength="100"
                       [ngModel]="editCountry()"
                       (input)="onEditCountryInput($event)"
                       required
@@ -88,6 +89,7 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
                       [id]="'edit-location-' + favourite._id"
                       name="editLocation"
                       type="text"
+                      maxlength="100"
                       [ngModel]="editLocationName()"
                       (input)="onEditLocationInput($event)"
                       required
@@ -185,6 +187,7 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
               id="favourite-country"
               name="country"
               type="text"
+              maxlength="100"
               [ngModel]="country"
               (input)="onCountryInput($event)"
               required
@@ -195,6 +198,7 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
               id="favourite-location"
               name="locationName"
               type="text"
+              maxlength="100"
               [ngModel]="locationName"
               (input)="onLocationInput($event)"
               required

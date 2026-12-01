@@ -126,7 +126,7 @@ export class NearbyWeather {
       longitude < -180 ||
       longitude > 180 ||
       !Number.isFinite(maxDistanceKm) ||
-      maxDistanceKm <= 0
+      maxDistanceKm < 0.1
     ) {
       this.error.set('Enter valid coordinates and a positive maximum distance.');
       return;

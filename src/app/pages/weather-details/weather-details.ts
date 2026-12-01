@@ -85,6 +85,7 @@ import { ApiService } from '../../services/api.service';
                       name="edit-comment"
                       rows="4"
                       required
+                      maxlength="1000"
                     ></textarea>
                     <div class="review-actions">
                       <button type="submit" [disabled]="updating()">Save changes</button>
@@ -112,7 +113,7 @@ import { ApiService } from '../../services/api.service';
               <option value="5">5 stars</option>
             </select>
             <label for="review-text">Review</label>
-            <textarea id="review-text" rows="4" required (input)="onReviewInput($event)"></textarea>
+            <textarea id="review-text" rows="4" required maxlength="1000" (input)="onReviewInput($event)"></textarea>
             <button type="submit">Submit review</button>
             <p class="review-feedback" role="status" aria-live="polite">{{ feedback() }}</p>
           </form>
@@ -239,7 +240,12 @@ export class WeatherDetails implements OnInit {
   protected submitReview(event: Event): void {
     event.preventDefault();
 
-    if (!this.weatherId || !this.rating || !this.reviewText.trim()) {
+    if (
+      !this.weatherId ||
+      !this.rating ||
+      !this.reviewText.trim() ||
+      this.reviewText.trim().length > 1000
+    ) {
       this.feedback.set('Enter a rating and review to continue.');
       return;
     }
@@ -284,7 +290,13 @@ export class WeatherDetails implements OnInit {
     event.preventDefault();
     const reviewId = this.editingReviewId();
 
-    if (!this.weatherId || !reviewId || !this.editRating || !this.editComment.trim()) {
+    if (
+      !this.weatherId ||
+      !reviewId ||
+      !this.editRating ||
+      !this.editComment.trim() ||
+      this.editComment.trim().length > 1000
+    ) {
       this.editFeedback.set('Enter a rating and review to continue.');
       return;
     }

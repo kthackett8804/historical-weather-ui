@@ -37,6 +37,7 @@ import { ApiService } from '../../services/api.service';
         <input
           id="location"
           type="search"
+          maxlength="100"
           [value]="locationQuery"
           (input)="onLocationInput($event)"
           placeholder="e.g. London"
@@ -46,6 +47,7 @@ import { ApiService } from '../../services/api.service';
         <input
           id="country"
           type="text"
+          maxlength="100"
           [value]="selectedCountry"
           (input)="onCountryInput($event)"
           placeholder="e.g. United Kingdom"
@@ -57,6 +59,7 @@ import { ApiService } from '../../services/api.service';
         <input
           id="date-from"
           type="date"
+          [max]="dateTo || null"
           [value]="dateFrom"
           (input)="onDateFromInput($event)"
         />
@@ -65,6 +68,7 @@ import { ApiService } from '../../services/api.service';
         <input
           id="date-to"
           type="date"
+          [min]="dateFrom || null"
           [value]="dateTo"
           (input)="onDateToInput($event)"
         />
@@ -396,6 +400,46 @@ export class Weather implements OnInit {
 
   protected applyFilters(event: Event): void {
     event.preventDefault();
+
+    if (this.dateFrom && this.dateTo && this.dateFrom > this.dateTo) {
+      this.error.set('Date from cannot be later than date to.');
+      return;
+    }
+
+    const minCelsius = this.toNumber(this.minTempCelsius);
+    const maxCelsius = this.toNumber(this.maxTempCelsius);
+    if (
+      (this.minTempCelsius && minCelsius === undefined) ||
+      (this.maxTempCelsius && maxCelsius === undefined)
+    ) {
+      this.error.set('Enter valid Celsius temperature values.');
+      return;
+    }
+    if (minCelsius !== undefined && maxCelsius !== undefined && minCelsius > maxCelsius) {
+      this.error.set('Minimum Celsius temperature cannot exceed maximum Celsius temperature.');
+      return;
+    }
+
+    const minFahrenheit = this.toNumber(this.minTempFahrenheit);
+    const maxFahrenheit = this.toNumber(this.maxTempFahrenheit);
+    if (
+      (this.minTempFahrenheit && minFahrenheit === undefined) ||
+      (this.maxTempFahrenheit && maxFahrenheit === undefined)
+    ) {
+      this.error.set('Enter valid Fahrenheit temperature values.');
+      return;
+    }
+    if (
+      minFahrenheit !== undefined &&
+      maxFahrenheit !== undefined &&
+      minFahrenheit > maxFahrenheit
+    ) {
+      this.error.set(
+        'Minimum Fahrenheit temperature cannot exceed maximum Fahrenheit temperature.',
+      );
+      return;
+    }
+
     this.currentPage.set(1);
     this.loadRecords();
   }

@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import type { User, UserRole, UpdateUserRequest } from '../../models';
 import { ApiService } from '../../services/api.service';
+import { ValidationService } from '../../services/validation.service';
 
 @Component({
   selector: 'app-admin-users',
@@ -103,6 +104,7 @@ import { ApiService } from '../../services/api.service';
                 [value]="editUsername()"
                 (input)="editUsername.set($any($event.target).value)"
                 required
+                maxlength="20"
               />
 
               <label for="edit-email">Email</label>
@@ -112,6 +114,7 @@ import { ApiService } from '../../services/api.service';
                 [value]="editEmail()"
                 (input)="editEmail.set($any($event.target).value)"
                 required
+                maxlength="254"
               />
 
               <div class="actions">
@@ -232,6 +235,7 @@ import { ApiService } from '../../services/api.service';
 })
 export class AdminUsers implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly validation = inject(ValidationService);
 
   protected users = signal<User[]>([]);
   protected loading = signal(false);
@@ -311,8 +315,12 @@ export class AdminUsers implements OnInit {
     const username = this.editUsername().trim();
     const email = this.editEmail().trim();
 
-    if (!username || !email) {
-      this.feedback.set('Enter a username and email address.');
+    const usernameValidation = this.validation.validateUsername(username);
+    const emailValidation = this.validation.validateEmail(email);
+    if (!usernameValidation.valid || !emailValidation.valid) {
+      this.feedback.set(
+        usernameValidation.error ?? emailValidation.error ?? 'Enter valid user details.',
+      );
       return;
     }
 

@@ -66,4 +66,24 @@ describe('Profile', () => {
     expect(apiServiceSpy.updateUser).toHaveBeenCalledWith('user-1', { username: 'new-name' });
     expect(fixture.nativeElement.textContent).toContain('Profile updated.');
   });
+
+  it('rejects invalid username and email values', () => {
+    const fixture = TestBed.createComponent(Profile);
+    fixture.detectChanges();
+
+    const username = fixture.nativeElement.querySelector('#profile-username') as HTMLInputElement;
+    username.value = 'ab';
+    username.dispatchEvent(new Event('input'));
+    const email = fixture.nativeElement.querySelector('#profile-email') as HTMLInputElement;
+    email.value = 'not-an-email';
+    email.dispatchEvent(new Event('input'));
+
+    (fixture.nativeElement.querySelector('form') as HTMLFormElement).dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+
+    expect(apiServiceSpy.updateUser).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Username must be 3–20 characters');
+  });
 });
