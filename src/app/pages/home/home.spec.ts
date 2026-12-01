@@ -17,7 +17,7 @@ describe('Home', () => {
       getWeatherRecords: vi.fn().mockReturnValue(of({
         data: [{ _id: 'weather-1', country: 'Canada', location_name: 'Vancouver',
           last_updated: '2026-11-25', temperature_celsius: 12, condition_text: 'Cloudy' }],
-        page: 1, per_page: 20, total_pages: 1, total_count: 81,
+        page: 1, per_page: 1, total_pages: 81, total_count: 81,
       })),
       getMonthlyTrend: vi.fn().mockReturnValue(of({
         monthly_trend: [{ year: 2026, month: 11, avg_temperature: 8,
@@ -45,16 +45,39 @@ describe('Home', () => {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
 
-    expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalled();
+    expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalledWith({
+      page: 1,
+      per_page: 1,
+      sort_by: 'date',
+      order: 'desc',
+    });
     expect(apiServiceSpy.getMonthlyTrend).toHaveBeenCalledWith('Canada');
     expect(apiServiceSpy.getFavouritesWeather).toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).toContain('81');
-    expect(fixture.nativeElement.textContent).toContain('Vancouver, Canada');
-    expect(fixture.nativeElement.textContent).toContain('2026-11');
-    expect(fixture.nativeElement.textContent).toContain('12°C');
+
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('81');
+    expect(text).toContain('Vancouver');
+    expect(text).toContain('Canada');
+    expect(text).toContain('Nov 2026');
+    expect(text).toContain('12°C');
   });
 
-  it('applies a country filter and changes pages', () => {
+  it('does not render any pagination controls', () => {
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('#home-custom-per-page')).toBeNull();
+    expect(el.querySelector('#home-go-to-page')).toBeNull();
+
+    const buttonLabels = Array.from(el.querySelectorAll('button')).map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttonLabels).not.toContain('← Previous');
+    expect(buttonLabels).not.toContain('Next →');
+  });
+
+  it('applies a country filter', () => {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
 
@@ -69,48 +92,28 @@ describe('Home', () => {
     expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalledWith({
       country: 'Canada',
       page: 1,
-      per_page: 10,
-      sort_by: 'date',
-      order: 'desc',
-    });
-
-    const nextButton = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    ).find((button) => button.textContent?.trim() === 'Next');
-    nextButton?.click();
-    fixture.detectChanges();
-
-    expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalledWith({
-      country: 'Canada',
-      page: 2,
-      per_page: 10,
+      per_page: 1,
       sort_by: 'date',
       order: 'desc',
     });
   });
 
-  it('allows a custom page size and direct page jump', () => {
+  it('clears the country filter and reloads all records', () => {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
 
-    const perPage = fixture.nativeElement.querySelector('#home-custom-per-page') as HTMLInputElement;
-    perPage.value = '25';
-    perPage.dispatchEvent(new Event('change'));
+    const component = fixture.componentInstance as unknown as {
+      country: string;
+      clearFilter(): void;
+    };
+    component.country = 'Canada';
+    component.clearFilter();
     fixture.detectChanges();
-    expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalledWith({
-      page: 1,
-      per_page: 25,
-      sort_by: 'date',
-      order: 'desc',
-    });
 
-    const page = fixture.nativeElement.querySelector('#home-go-to-page') as HTMLInputElement;
-    page.value = '2';
-    page.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalledWith({
-      page: 2,
-      per_page: 25,
+    expect(component.country).toBe('');
+    expect(apiServiceSpy.getWeatherRecords).toHaveBeenLastCalledWith({
+      page: 1,
+      per_page: 1,
       sort_by: 'date',
       order: 'desc',
     });
