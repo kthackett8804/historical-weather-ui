@@ -109,6 +109,24 @@ describe('Login', () => {
     expect(fixture.nativeElement.querySelector('a[href="/register"]')).toBeNull();
   });
 
+  it('shows live password-strength feedback while creating an account', () => {
+    const fixture = TestBed.createComponent(Login);
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('[data-show-register]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    const password = fixture.nativeElement.querySelector(
+      '#register-password',
+    ) as HTMLInputElement;
+    password.value = 'Weather@123';
+    password.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const meter = fixture.nativeElement.querySelector('[role="meter"]') as HTMLElement;
+    expect(meter.getAttribute('aria-valuenow')).toBe('5');
+    expect(meter.getAttribute('aria-valuetext')).toBe('Strong');
+  });
+
   it('shows an authentication warning when redirected from a protected page', () => {
     const fixture = TestBed.createComponent(Login);
     fixture.detectChanges();

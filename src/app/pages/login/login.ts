@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { PasswordStrength } from '../../components/password-strength/password-strength';
 import { ApiAuthService } from '../../services/api-auth.service';
 import { ValidationService } from '../../services/validation.service';
 
 @Component({
   selector: 'app-login',
-  imports: [CommonModule],
+  imports: [CommonModule, PasswordStrength],
   template: `
     <section aria-labelledby="login-title">
       <h1 id="login-title">Sign in or create an account</h1>
@@ -36,7 +37,9 @@ import { ValidationService } from '../../services/validation.service';
               [value]="email" (input)="onEmailInput($event)" />
             <label for="register-password">Password</label>
             <input id="register-password" type="password" autocomplete="new-password" required maxlength="128"
+              aria-describedby="password-strength-guidance"
               [value]="password" (input)="onPasswordInput($event)" />
+            <app-password-strength [password]="password" />
             <button type="submit" [disabled]="isSubmitting()">Create account</button>
             @if (feedback()) {
               <p class="error" role="alert">{{ feedback() }}</p>

@@ -51,6 +51,13 @@ describe('AppShell', () => {
     ]);
   });
 
+  it('renders the token-expiration notice in the application shell', () => {
+    const fixture = TestBed.createComponent(AppShell);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-token-expiration')).toBeTruthy();
+  });
+
   it('toggles the mobile navigation expanded state', () => {
     const fixture = TestBed.createComponent(AppShell);
     fixture.detectChanges();
