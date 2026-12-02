@@ -284,6 +284,8 @@ import { ValidationService } from '../../services/validation.service';
 export class AdminUsers implements OnInit {
   private readonly api = inject(ApiService);
   private readonly validation = inject(ValidationService);
+  private readonly pageStorageKey = 'admin-users-page';
+  private readonly perPageStorageKey = 'admin-users-per-page';
 
   protected users = signal<User[]>([]);
   protected allUsers = signal<User[]>([]);
@@ -308,6 +310,16 @@ export class AdminUsers implements OnInit {
     Math.max(1, Math.ceil(this.allUsers().length / this.perPage()));
 
   ngOnInit(): void {
+    const storedPage = Number(sessionStorage.getItem(this.pageStorageKey));
+    if (Number.isSafeInteger(storedPage) && storedPage > 0) {
+      this.currentPage.set(storedPage);
+    }
+
+    const storedPerPage = Number(sessionStorage.getItem(this.perPageStorageKey));
+    if (Number.isSafeInteger(storedPerPage) && storedPerPage > 0 && storedPerPage <= 1000) {
+      this.perPage.set(storedPerPage);
+    }
+
     this.loading.set(true);
 
     this.api.getUsers().subscribe({
@@ -492,6 +504,12 @@ export class AdminUsers implements OnInit {
     this.currentPage.set(Math.min(this.currentPage(), this.totalPages()));
     const start = (this.currentPage() - 1) * this.perPage();
     this.users.set(this.allUsers().slice(start, start + this.perPage()));
+    this.savePagination();
+  }
+
+  private savePagination(): void {
+    sessionStorage.setItem(this.pageStorageKey, String(this.currentPage()));
+    sessionStorage.setItem(this.perPageStorageKey, String(this.perPage()));
   }
 
   private errorMessage(error: unknown, fallback: string): string {

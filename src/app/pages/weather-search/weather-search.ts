@@ -1,6 +1,6 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type {
   WeatherRecord,
@@ -201,8 +201,10 @@ import { ApiService } from '../../services/api.service';
     }
   `,
 })
-export class WeatherSearch {
+export class WeatherSearch implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly pageStorageKey = 'weather-search-page';
+  private readonly filtersStorageKey = 'weather-search-filters';
 
   protected countries = '';
   protected condition = '';
@@ -221,6 +223,17 @@ export class WeatherSearch {
   protected totalPages = () =>
     Math.max(1, Math.ceil(this.totalCount() / this.perPage()));
 
+  ngOnInit(): void {
+    const storedPage = Number(sessionStorage.getItem(this.pageStorageKey));
+    if (Number.isSafeInteger(storedPage) && storedPage > 0) {
+      this.currentPage.set(storedPage);
+    }
+
+    if (this.restoreFilters()) {
+      this.loadRecords();
+    }
+  }
+
   protected onCountriesInput(event: Event): void {
     this.countries = (event.target as HTMLInputElement).value;
   }
@@ -234,6 +247,7 @@ export class WeatherSearch {
       SearchWeatherParams['sort_by'];
 
     this.currentPage.set(1);
+    this.saveState();
   }
 
   protected onSortOrderChange(event: Event): void {
@@ -241,6 +255,7 @@ export class WeatherSearch {
       SearchWeatherParams['order'];
 
     this.currentPage.set(1);
+    this.saveState();
   }
 
   protected changePerPage(event: Event): void {
@@ -249,6 +264,7 @@ export class WeatherSearch {
 
     this.perPage.set(Math.min(value, 1000));
     this.currentPage.set(1);
+    this.saveState();
     this.loadRecords();
   }
 
@@ -257,6 +273,7 @@ export class WeatherSearch {
     if (!Number.isInteger(value) || value < 1) return;
 
     this.currentPage.set(Math.min(value, this.totalPages()));
+    this.saveState();
     this.loadRecords();
   }
 
@@ -264,12 +281,14 @@ export class WeatherSearch {
     event.preventDefault();
 
     this.currentPage.set(1);
+    this.saveState();
     this.loadRecords();
   }
 
   protected previousPage(): void {
     if (this.currentPage() > 1) {
       this.currentPage.update(page => page - 1);
+      this.saveState();
       this.loadRecords();
     }
   }
@@ -277,6 +296,7 @@ export class WeatherSearch {
   protected nextPage(): void {
     if (this.currentPage() < this.totalPages()) {
       this.currentPage.update(page => page + 1);
+      this.saveState();
       this.loadRecords();
     }
   }
@@ -289,7 +309,62 @@ export class WeatherSearch {
     this.currentPage.set(1);
     this.perPage.set(10);
 
+    this.saveState();
     this.loadRecords();
+  }
+
+  private restoreFilters(): boolean {
+    const storedFilters = sessionStorage.getItem(this.filtersStorageKey);
+    if (!storedFilters) return false;
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(storedFilters);
+    } catch (error) {
+      if (error instanceof SyntaxError) return false;
+      throw error;
+    }
+
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return false;
+    }
+
+    const filters = parsed as Record<string, unknown>;
+    this.countries =
+      typeof filters['countries'] === 'string' ? filters['countries'].slice(0, 100) : '';
+    this.condition =
+      typeof filters['condition'] === 'string' ? filters['condition'].slice(0, 100) : '';
+
+    const perPage = filters['perPage'];
+    if (
+      typeof perPage === 'number' &&
+      Number.isInteger(perPage) &&
+      perPage >= 1 &&
+      perPage <= 1000
+    ) {
+      this.perPage.set(perPage);
+    }
+
+    if (filters['sortBy'] === 'date') this.sortBy = 'date';
+    if (filters['sortOrder'] === 'asc' || filters['sortOrder'] === 'desc') {
+      this.sortOrder = filters['sortOrder'];
+    }
+
+    return true;
+  }
+
+  private saveState(): void {
+    sessionStorage.setItem(this.pageStorageKey, String(this.currentPage()));
+    sessionStorage.setItem(
+      this.filtersStorageKey,
+      JSON.stringify({
+        countries: this.countries,
+        condition: this.condition,
+        perPage: this.perPage(),
+        sortBy: this.sortBy,
+        sortOrder: this.sortOrder,
+      }),
+    );
   }
 
   private loadRecords(): void {
@@ -310,6 +385,13 @@ export class WeatherSearch {
         this.records.set(response.data);
         this.totalCount.set(response.total_count);
         this.loading.set(false);
+
+        const lastPage = this.totalPages();
+        if (this.currentPage() > lastPage) {
+          this.currentPage.set(lastPage);
+          this.saveState();
+          if (response.total_count > 0) this.loadRecords();
+        }
       },
       error: (error: unknown) => {
         this.error.set(

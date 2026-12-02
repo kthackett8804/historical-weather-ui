@@ -14,6 +14,7 @@ describe('AdminUsers', () => {
   };
 
   beforeEach(async () => {
+    sessionStorage.clear();
     apiServiceSpy = {
       getUsers: vi.fn().mockReturnValue(
         of({
@@ -50,6 +51,35 @@ describe('AdminUsers', () => {
     expect(apiServiceSpy.getUsers).toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('weather-user');
     expect(fixture.nativeElement.textContent).toContain('user@example.com');
+  });
+
+  it('restores the saved page and page size for this tab', () => {
+    const users = Array.from({ length: 12 }, (_, index) => ({
+      _id: `user-${index + 1}`,
+      username: `weather-user-${index + 1}`,
+      email: `user${index + 1}@example.com`,
+      role: 'user',
+    }));
+    apiServiceSpy.getUsers.mockReturnValue(of({ users }));
+    sessionStorage.setItem('admin-users-page', '2');
+    sessionStorage.setItem('admin-users-per-page', '5');
+
+    const fixture = TestBed.createComponent(AdminUsers);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Page 2 of 3');
+    const tableText = fixture.nativeElement.querySelector('tbody')?.textContent ?? '';
+    expect(tableText).toContain('weather-user-6');
+    expect(tableText).toContain('weather-user-10');
+    expect(tableText).not.toContain('weather-user-5');
+
+    const nextPage = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'Next');
+    nextPage?.click();
+    fixture.detectChanges();
+
+    expect(sessionStorage.getItem('admin-users-page')).toBe('3');
   });
 
   it('updates a user role through the admin endpoint', () => {

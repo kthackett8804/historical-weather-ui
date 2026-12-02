@@ -6,10 +6,50 @@ import { WeatherSearch } from './weather-search';
 
 describe('WeatherSearch', () => {
   beforeEach(async () => {
+    sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [WeatherSearch],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
+  });
+
+  it('restores the saved page and search filters for this tab', () => {
+    sessionStorage.setItem('weather-search-page', '2');
+    sessionStorage.setItem(
+      'weather-search-filters',
+      JSON.stringify({
+        countries: 'Iceland',
+        condition: 'Partly cloudy',
+        perPage: 10,
+        sortBy: 'date',
+        sortOrder: 'asc',
+      }),
+    );
+
+    const fixture = TestBed.createComponent(WeatherSearch);
+    fixture.detectChanges();
+
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      (req) =>
+        req.url === '/api/v1.0/global-weather-data/search' &&
+        req.params.get('page') === '2' &&
+        req.params.get('countries') === 'Iceland' &&
+        req.params.get('condition_text') === 'Partly cloudy' &&
+        req.params.get('order') === 'asc',
+    );
+    request.flush({
+      data: [],
+      page: 2,
+      per_page: 10,
+      total_pages: 3,
+      total_count: 25,
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Page 2 of 3');
+    expect((fixture.nativeElement.querySelector('#countries') as HTMLInputElement).value).toBe(
+      'Iceland',
+    );
   });
 
   it('searches weather records using the entered country and condition filters', () => {
@@ -80,5 +120,6 @@ describe('WeatherSearch', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Page 3 of 4');
+    expect(sessionStorage.getItem('weather-search-page')).toBe('3');
   });
 });

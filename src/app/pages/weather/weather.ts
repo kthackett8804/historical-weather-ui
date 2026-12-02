@@ -281,6 +281,8 @@ import { ApiService } from '../../services/api.service';
 })
 export class Weather implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly pageStorageKey = 'weather-page';
+  private readonly filtersStorageKey = 'weather-filters';
 
   protected weatherRecords = signal<WeatherRecord[]>([]);
   protected totalCount = signal(0);
@@ -309,7 +311,58 @@ export class Weather implements OnInit {
     Math.max(1, Math.ceil(this.totalCount() / this.perPage()));
 
   ngOnInit(): void {
+    this.restoreState();
     this.loadRecords();
+  }
+
+  private restoreState(): void {
+    const storedPage = Number(sessionStorage.getItem(this.pageStorageKey));
+    if (Number.isSafeInteger(storedPage) && storedPage > 0) {
+      this.currentPage.set(storedPage);
+    }
+
+    const storedFilters = sessionStorage.getItem(this.filtersStorageKey);
+    if (!storedFilters) return;
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(storedFilters);
+    } catch (error) {
+      if (error instanceof SyntaxError) return;
+      throw error;
+    }
+
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return;
+
+    const filters = parsed as Record<string, unknown>;
+    this.locationQuery =
+      typeof filters['locationQuery'] === 'string' ? filters['locationQuery'].slice(0, 100) : '';
+    this.selectedCountry =
+      typeof filters['selectedCountry'] === 'string'
+        ? filters['selectedCountry'].slice(0, 100)
+        : '';
+    this.dateFrom = typeof filters['dateFrom'] === 'string' ? filters['dateFrom'] : '';
+    this.dateTo = typeof filters['dateTo'] === 'string' ? filters['dateTo'] : '';
+    this.minTempCelsius =
+      typeof filters['minTempCelsius'] === 'string' ? filters['minTempCelsius'] : '';
+    this.maxTempCelsius =
+      typeof filters['maxTempCelsius'] === 'string' ? filters['maxTempCelsius'] : '';
+    this.minTempFahrenheit =
+      typeof filters['minTempFahrenheit'] === 'string' ? filters['minTempFahrenheit'] : '';
+    this.maxTempFahrenheit =
+      typeof filters['maxTempFahrenheit'] === 'string' ? filters['maxTempFahrenheit'] : '';
+    this.selectedSortBy = 'date';
+    this.selectedSort = filters['selectedSort'] === 'oldest' ? 'oldest' : 'newest';
+
+    const perPage = filters['perPage'];
+    if (
+      typeof perPage === 'number' &&
+      Number.isInteger(perPage) &&
+      perPage >= 1 &&
+      perPage <= 1000
+    ) {
+      this.perPage.set(perPage);
+    }
   }
 
   private loadRecords(): void {
@@ -336,6 +389,13 @@ export class Weather implements OnInit {
         this.weatherRecords.set(response.data);
         this.totalCount.set(response.total_count);
         this.loading.set(false);
+
+        const lastPage = this.totalPages();
+        if (this.currentPage() > lastPage) {
+          this.currentPage.set(lastPage);
+          this.saveState();
+          if (response.total_count > 0) this.loadRecords();
+        }
       },
       error: (error: unknown) => {
         this.error.set(
@@ -403,6 +463,7 @@ export class Weather implements OnInit {
   protected onPerPageChange(event: Event): void {
     this.perPage.set(Number((event.target as HTMLSelectElement).value));
     this.currentPage.set(1);
+    this.saveState();
     this.loadRecords();
   }
 
@@ -412,6 +473,7 @@ export class Weather implements OnInit {
 
     this.perPage.set(Math.min(value, 1000));
     this.currentPage.set(1);
+    this.saveState();
     this.loadRecords();
   }
 
@@ -420,6 +482,7 @@ export class Weather implements OnInit {
     if (!Number.isInteger(value) || value < 1) return;
 
     this.currentPage.set(Math.min(value, this.totalPages()));
+    this.saveState();
     this.loadRecords();
   }
 
@@ -466,12 +529,14 @@ export class Weather implements OnInit {
     }
 
     this.currentPage.set(1);
+    this.saveState();
     this.loadRecords();
   }
 
   protected previousPage(): void {
     if (this.currentPage() > 1) {
       this.currentPage.update((page) => page - 1);
+      this.saveState();
       this.loadRecords();
     }
   }
@@ -479,6 +544,7 @@ export class Weather implements OnInit {
   protected nextPage(): void {
     if (this.currentPage() < this.totalPages()) {
       this.currentPage.update((page) => page + 1);
+      this.saveState();
       this.loadRecords();
     }
   }
@@ -496,6 +562,27 @@ export class Weather implements OnInit {
     this.selectedSort = 'newest';
     this.currentPage.set(1);
 
+    this.saveState();
     this.loadRecords();
+  }
+
+  private saveState(): void {
+    sessionStorage.setItem(this.pageStorageKey, String(this.currentPage()));
+    sessionStorage.setItem(
+      this.filtersStorageKey,
+      JSON.stringify({
+        locationQuery: this.locationQuery,
+        selectedCountry: this.selectedCountry,
+        dateFrom: this.dateFrom,
+        dateTo: this.dateTo,
+        minTempCelsius: this.minTempCelsius,
+        maxTempCelsius: this.maxTempCelsius,
+        minTempFahrenheit: this.minTempFahrenheit,
+        maxTempFahrenheit: this.maxTempFahrenheit,
+        selectedSortBy: this.selectedSortBy,
+        selectedSort: this.selectedSort,
+        perPage: this.perPage(),
+      }),
+    );
   }
 }

@@ -9,6 +9,7 @@ describe('Weather', () => {
   let httpTestingController: HttpTestingController;
 
   beforeEach(async () => {
+    sessionStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Weather],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -17,6 +18,46 @@ describe('Weather', () => {
   });
 
   afterEach(() => httpTestingController.verify());
+
+  it('restores the saved page and filters for this tab', () => {
+    sessionStorage.setItem('weather-page', '2');
+    sessionStorage.setItem(
+      'weather-filters',
+      JSON.stringify({
+        locationQuery: 'Reykjavik',
+        selectedCountry: 'Iceland',
+        dateFrom: '2026-01-01',
+        dateTo: '2026-01-31',
+        minTempCelsius: '2',
+        maxTempCelsius: '',
+        minTempFahrenheit: '',
+        maxTempFahrenheit: '',
+        selectedSortBy: 'date',
+        selectedSort: 'oldest',
+        perPage: 20,
+      }),
+    );
+
+    const fixture = TestBed.createComponent(Weather);
+    fixture.detectChanges();
+
+    const request = httpTestingController.expectOne(
+      (req) =>
+        req.url === '/api/v1.0/global-weather-data' &&
+        req.params.get('page') === '2' &&
+        req.params.get('location_name') === 'Reykjavik' &&
+        req.params.get('country') === 'Iceland' &&
+        req.params.get('date_from') === '2026-01-01' &&
+        req.params.get('order') === 'asc',
+    );
+    request.flush({ data: [], page: 2, per_page: 20, total_pages: 3, total_count: 50 });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Page 2 of 3');
+    expect((fixture.nativeElement.querySelector('#location') as HTMLInputElement).value).toBe(
+      'Reykjavik',
+    );
+  });
 
   it('renders API weather records with links to their detail pages', async () => {
     const fixture = TestBed.createComponent(Weather);
@@ -145,6 +186,7 @@ describe('Weather', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Page 2 of 2');
+    expect(sessionStorage.getItem('weather-page')).toBe('2');
   });
 
   it('resets to the first page when the user changes how many records to show', () => {
