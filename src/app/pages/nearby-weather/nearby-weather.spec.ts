@@ -3,16 +3,21 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { ApiService } from '../../services/api.service';
 import { NearbyWeather } from './nearby-weather';
 
 describe('NearbyWeather', () => {
+  let originalGeolocationDescriptor: PropertyDescriptor | undefined;
   let apiServiceSpy: {
     getNearbyWeather: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
+    originalGeolocationDescriptor = Object.getOwnPropertyDescriptor(
+      navigator,
+      'geolocation',
+    );
     apiServiceSpy = {
       getNearbyWeather: vi.fn().mockReturnValue(of({
         weather_records: [] as Array<{
@@ -34,6 +39,18 @@ describe('NearbyWeather', () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    if (originalGeolocationDescriptor) {
+      Object.defineProperty(
+        navigator,
+        'geolocation',
+        originalGeolocationDescriptor,
+      );
+    } else {
+      Reflect.deleteProperty(navigator, 'geolocation');
+    }
+  });
+
   it('displays the nearby weather search form', () => {
     const fixture = TestBed.createComponent(NearbyWeather);
     fixture.detectChanges();
@@ -46,6 +63,60 @@ describe('NearbyWeather', () => {
     expect(fixture.nativeElement.querySelector('#distance')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain(
       'Enter coordinates and a distance to search.',
+    );
+  });
+
+  it('fills the coordinate inputs with the browser location', () => {
+    const position = {
+      coords: { latitude: 64.1, longitude: -21.9 },
+    } as GeolocationPosition;
+    const getCurrentPosition = vi.fn((success: PositionCallback) => {
+      success(position);
+    });
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+
+    const fixture = TestBed.createComponent(NearbyWeather);
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('#use-location').click();
+    fixture.detectChanges();
+
+    expect(getCurrentPosition).toHaveBeenCalledOnce();
+    expect(getCurrentPosition).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      { timeout: 10_000 },
+    );
+    expect(
+      (fixture.nativeElement.querySelector('#latitude') as HTMLInputElement).value,
+    ).toBe('64.1');
+    expect(
+      (fixture.nativeElement.querySelector('#longitude') as HTMLInputElement).value,
+    ).toBe('-21.9');
+  });
+
+  it('shows a helpful message when location permission is denied', () => {
+    const getCurrentPosition = vi.fn(
+      (_success: PositionCallback, error?: PositionErrorCallback) => {
+        error?.({ code: 1 } as GeolocationPositionError);
+      },
+    );
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+
+    const fixture = TestBed.createComponent(NearbyWeather);
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('#use-location').click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Location access was denied. Allow location access in your browser settings and try again.',
     );
   });
 

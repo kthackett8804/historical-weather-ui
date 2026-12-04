@@ -18,6 +18,8 @@ import { ApiService } from '../../services/api.service';
       <p role="status" aria-live="polite">
         @if (loading()) {
           Finding nearby weather...
+        } @else if (locating()) {
+          Getting your location...
         } @else if (error()) {
           {{ error() }}
         } @else if (hasSearched()) {
@@ -29,14 +31,18 @@ import { ApiService } from '../../services/api.service';
       <form aria-label="Nearby weather search" (submit)="findNearby($event)">
         <label for="latitude">Latitude</label>
         <input id="latitude" type="number" min="-90" max="90" step="any" required
-          [value]="latitude" (input)="onLatitudeInput($event)" />
+          [value]="latitude()" (input)="onLatitudeInput($event)" />
         <label for="longitude">Longitude</label>
         <input id="longitude" type="number" min="-180" max="180" step="any" required
-          [value]="longitude" (input)="onLongitudeInput($event)" />
+          [value]="longitude()" (input)="onLongitudeInput($event)" />
+        <button id="use-location" type="button" (click)="useMyLocation()"
+          [disabled]="loading() || locating()">
+          {{ locating() ? 'Getting location...' : 'Use my current location' }}
+        </button>
         <label for="distance">Maximum distance (km)</label>
         <input id="distance" type="number" min="0.1" step="any" required
           [value]="distance" (input)="onDistanceInput($event)" />
-        <button type="submit" [disabled]="loading()">Find nearby weather</button>
+        <button type="submit" [disabled]="loading() || locating()">Find nearby weather</button>
       </form>
       @if (records().length) {
         <ul>
@@ -90,34 +96,66 @@ import { ApiService } from '../../services/api.service';
 })
 export class NearbyWeather {
   private readonly api = inject(ApiService);
-  protected latitude = '';
-  protected longitude = '';
+  protected latitude = signal('');
+  protected longitude = signal('');
   protected distance = '';
   protected records = signal<Array<WeatherRecord & { distance_km: number }>>([]);
   protected loading = signal(false);
+  protected locating = signal(false);
   protected hasSearched = signal(false);
   protected error = signal('');
 
   protected onLatitudeInput(event: Event): void {
-    this.latitude = (event.target as HTMLInputElement).value;
+    this.latitude.set((event.target as HTMLInputElement).value);
   }
 
   protected onLongitudeInput(event: Event): void {
-    this.longitude = (event.target as HTMLInputElement).value;
+    this.longitude.set((event.target as HTMLInputElement).value);
   }
 
   protected onDistanceInput(event: Event): void {
     this.distance = (event.target as HTMLInputElement).value;
   }
 
+  protected useMyLocation(): void {
+    if (!navigator.geolocation) {
+      this.error.set('Location is not supported by this browser.');
+      return;
+    }
+
+    this.error.set('');
+    this.locating.set(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        this.latitude.set(position.coords.latitude.toString());
+        this.longitude.set(position.coords.longitude.toString());
+        this.locating.set(false);
+      },
+      (locationError) => {
+        const messages: Record<number, string> = {
+          1: 'Location access was denied. Allow location access in your browser settings and try again.',
+          2: 'Your location is currently unavailable. Try again.',
+          3: 'Finding your location timed out. Try again.',
+        };
+        this.error.set(
+          messages[locationError.code] ?? 'Unable to get your location. Try again.',
+        );
+        this.locating.set(false);
+      },
+      { timeout: 10_000 },
+    );
+  }
+
   protected findNearby(event: Event): void {
     event.preventDefault();
-    const latitude = Number(this.latitude);
-    const longitude = Number(this.longitude);
+    const latitudeValue = this.latitude();
+    const longitudeValue = this.longitude();
+    const latitude = Number(latitudeValue);
+    const longitude = Number(longitudeValue);
     const maxDistanceKm = Number(this.distance);
     if (
-      !this.latitude ||
-      !this.longitude ||
+      !latitudeValue ||
+      !longitudeValue ||
       !this.distance ||
       !Number.isFinite(latitude) ||
       latitude < -90 ||
