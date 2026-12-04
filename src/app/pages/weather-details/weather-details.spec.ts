@@ -71,6 +71,9 @@ describe('WeatherDetails', () => {
     expect(fixture.nativeElement.textContent).toContain('Vancouver, Canada');
     expect(fixture.nativeElement.textContent).toContain('Partly cloudy');
     expect(fixture.nativeElement.textContent).toContain('Maya Chen');
+    const rating = fixture.nativeElement.querySelector('.review-rating');
+    expect(rating?.getAttribute('aria-label')).toBe('5 out of 5 stars');
+    expect(rating?.querySelectorAll('img[src="/star.png"]')).toHaveLength(5);
     expect(
       fixture.nativeElement.querySelector('a[href="/weather/weather-1/air-quality"]'),
     ).not.toBeNull();

@@ -1,21 +1,58 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  inject,
+  NgZone,
+  OnDestroy,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { WeatherRecord } from '../../models';
 import { ApiService } from '../../services/api.service';
 
+type MapClickEvent = {
+  latLng?: { lat(): number; lng(): number } | null;
+};
+
+type GoogleMap = {
+  addListener(
+    eventName: 'click',
+    callback: (event: MapClickEvent) => void,
+  ): { remove(): void };
+};
+
 @Component({
   selector: 'app-nearby-weather',
   imports: [RouterLink],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <section aria-labelledby="nearby-title">
-      <h1 id="nearby-title">Nearby Weather</h1>
+    <section class="page" aria-labelledby="nearby-title">
+      <header class="page-header">
+        <div>
+          <h1 id="nearby-title">Nearby Weather</h1>
+          <p>Choose a point on the map or enter coordinates to find nearby weather.</p>
+        </div>
 
-      <button type="button" routerLink="/weather">
-        Go back to Weather Explorer
-      </button>
-      
-      <p role="status" aria-live="polite">
+        <button class="back-button" type="button" routerLink="/weather">
+          Go back to Weather Explorer
+        </button>
+      </header>
+
+      <div class="map-card">
+        <p class="map-caption">Click the map to set your coordinates</p>
+        <gmp-map
+          #mapElement
+          center="38.7946,-106.5348"
+          zoom="4"
+          map-id="DEMO_MAP_ID"
+        ></gmp-map>
+      </div>
+
+      <p class="status" role="status" aria-live="polite">
         @if (loading()) {
           Finding nearby weather...
         } @else if (locating()) {
@@ -28,26 +65,66 @@ import { ApiService } from '../../services/api.service';
           Enter coordinates and a distance to search.
         }
       </p>
-      <form aria-label="Nearby weather search" (submit)="findNearby($event)">
-        <label for="latitude">Latitude</label>
-        <input id="latitude" type="number" min="-90" max="90" step="any" required
-          [value]="latitude()" (input)="onLatitudeInput($event)" />
-        <label for="longitude">Longitude</label>
-        <input id="longitude" type="number" min="-180" max="180" step="any" required
-          [value]="longitude()" (input)="onLongitudeInput($event)" />
-        <button id="use-location" type="button" (click)="useMyLocation()"
-          [disabled]="loading() || locating()">
+
+      <form class="search-form" aria-label="Nearby weather search" (submit)="findNearby($event)">
+        <div class="coordinate-fields">
+          <label>
+            Latitude
+            <input
+              type="number"
+              min="-90"
+              max="90"
+              step="any"
+              required
+              [value]="latitude()"
+              (input)="onLatitudeInput($event)"
+            />
+          </label>
+
+          <label>
+            Longitude
+            <input
+              type="number"
+              min="-180"
+              max="180"
+              step="any"
+              required
+              [value]="longitude()"
+              (input)="onLongitudeInput($event)"
+            />
+          </label>
+        </div>
+
+        <button
+          class="location-button"
+          type="button"
+          (click)="useMyLocation()"
+          [disabled]="loading() || locating()"
+        >
           {{ locating() ? 'Getting location...' : 'Use my current location' }}
         </button>
-        <label for="distance">Maximum distance (km)</label>
-        <input id="distance" type="number" min="0.1" step="any" required
-          [value]="distance" (input)="onDistanceInput($event)" />
-        <button type="submit" [disabled]="loading() || locating()">Find nearby weather</button>
+
+        <label>
+          Maximum distance (km)
+          <input
+            type="number"
+            min="0.1"
+            step="any"
+            required
+            [value]="distance"
+            (input)="onDistanceInput($event)"
+          />
+        </label>
+
+        <button class="submit-button" type="submit" [disabled]="loading() || locating()">
+          Find nearby weather
+        </button>
       </form>
+
       @if (records().length) {
-        <ul>
+        <ul class="results">
           @for (record of records(); track record._id) {
-            <li>
+            <li class="result-card">
               <a [routerLink]="['/weather', record._id]">
                 <h2>{{ record.location_name }}, {{ record.country }}</h2>
                 <p>{{ record.temperature_celsius }}°C · {{ record.distance_km }} km away</p>
@@ -64,38 +141,168 @@ import { ApiService } from '../../services/api.service';
     :host {
       display: block;
     }
-    form {
-      display: grid;
-      gap: 0.75rem;
-      max-width: 30rem;
-      margin-block: 1.5rem;
+
+    .page {
+      width: min(100% - 2rem, 62rem);
+      margin: 0 auto;
+      padding-block: 1.5rem 3rem;
     }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    h1,
+    .page-header p {
+      margin: 0;
+    }
+
+    .page-header p {
+      margin-top: 0.4rem;
+      color: #64748b;
+    }
+
+    .map-card {
+      width: min(100%, 36rem);
+      overflow: hidden;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.875rem;
+      background: #fff;
+      box-shadow: 0 4px 14px rgb(25 45 75 / 10%);
+    }
+
+    .map-caption {
+      margin: 0;
+      padding: 0.75rem 1rem;
+      color: #334155;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    gmp-map {
+      display: block;
+      width: 100%;
+      height: 220px;
+    }
+
+    .status {
+      min-height: 1.5rem;
+      margin-block: 1rem;
+      color: #475569;
+    }
+
+    .search-form {
+      display: grid;
+      gap: 1rem;
+      max-width: 36rem;
+      padding: 1.25rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.875rem;
+      background: #f8fafc;
+    }
+
+    .coordinate-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.4rem;
+      color: #334155;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
     input,
     button {
       min-height: 2.75rem;
       padding: 0.5rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
       font: inherit;
     }
-    ul {
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .back-button,
+    .location-button {
+      color: #1e3a8a;
+      background: #fff;
+    }
+
+    .submit-button {
+      border-color: #1d4ed8;
+      color: #fff;
+      background: #1d4ed8;
+    }
+
+    .results {
       display: grid;
-      gap: 1rem;
+      gap: 0.75rem;
+      max-width: 36rem;
       padding: 0;
       list-style: none;
     }
-    li {
+
+    .result-card {
+      overflow: hidden;
       border: 1px solid #d7e0ed;
-      background: white;
+      border-radius: 0.75rem;
+      background: #fff;
     }
-    a {
+
+    .result-card a {
       display: block;
       padding: 1rem;
       color: inherit;
       text-decoration: none;
     }
+
+    .result-card h2,
+    .result-card p {
+      margin: 0;
+    }
+
+    .result-card p {
+      margin-top: 0.4rem;
+      color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+      .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .coordinate-fields {
+        grid-template-columns: 1fr;
+      }
+    }
   `,
 })
-export class NearbyWeather {
+export class NearbyWeather implements AfterViewInit, OnDestroy {
+  @ViewChild('mapElement') private mapElement!: ElementRef<HTMLElement>;
+
   private readonly api = inject(ApiService);
+  private readonly zone = inject(NgZone);
+  private mapClickListener?: { remove(): void };
+  private mapInitTimer?: number;
+  private destroyed = false;
+
   protected latitude = signal('');
   protected longitude = signal('');
   protected distance = '';
@@ -104,6 +311,51 @@ export class NearbyWeather {
   protected locating = signal(false);
   protected hasSearched = signal(false);
   protected error = signal('');
+
+  ngAfterViewInit(): void {
+    const element = this.mapElement.nativeElement as HTMLElement & {
+      innerMap?: GoogleMap;
+    };
+
+    void customElements.whenDefined('gmp-map').then(() => {
+      let attempts = 0;
+
+      const attachClickListener = (): void => {
+        if (this.destroyed) return;
+
+        const map = element.innerMap;
+        if (map) {
+          this.mapClickListener = map.addListener('click', ({ latLng }) => {
+            if (!latLng) return;
+
+            this.zone.run(() => {
+              this.latitude.set(latLng.lat().toFixed(6));
+              this.longitude.set(latLng.lng().toFixed(6));
+            });
+          });
+          return;
+        }
+
+        if (++attempts < 100) {
+          this.mapInitTimer = window.setTimeout(attachClickListener, 100);
+        } else {
+          this.zone.run(() => {
+            this.error.set('The map is unavailable. Check that the Maps API loaded correctly.');
+          });
+        }
+      };
+
+      attachClickListener();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    if (this.mapInitTimer !== undefined) {
+      window.clearTimeout(this.mapInitTimer);
+    }
+    this.mapClickListener?.remove();
+  }
 
   protected onLatitudeInput(event: Event): void {
     this.latitude.set((event.target as HTMLInputElement).value);
@@ -148,11 +400,13 @@ export class NearbyWeather {
 
   protected findNearby(event: Event): void {
     event.preventDefault();
+
     const latitudeValue = this.latitude();
     const longitudeValue = this.longitude();
     const latitude = Number(latitudeValue);
     const longitude = Number(longitudeValue);
     const maxDistanceKm = Number(this.distance);
+
     if (
       !latitudeValue ||
       !longitudeValue ||
@@ -173,19 +427,26 @@ export class NearbyWeather {
     this.loading.set(true);
     this.hasSearched.set(true);
     this.error.set('');
-    this.api.getNearbyWeather({ latitude, longitude, max_distance_km: maxDistanceKm }).subscribe({
-      next: (response) => {
-        this.records.set(response.weather_records);
-        this.loading.set(false);
-      },
-      error: (error: unknown) => {
-        this.error.set(
-          error instanceof HttpErrorResponse
-            ? error.error?.message ?? 'Unable to find nearby weather.'
-            : 'Unable to find nearby weather.',
-        );
-        this.loading.set(false);
-      },
-    });
+
+    this.api
+      .getNearbyWeather({
+        latitude,
+        longitude,
+        max_distance_km: maxDistanceKm,
+      })
+      .subscribe({
+        next: (response) => {
+          this.records.set(response.weather_records);
+          this.loading.set(false);
+        },
+        error: (error: unknown) => {
+          this.error.set(
+            error instanceof HttpErrorResponse
+              ? error.error?.message ?? 'Unable to find nearby weather.'
+              : 'Unable to find nearby weather.',
+          );
+          this.loading.set(false);
+        },
+      });
   }
 }

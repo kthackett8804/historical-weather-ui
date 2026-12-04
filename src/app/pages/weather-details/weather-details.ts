@@ -49,7 +49,17 @@ import { ApiService } from '../../services/api.service';
           <ul>
             @for (review of reviews(); track review._id) {
               <li>
-                <h3>{{ review.username }} · {{ review.rating }} / 5</h3>
+                <h3>{{ review.username }}</h3>
+                <div
+                  class="review-rating"
+                  role="img"
+                  [attr.aria-label]="review.rating + ' out of 5 stars'"
+                >
+                  @for (star of starIndexes(review.rating); track star) {
+                    <img src="/imgs/star.png" alt="" width="20" height="20" />
+                  }
+                  <span class="rating-value">{{ review.rating }}/5</span>
+                </div>
                 <p>{{ review.comment }}</p>
                 <div class="review-actions">
                   <button type="button" (click)="startEdit(review)" [disabled]="updating()">
@@ -159,6 +169,22 @@ import { ApiService } from '../../services/api.service';
       padding: 0.75rem;
       border: 1px solid #d7e0ed;
     }
+    .review-rating {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-bottom: 0.5rem;
+    }
+    .review-rating img {
+      display: block;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .rating-value {
+      margin-left: 0.25rem;
+      font-size: 0.875rem;
+      color: #455468;
+    }
     form {
       display: grid;
       gap: 0.75rem;
@@ -197,6 +223,11 @@ export class WeatherDetails implements OnInit {
   protected editRating = '';
   protected editComment = '';
   protected editFeedback = signal('');
+
+  protected starIndexes(rating: number): number[] {
+    const safeRating = Math.max(0, Math.min(5, Math.round(rating)));
+    return Array.from({ length: safeRating }, (_, index) => index);
+  }
 
   ngOnInit(): void {
     this.weatherId = this.route.snapshot.paramMap.get('id');

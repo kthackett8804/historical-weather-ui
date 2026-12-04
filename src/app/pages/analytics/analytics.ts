@@ -268,7 +268,16 @@ import { ApiService } from '../../services/api.service';
               @for (location of stats.locations; track location.country + location.location_name) {
                 <li>
                   <strong> {{ location.location_name }}, {{ location.country }} </strong>
-                  <p>Average rating: {{ location.avg_rating }}/5</p>
+                  <div
+                    class="review-rating"
+                    role="img"
+                    [attr.aria-label]="location.avg_rating + ' out of 5 stars'"
+                  >
+                    @for (star of starIndexes(location.avg_rating); track star) {
+                      <img src="/imgs/star.png" alt="" width="20" height="20" />
+                    }
+                    <span class="rating-value">{{ location.avg_rating }}/5</span>
+                  </div>
                   <p>Total reviews: {{ location.total_reviews }}</p>
                 </li>
               }
@@ -450,6 +459,22 @@ import { ApiService } from '../../services/api.service';
       display: grid;
       gap: 0.5rem;
     }
+    .review-rating {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      margin-block: 0.25rem;
+    }
+    .review-rating img {
+      display: block;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .rating-value {
+      margin-left: 0.25rem;
+      color: #455468;
+      font-size: 0.875rem;
+    }
   `,
 })
 export class Analytics implements OnInit {
@@ -498,6 +523,11 @@ export class Analytics implements OnInit {
   protected reviewStats = signal<ReviewStatsResponse | null>(null);
   protected daylight = signal<DaylightHoursEntry[]>([]);
   protected daylightAnomalies = signal<DaylightAnomaliesResponse | null>(null);
+
+  protected starIndexes(rating: number): number[] {
+    const safeRating = Math.max(0, Math.min(5, Math.round(rating)));
+    return Array.from({ length: safeRating }, (_, index) => index);
+  }
 
   ngOnInit(): void {
     forkJoin({

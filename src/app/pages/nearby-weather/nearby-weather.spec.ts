@@ -66,6 +66,30 @@ describe('NearbyWeather', () => {
     );
   });
 
+  it('updates the map center from entered coordinates and keeps it compact', () => {
+    const fixture = TestBed.createComponent(NearbyWeather);
+    fixture.detectChanges();
+
+    const map = fixture.nativeElement.querySelector('gmp-map') as HTMLElement;
+    expect(map.getAttribute('center')).toBe('38.7946,-106.5348');
+    expect(map.getAttribute('style')).toContain('height: 280px');
+    expect(map.getAttribute('style')).toContain('width: 100%');
+
+    const latitude = fixture.nativeElement.querySelector(
+      '#latitude',
+    ) as HTMLInputElement;
+    const longitude = fixture.nativeElement.querySelector(
+      '#longitude',
+    ) as HTMLInputElement;
+    latitude.value = '64.1';
+    latitude.dispatchEvent(new Event('input'));
+    longitude.value = '-21.9';
+    longitude.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(map.getAttribute('center')).toBe('64.1,-21.9');
+  });
+
   it('fills the coordinate inputs with the browser location', () => {
     const position = {
       coords: { latitude: 64.1, longitude: -21.9 },
