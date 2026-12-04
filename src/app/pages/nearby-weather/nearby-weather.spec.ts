@@ -72,8 +72,9 @@ describe('NearbyWeather', () => {
 
     const map = fixture.nativeElement.querySelector('gmp-map') as HTMLElement;
     expect(map.getAttribute('center')).toBe('38.7946,-106.5348');
-    expect(map.getAttribute('style')).toContain('height: 280px');
-    expect(map.getAttribute('style')).toContain('width: 100%');
+    const mapStyles = getComputedStyle(map);
+    expect(mapStyles.height).toBe('220px');
+    expect(mapStyles.width).toBe('100%');
 
     const latitude = fixture.nativeElement.querySelector(
       '#latitude',

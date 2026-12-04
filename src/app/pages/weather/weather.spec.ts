@@ -85,6 +85,12 @@ describe('Weather', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Weather Explorer');
+    expect(fixture.nativeElement.querySelector('#location')?.getAttribute('list')).toBe(
+      'weather-city-options',
+    );
+    expect(fixture.nativeElement.querySelector('#country')?.getAttribute('list')).toBe(
+      'weather-country-options',
+    );
     const routerLinks = fixture.debugElement.queryAll(By.directive(RouterLink));
     const searchLink = routerLinks
       .map((element) => element.injector.get(RouterLink))
@@ -103,6 +109,45 @@ describe('Weather', () => {
     ) as NodeListOf<HTMLAnchorElement>;
     expect(links.length).toBeGreaterThan(0);
     expect(links[0]?.getAttribute('href')).toBe('/weather/weather-1');
+  });
+
+  it('loads city and country suggestions when a location filter receives focus', () => {
+    const fixture = TestBed.createComponent(Weather);
+    fixture.detectChanges();
+    httpTestingController
+      .expectOne((req) => req.url === '/api/v1.0/global-weather-data')
+      .flush({ data: [], page: 1, per_page: 10, total_pages: 0, total_count: 0 });
+
+    (fixture.nativeElement.querySelector('#location') as HTMLInputElement).dispatchEvent(
+      new Event('focus'),
+    );
+    httpTestingController
+      .expectOne(
+        (req) =>
+          req.url === '/api/v1.0/global-weather-data' &&
+          req.params.get('page') === '1' &&
+          req.params.get('per_page') === '20',
+      )
+      .flush({
+        data: [
+          { country: 'Canada', location_name: 'Toronto' },
+          { country: 'Iceland', location_name: 'Reykjavik' },
+        ],
+        page: 1,
+        per_page: 20,
+        total_pages: 1,
+        total_count: 2,
+      });
+    fixture.detectChanges();
+
+    const cityOptions = fixture.nativeElement.querySelectorAll(
+      '#weather-city-options option',
+    ) as NodeListOf<HTMLOptionElement>;
+    const countryOptions = fixture.nativeElement.querySelectorAll(
+      '#weather-country-options option',
+    ) as NodeListOf<HTMLOptionElement>;
+    expect(Array.from(cityOptions, (option) => option.value)).toContain('Reykjavik');
+    expect(Array.from(countryOptions, (option) => option.value)).toContain('Iceland');
   });
 
   it('sends every selected filter to the API when the user applies filters', async () => {

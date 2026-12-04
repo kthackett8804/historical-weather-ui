@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LocationSuggestions } from '../../components/location-suggestions/location-suggestions';
 import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type {
   FavouriteWeatherRecord,
@@ -13,7 +14,7 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, TemperatureColor],
+  imports: [FormsModule, LocationSuggestions, TemperatureColor],
   template: `
     <section class="dashboard" aria-labelledby="dashboard-title">
       <header class="page-header">
@@ -24,13 +25,16 @@ import { ApiService } from '../../services/api.service';
 
         <form class="filter" (ngSubmit)="applyCountryFilter()">
           <label for="country" class="visually-hidden">Filter by country</label>
+          <app-location-suggestions #locationSuggestions />
           <input
             id="country"
             name="country"
             type="search"
             maxlength="100"
+            list="weather-country-options"
             autocomplete="off"
             [(ngModel)]="country"
+            (focus)="locationSuggestions.load()"
             placeholder="Filter by country"
           />
           <button type="submit" class="btn btn-primary" [disabled]="loading()">

@@ -74,7 +74,7 @@ describe('WeatherDetails', () => {
     expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
     const rating = fixture.nativeElement.querySelector('.review-rating');
     expect(rating?.getAttribute('aria-label')).toBe('5 out of 5 stars');
-    expect(rating?.querySelectorAll('img[src="/star.png"]')).toHaveLength(5);
+    expect(rating?.querySelectorAll('img[src="/imgs/star.png"]')).toHaveLength(5);
     expect(
       fixture.nativeElement.querySelector('a[href="/weather/weather-1/air-quality"]'),
     ).not.toBeNull();

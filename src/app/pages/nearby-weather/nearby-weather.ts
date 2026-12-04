@@ -26,6 +26,8 @@ type GoogleMap = {
   ): { remove(): void };
 };
 
+const DEFAULT_MAP_CENTER = '38.7946,-106.5348';
+
 @Component({
   selector: 'app-nearby-weather',
   imports: [RouterLink, TemperatureColor],
@@ -47,7 +49,7 @@ type GoogleMap = {
         <p class="map-caption">Click the map to set your coordinates</p>
         <gmp-map
           #mapElement
-          center="38.7946,-106.5348"
+          [attr.center]="mapCenter()"
           zoom="4"
           map-id="DEMO_MAP_ID"
         ></gmp-map>
@@ -72,6 +74,7 @@ type GoogleMap = {
           <label>
             Latitude
             <input
+              id="latitude"
               type="number"
               min="-90"
               max="90"
@@ -85,6 +88,7 @@ type GoogleMap = {
           <label>
             Longitude
             <input
+              id="longitude"
               type="number"
               min="-180"
               max="180"
@@ -97,6 +101,7 @@ type GoogleMap = {
         </div>
 
         <button
+          id="use-location"
           class="location-button"
           type="button"
           (click)="useMyLocation()"
@@ -108,6 +113,7 @@ type GoogleMap = {
         <label>
           Maximum distance (km)
           <input
+            id="distance"
             type="number"
             min="0.1"
             step="any"
@@ -371,6 +377,25 @@ export class NearbyWeather implements AfterViewInit, OnDestroy {
 
   protected onDistanceInput(event: Event): void {
     this.distance = (event.target as HTMLInputElement).value;
+  }
+
+  protected mapCenter(): string {
+    const latitude = Number(this.latitude());
+    const longitude = Number(this.longitude());
+    if (
+      !this.latitude() ||
+      !this.longitude() ||
+      !Number.isFinite(latitude) ||
+      latitude < -90 ||
+      latitude > 90 ||
+      !Number.isFinite(longitude) ||
+      longitude < -180 ||
+      longitude > 180
+    ) {
+      return DEFAULT_MAP_CENTER;
+    }
+
+    return `${this.latitude()},${this.longitude()}`;
   }
 
   protected useMyLocation(): void {

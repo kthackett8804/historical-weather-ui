@@ -62,6 +62,9 @@ describe('Home', () => {
     expect(text).toContain('12°C');
     expect(fixture.nativeElement.querySelectorAll('app-temperature-color')).toHaveLength(3);
     expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('#country')?.getAttribute('list'),
+    ).toBe('weather-country-options');
   });
 
   it('does not render any pagination controls', () => {

@@ -2,6 +2,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LocationSuggestions } from '../../components/location-suggestions/location-suggestions';
 import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type {
   WeatherRecord,
@@ -11,7 +12,7 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-weather-search',
-  imports: [RouterLink, TemperatureColor],
+  imports: [RouterLink, LocationSuggestions, TemperatureColor],
   template: `
     <section aria-labelledby="search-title">
       <h1 id="search-title">Weather Search</h1>
@@ -33,14 +34,18 @@ import { ApiService } from '../../services/api.service';
       <form aria-label="Search weather records" (submit)="searchRecords($event)">
         <h2>Search filters</h2>
 
+        <app-location-suggestions #locationSuggestions />
+
         <label for="countries">Countries</label>
         <input
           id="countries"
           type="text"
           maxlength="100"
+          list="weather-country-options"
           placeholder="e.g. Albania, Thailand, Iceland"
           [value]="countries"
           (input)="onCountriesInput($event)"
+          (focus)="locationSuggestions.load()"
         />
 
         <label for="condition">Weather condition</label>

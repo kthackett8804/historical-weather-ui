@@ -58,6 +58,9 @@ describe('WeatherSearch', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Page 2 of 3');
     expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#countries')?.getAttribute('list')).toBe(
+      'weather-country-options',
+    );
     expect((fixture.nativeElement.querySelector('#countries') as HTMLInputElement).value).toBe(
       'Iceland',
     );
