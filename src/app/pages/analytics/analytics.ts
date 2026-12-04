@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type {
   AirQualityRankingParams,
   AirQualityRankingResponse,
@@ -21,7 +22,7 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-analytics',
-  imports: [FormsModule],
+  imports: [FormsModule, TemperatureColor],
   template: `
     <section aria-labelledby="analytics-title">
       <header class="page-heading">
@@ -53,10 +54,7 @@ import { ApiService } from '../../services/api.service';
         } @else if (summary(); as result) {
           <p>{{ result.country }} · {{ result.distinct_locations }} locations</p>
 
-          <p>
-            Average temperature: {{ result.avg_temperature }}°C ({{ result.min_temperature }}°C to
-            {{ result.max_temperature }}°C)
-          </p>
+          <p>Average temperature: <app-temperature-color [temperature]="result.avg_temperature" /> (<app-temperature-color [temperature]="result.min_temperature" /> to <app-temperature-color [temperature]="result.max_temperature" />)</p>
 
           <p>
             Average humidity: {{ result.avg_humidity }}% · average wind:
@@ -69,7 +67,8 @@ import { ApiService } from '../../services/api.service';
             <ul>
               @for (month of monthlyTrend(); track month.year + '-' + month.month) {
                 <li>
-                  {{ month.year }}-{{ month.month }}: {{ month.avg_temperature }}°C average,
+                  {{ month.year }}-{{ month.month }}:
+                  <app-temperature-color [temperature]="month.avg_temperature" /> average,
                   {{ month.total_precipitation_mm }} mm precipitation
                 </li>
               }
@@ -150,7 +149,7 @@ import { ApiService } from '../../services/api.service';
             @for (record of data.hottest; track record.country + record.location_name) {
               <li>
                 {{ record.location_name }}, {{ record.country }} ·
-                {{ record.temperature_celsius }}°C
+                <app-temperature-color [temperature]="record.temperature_celsius" />
               </li>
             }
           </ul>
@@ -160,7 +159,7 @@ import { ApiService } from '../../services/api.service';
             @for (record of data.coldest; track record.country + record.location_name) {
               <li>
                 {{ record.location_name }}, {{ record.country }} ·
-                {{ record.temperature_celsius }}°C
+                <app-temperature-color [temperature]="record.temperature_celsius" />
               </li>
             }
           </ul>

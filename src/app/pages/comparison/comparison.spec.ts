@@ -72,6 +72,7 @@ describe('Comparison', () => {
     expect(apiServiceSpy.compareCountries).toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('Canada');
     expect(fixture.nativeElement.textContent).toContain('12');
+    expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
   });
 
   it('saves a comparison area through the API', () => {

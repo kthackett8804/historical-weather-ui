@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type {
   ComparisonArea,
   CountryComparison,
@@ -14,7 +15,7 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-comparison',
-  imports: [AsyncPipe, FormsModule, RouterLink],
+  imports: [AsyncPipe, FormsModule, RouterLink, TemperatureColor],
   template: `
     <section aria-labelledby="comparison-title">
       <h1 id="comparison-title">Comparison</h1>
@@ -188,7 +189,7 @@ import { ApiService } from '../../services/api.service';
               @for (country of comparison(); track country.country) {
                 <li>
                   {{ country.country }}:
-                  average {{ country.avg_temperature }}°C across
+                  average <app-temperature-color [temperature]="country.avg_temperature" /> across
                   {{ country.records }} records
                 </li>
               }

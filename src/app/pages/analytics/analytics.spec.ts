@@ -116,6 +116,7 @@ describe('Analytics', () => {
     expect(apiServiceSpy['getPollutantAverages']).toHaveBeenCalledWith('Iceland');
     expect(apiServiceSpy['getMoonPhaseDistribution']).toHaveBeenCalledWith('Iceland');
     expect(fixture.nativeElement.textContent).toContain('Average temperature: 4°C');
+    expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
   });
 
   it("shows sunrise and sunset times from each record's astronomical events", () => {

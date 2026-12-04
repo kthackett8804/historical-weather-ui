@@ -2,12 +2,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type { UpdateWeatherReviewRequest, WeatherRecord, WeatherReview } from '../../models';
 import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-weather-details',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, TemperatureColor],
   template: `
     <section aria-labelledby="details-title">
       <h1 id="details-title">Weather Details</h1>
@@ -23,7 +24,7 @@ import { ApiService } from '../../services/api.service';
           <dt>Conditions</dt>
           <dd>{{ record.condition_text }}</dd>
           <dt>Temperature</dt>
-          <dd>{{ record.temperature_celsius }}°C</dd>
+          <dd><app-temperature-color [temperature]="record.temperature_celsius" /></dd>
           <dt>Precipitation</dt>
           <dd>{{ record.precip_mm }} mm</dd>
         </dl>

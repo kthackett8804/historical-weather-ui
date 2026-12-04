@@ -38,7 +38,17 @@ describe('WeatherSearch', () => {
         req.params.get('order') === 'asc',
     );
     request.flush({
-      data: [],
+      data: [
+        {
+          _id: 'weather-1',
+          location_name: 'Reykjavik',
+          country: 'Iceland',
+          last_updated: '2026-01-15',
+          condition_text: 'Partly cloudy',
+          temperature_celsius: 8,
+          precip_mm: 0,
+        },
+      ],
       page: 2,
       per_page: 10,
       total_pages: 3,
@@ -47,6 +57,7 @@ describe('WeatherSearch', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Page 2 of 3');
+    expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
     expect((fixture.nativeElement.querySelector('#countries') as HTMLInputElement).value).toBe(
       'Iceland',
     );

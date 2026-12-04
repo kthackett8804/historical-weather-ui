@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type {
   FavouriteWeatherRecord,
   MonthlyWeatherTrend,
@@ -12,7 +13,7 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule],
+  imports: [FormsModule, TemperatureColor],
   template: `
     <section class="dashboard" aria-labelledby="dashboard-title">
       <header class="page-header">
@@ -66,7 +67,9 @@ import { ApiService } from '../../services/api.service';
 
             <div class="stat">
               <dt>Latest temperature</dt>
-              <dd class="stat-value">{{ record.temperature_celsius }}°C</dd>
+              <dd class="stat-value">
+                <app-temperature-color [temperature]="record.temperature_celsius" />
+              </dd>
               <dd class="stat-note">{{ record.condition_text }}</dd>
             </div>
           </dl>
@@ -102,7 +105,9 @@ import { ApiService } from '../../services/api.service';
                   @for (trend of trends(); track trend.year + '-' + trend.month) {
                     <tr>
                       <th scope="row">{{ monthLabel(trend) }}</th>
-                      <td class="num">{{ trend.avg_temperature }}°C</td>
+                      <td class="num">
+                        <app-temperature-color [temperature]="trend.avg_temperature" />
+                      </td>
                       <td class="num">{{ trend.total_precipitation_mm }} mm</td>
                     </tr>
                   }
@@ -138,7 +143,9 @@ import { ApiService } from '../../services/api.service';
                         {{ favourite.location_name }}
                         <span class="muted">{{ favourite.country }}</span>
                       </th>
-                      <td class="num">{{ favourite.temperature_celsius }}°C</td>
+                      <td class="num">
+                        <app-temperature-color [temperature]="favourite.temperature_celsius" />
+                      </td>
                       <td>{{ favourite.condition_text }}</td>
                     </tr>
                   }

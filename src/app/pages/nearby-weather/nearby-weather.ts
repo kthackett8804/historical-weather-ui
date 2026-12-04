@@ -11,6 +11,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type { WeatherRecord } from '../../models';
 import { ApiService } from '../../services/api.service';
 
@@ -27,7 +28,7 @@ type GoogleMap = {
 
 @Component({
   selector: 'app-nearby-weather',
-  imports: [RouterLink],
+  imports: [RouterLink, TemperatureColor],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <section class="page" aria-labelledby="nearby-title">
@@ -127,7 +128,10 @@ type GoogleMap = {
             <li class="result-card">
               <a [routerLink]="['/weather', record._id]">
                 <h2>{{ record.location_name }}, {{ record.country }}</h2>
-                <p>{{ record.temperature_celsius }}°C · {{ record.distance_km }} km away</p>
+                <p>
+                  <app-temperature-color [temperature]="record.temperature_celsius" />
+                  · {{ record.distance_km }} km away
+                </p>
               </a>
             </li>
           }

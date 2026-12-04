@@ -210,6 +210,7 @@ describe('NearbyWeather', () => {
     expect(fixture.nativeElement.textContent).toContain('Iceland');
     expect(fixture.nativeElement.textContent).toContain('8°C');
     expect(fixture.nativeElement.textContent).toContain('12.5 km away');
+    expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('a[href="/weather/weather-1"]')).not.toBeNull();
   });
 

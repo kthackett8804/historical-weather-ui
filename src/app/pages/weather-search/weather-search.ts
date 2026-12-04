@@ -2,6 +2,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type {
   WeatherRecord,
   SearchWeatherParams,
@@ -10,7 +11,7 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-weather-search',
-  imports: [RouterLink],
+  imports: [RouterLink, TemperatureColor],
   template: `
     <section aria-labelledby="search-title">
       <h1 id="search-title">Weather Search</h1>
@@ -105,7 +106,7 @@ import { ApiService } from '../../services/api.service';
               <a [routerLink]="['/weather', record._id]">
                 <h3>{{ record.location_name }}, {{ record.country }}</h3>
                 <p>{{ record.last_updated }} · {{ record.condition_text }}</p>
-                <p>{{ record.temperature_celsius }}°C</p>
+                <p><app-temperature-color [temperature]="record.temperature_celsius" /></p>
               </a>
             </li>
           }

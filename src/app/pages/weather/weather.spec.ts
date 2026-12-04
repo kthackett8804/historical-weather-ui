@@ -97,6 +97,7 @@ describe('Weather', () => {
     expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
       '1 weather record',
     );
+    expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
     const links = fixture.nativeElement.querySelectorAll(
       'a[href^="/weather/"]',
     ) as NodeListOf<HTMLAnchorElement>;
