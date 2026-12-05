@@ -13,65 +13,61 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
   imports: [AsyncPipe, FormsModule, RouterLink],
   template: `
     <section aria-labelledby="favourites-title">
-      <h1 id="favourites-title">Favourites</h1>
+      <header class="page-heading">
+        <p class="eyebrow">MY WEATHER</p>
+        <h1 id="favourites-title">Favourites</h1>
+        <p>Keep the places you care about close at hand.</p>
+      </header>
 
       @if (auth.isLoading$ | async) {
-        <p role="status">Loading authentication...</p>
+        <p class="state-message" role="status">Checking your account...</p>
       } @else if (auth.isAuthenticated$ | async) {
-
         @if (loading()) {
-          <p role="status">Loading favourite locations...</p>
+          <p class="state-message" role="status">Loading favourite locations...</p>
         } @else if (error()) {
-          <p role="alert">{{ error() }}</p>
+          <p class="state-message error" role="alert">{{ error() }}</p>
         } @else if (favourites().length) {
-          <ul aria-label="Saved favourite locations">
+          <ul class="saved-list" aria-label="Saved favourite locations">
             @for (favourite of favourites(); track favourite._id) {
-              <li>
-                <strong>
-                  {{ favourite.location_name }}, {{ favourite.country }}
-                </strong>
-
-                @if (favourite.preferred) {
-                  <span> · Preferred</span>
-                }
-
-                <div class="favourite-actions">
-                  <button
-                    type="button"
-                    (click)="viewFavourite(favourite._id)"
-                    [disabled]="loadingFavouriteId() === favourite._id"
-                  >
-                    {{ loadingFavouriteId() === favourite._id
-                      ? 'Loading...'
-                      : 'View details' }}
-                  </button>
-
-                  <button
-                    type="button"
-                    (click)="startEdit(favourite)"
-                    [disabled]="savingFavouriteId() === favourite._id"
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    type="button"
-                    (click)="deleteFavourite(favourite._id)"
-                    [disabled]="deletingFavouriteId() === favourite._id"
-                  >
-                    {{ deletingFavouriteId() === favourite._id
-                      ? 'Deleting...'
-                      : 'Delete' }}
-                  </button>
+              <li class="saved-card">
+                <div class="location-row">
+                  <div class="location-mark" aria-hidden="true">
+                    {{ favourite.location_name.slice(0, 1).toUpperCase() }}
+                  </div>
+                  <div class="location-meta">
+                    <h2>{{ favourite.location_name }}</h2>
+                    <p>{{ favourite.country }}</p>
+                    @if (favourite.preferred) {
+                      <span class="preferred-badge">Preferred</span>
+                    }
+                  </div>
+                  <div class="favourite-actions">
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      (click)="startEdit(favourite)"
+                      [disabled]="savingFavouriteId() === favourite._id"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="danger-button"
+                      (click)="deleteFavourite(favourite._id)"
+                      [disabled]="deletingFavouriteId() === favourite._id"
+                    >
+                      {{ deletingFavouriteId() === favourite._id
+                        ? 'Deleting...'
+                        : 'Delete' }}
+                    </button>
+                  </div>
                 </div>
 
                 @if (editingFavouriteId() === favourite._id) {
-                  <form (ngSubmit)="saveFavourite(favourite._id)">
-                    <h3>Edit favourite location</h3>
+                  <form class="location-form edit-form" (ngSubmit)="saveFavourite(favourite._id)">
+                    <h3>Edit favourite</h3>
 
-                    <label [for]="'edit-country-' + favourite._id">
-                      Country
-                    </label>
+                    <label [for]="'edit-country-' + favourite._id">Country</label>
                     <input
                       [id]="'edit-country-' + favourite._id"
                       name="editCountry"
@@ -82,9 +78,7 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
                       required
                     />
 
-                    <label [for]="'edit-location-' + favourite._id">
-                      Location name
-                    </label>
+                    <label [for]="'edit-location-' + favourite._id">Location name</label>
                     <input
                       [id]="'edit-location-' + favourite._id"
                       name="editLocation"
@@ -108,17 +102,14 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
                     <div class="favourite-actions">
                       <button
                         type="submit"
+                        class="primary-button"
                         [disabled]="savingFavouriteId() === favourite._id"
                       >
                         {{ savingFavouriteId() === favourite._id
                           ? 'Saving...'
                           : 'Save changes' }}
                       </button>
-
-                      <button
-                        type="button"
-                        (click)="cancelEdit()"
-                      >
+                      <button type="button" class="secondary-button" (click)="cancelEdit()">
                         Cancel
                       </button>
                     </div>
@@ -128,60 +119,23 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
             }
           </ul>
         } @else {
-          <p role="status">No favourite locations have been saved.</p>
+          <p class="empty-state" role="status">
+            No favourite locations yet. Add one below to get started.
+          </p>
         }
 
         @if (favouriteActionFeedback()) {
-          <p role="status" aria-live="polite">
+          <p class="action-feedback" role="status" aria-live="polite">
             {{ favouriteActionFeedback() }}
           </p>
         }
 
-        <!-- Individual favourite details -->
-        @if (favouriteDetailsLoading()) {
-          <p role="status">Loading favourite details...</p>
-        }
-
-        @if (favouriteDetailsError()) {
-          <p role="alert">{{ favouriteDetailsError() }}</p>
-        }
-
-        @if (selectedFavourite()) {
-          <section aria-labelledby="favourite-details-title">
-            <h2 id="favourite-details-title">Favourite details</h2>
-
-            <dl>
-              <dt>ID</dt>
-              <dd>{{ selectedFavourite()!._id }}</dd>
-
-              <dt>Location</dt>
-              <dd>{{ selectedFavourite()!.location_name }}</dd>
-
-              <dt>Country</dt>
-              <dd>{{ selectedFavourite()!.country }}</dd>
-
-              <dt>Preferred</dt>
-              <dd>
-                {{ selectedFavourite()!.preferred ? 'Yes' : 'No' }}
-              </dd>
-            </dl>
-
-            <button
-              type="button"
-              (click)="closeFavouriteDetails()"
-            >
-              Close details
-            </button>
-          </section>
-        }
-
-        <!-- Existing create favourite form -->
-        <section aria-labelledby="favourite-form-title">
-          <h2 id="favourite-form-title">
-            Add or update a favourite location
-          </h2>
-
-          <form (ngSubmit)="submitFavourite()">
+        <details class="create-panel">
+          <summary>
+            <span>Add a favourite location</span>
+            <span class="summary-help">Save another place to your list</span>
+          </summary>
+          <form class="location-form" (ngSubmit)="submitFavourite()">
             <label for="favourite-country">Country</label>
             <input
               id="favourite-country"
@@ -215,13 +169,12 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
               Preferred location
             </label>
 
-            <button type="submit">Save favourite</button>
-
+            <button type="submit" class="primary-button">Save favourite</button>
             <p class="form-feedback" role="status" aria-live="polite">
               {{ feedback() }}
             </p>
           </form>
-        </section>
+        </details>
 
       } @else if (showWarning) {
         <div class="warning-backdrop" role="presentation">
@@ -255,61 +208,253 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
       display: block;
     }
 
-    form {
+    .page-heading {
+      margin-bottom: 1.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: #172b46;
+    }
+
+    .page-heading > p:last-child {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .saved-list {
       display: grid;
       gap: 0.75rem;
-      max-width: 32rem;
-      margin-block: 1.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
-    input, button {
-      min-height: 2.75rem;
-      padding: 0.5rem 0.75rem;
-      font: inherit;
+    .saved-card,
+    .create-panel {
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
     }
 
-    li {
-      margin-block: 1rem;
+    .saved-card {
+      padding: 1rem;
+    }
+
+    .location-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .location-mark {
+      display: grid;
+      flex: 0 0 2.75rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      place-items: center;
+      border-radius: 50%;
+      color: #164f9a;
+      background: #eaf2fc;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .location-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .location-meta h2 {
+      font-size: 1rem;
+    }
+
+    .location-meta p {
+      margin: 0.25rem 0 0;
+      color: #536b87;
+    }
+
+    .preferred-badge {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      color: #245c3b;
+      background: #eaf5ee;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
     .favourite-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 0.5rem;
-      margin-block: 0.75rem;
+    }
+
+    .location-form {
+      display: grid;
+      gap: 0.5rem;
+      max-width: 36rem;
+      padding: 1rem;
+    }
+
+    .edit-form {
+      margin-top: 1rem;
+      padding: 1rem 0 0;
+      border-top: 1px solid #e3eaf3;
+    }
+
+    .location-form h3 {
+      margin-bottom: 0.25rem;
+      font-size: 1rem;
+    }
+
+    input,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+    }
+
+    input:not([type='checkbox']) {
+      width: 100%;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
     }
 
     .checkbox-label {
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      margin-block: 0.5rem;
     }
 
     .checkbox-label input {
-      min-height: auto;
+      width: 1rem;
+      min-height: 1rem;
+      margin: 0;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button,
+    .login-link {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .primary-button,
+    .login-link {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled),
+    .login-link:hover {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+
+    .danger-button {
+      color: #a32121;
+      background: white;
+    }
+
+    .danger-button:hover:not(:disabled) {
+      border-color: #e6bcbc;
+      background: #fff7f7;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    .login-link:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .create-panel {
+      margin-top: 1.5rem;
+    }
+
+    .create-panel summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 1rem;
+      padding: 1rem;
+      color: #172b46;
+      font-weight: 700;
+      cursor: pointer;
+      list-style-position: inside;
+    }
+
+    .summary-help {
+      color: #536b87;
+      font-size: 0.875rem;
+      font-weight: 400;
     }
 
     .form-feedback {
       margin: 0;
+      color: #536b87;
     }
 
-    dl {
-      display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: 0.5rem 1rem;
+    .action-feedback {
+      margin: 1rem 0 0;
+      color: #245c3b;
     }
 
-    dt {
-      font-weight: 700;
-    }
-
-    dd {
+    .state-message,
+    .empty-state {
       margin: 0;
-      overflow-wrap: anywhere;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
     }
 
-    section section {
-      margin-block: 1.5rem;
+    .state-message.error {
+      border-color: #e6bcbc;
+      color: #a32121;
+      background: #fff7f7;
     }
 
     .warning-backdrop {
@@ -340,37 +485,34 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
       color: #536b87;
     }
 
-    .actions {
+    .warning-popup .actions {
       display: flex;
       justify-content: flex-end;
       gap: 0.75rem;
       margin-top: 1.25rem;
     }
 
-    button, .login-link {
-      min-height: 2.75rem;
-      padding: 0.65rem 0.75rem;
-      border: 1px solid #1d67c8;
-      border-radius: 0.25rem;
-      font: inherit;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      cursor: not-allowed;
-      opacity: 0.6;
-    }
-
     .close-button {
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
       color: #1d67c8;
       background: white;
     }
 
-    .login-link {
-      color: white;
-      background: #1d67c8;
+    @media (max-width: 40rem) {
+      .location-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .favourite-actions {
+        width: 100%;
+        margin-left: calc(2.75rem + 1rem);
+      }
+
+      .favourite-actions button {
+        flex: 1;
+      }
     }
   `,
 })
@@ -389,12 +531,6 @@ export class Favourites implements OnInit {
   protected locationName = '';
   protected preferred = false;
   protected feedback = signal('');
-
-  // View favourite state
-  protected selectedFavourite = signal<FavouriteLocation | null>(null);
-  protected loadingFavouriteId = signal<string | null>(null);
-  protected favouriteDetailsLoading = signal(false);
-  protected favouriteDetailsError = signal('');
 
   // Edit favourite state
   protected editingFavouriteId = signal<string | null>(null);
@@ -428,43 +564,6 @@ export class Favourites implements OnInit {
         this.loading.set(false);
       },
     });
-  }
-
-  // Retrieve an individual favourite
-  protected viewFavourite(favouriteId: string): void {
-    const userId = this.auth.currentSession?.user_id;
-
-    if (!userId) {
-      this.favouriteDetailsError.set(
-        'Sign in again to retrieve a favourite.'
-      );
-      return;
-    }
-
-    this.loadingFavouriteId.set(favouriteId);
-    this.favouriteDetailsLoading.set(true);
-    this.favouriteDetailsError.set('');
-    this.selectedFavourite.set(null);
-
-    this.api.getFavourite(userId, favouriteId).subscribe({
-      next: (response) => {
-        this.selectedFavourite.set(response.location);
-        this.favouriteDetailsLoading.set(false);
-        this.loadingFavouriteId.set(null);
-      },
-      error: (error: unknown) => {
-        this.favouriteDetailsError.set(
-          this.errorMessage(error, 'Unable to retrieve this favourite.')
-        );
-        this.favouriteDetailsLoading.set(false);
-        this.loadingFavouriteId.set(null);
-      },
-    });
-  }
-
-  protected closeFavouriteDetails(): void {
-    this.selectedFavourite.set(null);
-    this.favouriteDetailsError.set('');
   }
 
   // Start editing a favourite
@@ -533,13 +632,6 @@ export class Favourites implements OnInit {
           )
         );
 
-        // Also update the details panel if this favourite is selected
-        if (this.selectedFavourite()?._id === favouriteId) {
-          this.selectedFavourite.update((favourite) =>
-            favourite ? { ...favourite, ...request } : null
-          );
-        }
-
         this.favouriteActionFeedback.set('Favourite updated successfully.');
         this.savingFavouriteId.set(null);
         this.cancelEdit();
@@ -579,11 +671,6 @@ export class Favourites implements OnInit {
         this.favourites.update((favourites) =>
           favourites.filter((favourite) => favourite._id !== favouriteId)
         );
-
-        // Close the details panel if it was showing the deleted favourite
-        if (this.selectedFavourite()?._id === favouriteId) {
-          this.closeFavouriteDetails();
-        }
 
         // Close the edit form if it was editing the deleted favourite
         if (this.editingFavouriteId() === favouriteId) {

@@ -16,7 +16,6 @@ describe('Favourites', () => {
   };
   let apiServiceSpy: {
     getFavourites: ReturnType<typeof vi.fn>;
-    getFavourite: ReturnType<typeof vi.fn>;
     createFavourite: ReturnType<typeof vi.fn>;
     updateFavourite: ReturnType<typeof vi.fn>;
     deleteFavourite: ReturnType<typeof vi.fn>;
@@ -25,7 +24,6 @@ describe('Favourites', () => {
   beforeEach(() => {
     apiServiceSpy = {
       getFavourites: vi.fn().mockReturnValue(of({ favourites: [] })),
-      getFavourite: vi.fn().mockReturnValue(of({ location: savedFavourite })),
       createFavourite: vi.fn().mockReturnValue(of({ location: savedFavourite })),
       updateFavourite: vi.fn().mockReturnValue(of({ message: 'Favourite updated' })),
       deleteFavourite: vi.fn().mockReturnValue(of({ message: 'Favourite deleted' })),
@@ -76,7 +74,8 @@ describe('Favourites', () => {
 
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Favourites');
     expect(apiServiceSpy.getFavourites).toHaveBeenCalledWith('user-1');
-    expect(fixture.nativeElement.textContent).toContain('Vancouver, Canada');
+    expect(fixture.nativeElement.textContent).toContain('Vancouver');
+    expect(fixture.nativeElement.textContent).toContain('Canada');
     expect(fixture.nativeElement.querySelector('#favourite-country')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#favourite-location')).not.toBeNull();
   });
@@ -116,22 +115,21 @@ describe('Favourites', () => {
     expect(fixture.nativeElement.querySelector('.form-feedback')?.textContent).toContain(
       'Favourite location saved.',
     );
-    expect(fixture.nativeElement.textContent).toContain('Vancouver, Canada');
+    expect(fixture.nativeElement.textContent).toContain('Vancouver');
+    expect(fixture.nativeElement.textContent).toContain('Canada');
   });
 
-  it('views, edits, and deletes a favourite location', () => {
+  it('edits and deletes a favourite location without a redundant detail view', () => {
     vi.stubGlobal('confirm', vi.fn(() => true));
     apiServiceSpy.getFavourites.mockReturnValue(of({ favourites: [savedFavourite] }));
     const fixture = TestBed.createComponent(Favourites);
     fixture.detectChanges();
 
-    const viewButton = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    ).find((button) => button.textContent?.trim() === 'View details');
-    viewButton?.click();
-    fixture.detectChanges();
-    expect(apiServiceSpy.getFavourite).toHaveBeenCalledWith('user-1', 'favourite-1');
-    expect(fixture.nativeElement.textContent).toContain('Favourite details');
+    expect(
+      Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+        .some((button) => button.textContent?.trim() === 'View details'),
+    ).toBe(false);
+    expect(fixture.nativeElement.querySelector('#favourite-details-title')).toBeNull();
 
     const editButton = Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,

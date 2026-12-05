@@ -9,7 +9,6 @@ import { Comparison } from './comparison';
 describe('Comparison', () => {
   let apiServiceSpy: {
     getComparisonAreas: ReturnType<typeof vi.fn>;
-    getComparisonArea: ReturnType<typeof vi.fn>;
     createComparisonArea: ReturnType<typeof vi.fn>;
     updateComparisonArea: ReturnType<typeof vi.fn>;
     deleteComparisonArea: ReturnType<typeof vi.fn>;
@@ -23,9 +22,6 @@ describe('Comparison', () => {
           { _id: 'area-1', country: 'Canada', location_name: 'Vancouver', label: 'Home' },
           { _id: 'area-2', country: 'Iceland', location_name: 'Reykjavik', label: 'Trip' },
         ],
-      })),
-      getComparisonArea: vi.fn().mockReturnValue(of({
-        location: { _id: 'area-1', country: 'Canada', location_name: 'Vancouver', label: 'Home' },
       })),
       createComparisonArea: vi.fn().mockReturnValue(of({
         location: { _id: 'area-3', country: 'Japan', location_name: 'Tokyo', label: 'Trip 2' },
@@ -64,7 +60,8 @@ describe('Comparison', () => {
     fixture.detectChanges();
 
     expect(apiServiceSpy.getComparisonAreas).toHaveBeenCalledWith('user-1');
-    expect(fixture.nativeElement.textContent).toContain('Vancouver, Canada');
+    expect(fixture.nativeElement.textContent).toContain('Vancouver');
+    expect(fixture.nativeElement.textContent).toContain('Canada');
     expect(fixture.nativeElement.querySelector('button').disabled).toBe(false);
 
     (fixture.nativeElement.querySelector('[data-compare]') as HTMLButtonElement).click();
@@ -98,19 +95,20 @@ describe('Comparison', () => {
       label: 'Trip 2',
     });
     expect(fixture.nativeElement.textContent).toContain('Comparison area saved.');
-    expect(fixture.nativeElement.textContent).toContain('Tokyo, Japan');
+    expect(fixture.nativeElement.textContent).toContain('Tokyo');
+    expect(fixture.nativeElement.textContent).toContain('Japan');
   });
 
-  it('views, edits, and deletes a comparison area', () => {
+  it('edits and deletes a comparison area without a redundant detail view', () => {
     vi.stubGlobal('confirm', vi.fn(() => true));
     const fixture = TestBed.createComponent(Comparison);
     fixture.detectChanges();
 
-    const viewButton = fixture.nativeElement.querySelector('button');
-    viewButton.click();
-    fixture.detectChanges();
-    expect(apiServiceSpy.getComparisonArea).toHaveBeenCalledWith('user-1', 'area-1');
-    expect(fixture.nativeElement.textContent).toContain('Comparison area details');
+    expect(
+      Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+        .some((button) => button.textContent?.trim() === 'View details'),
+    ).toBe(false);
+    expect(fixture.nativeElement.querySelector('#area-details-title')).toBeNull();
 
     const editButton = Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,

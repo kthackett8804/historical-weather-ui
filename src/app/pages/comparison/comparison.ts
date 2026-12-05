@@ -18,103 +18,87 @@ import { ApiService } from '../../services/api.service';
   imports: [AsyncPipe, FormsModule, RouterLink, TemperatureColor],
   template: `
     <section aria-labelledby="comparison-title">
-      <h1 id="comparison-title">Comparison</h1>
+      <header class="page-heading">
+        <p class="eyebrow">MY WEATHER</p>
+        <h1 id="comparison-title">Comparison</h1>
+        <p>Save places around the world and compare their weather.</p>
+      </header>
 
       @if (auth.isLoading$ | async) {
-        <p role="status">Loading authentication...</p>
+        <p class="state-message" role="status">Checking your account...</p>
       } @else if (auth.isAuthenticated$ | async) {
-
         @if (loading()) {
-          <p role="status">Loading comparison areas...</p>
+          <p class="state-message" role="status">Loading comparison areas...</p>
         } @else if (error()) {
-          <p role="alert">{{ error() }}</p>
+          <p class="state-message error" role="alert">{{ error() }}</p>
         } @else if (areas().length) {
-          <ul aria-label="Saved comparison areas">
+          <div class="list-heading">
+            <h2>Saved places</h2>
+            <p>{{ areas().length }} {{ areas().length === 1 ? 'place' : 'places' }}</p>
+          </div>
+          <ul class="saved-list" aria-label="Saved comparison areas">
             @for (area of areas(); track area._id) {
-              <li>
-                <strong>{{ area.label }}</strong>:
-                {{ area.location_name }}, {{ area.country }}
-
-                <button
-                  type="button"
-                  (click)="viewComparisonArea(area._id)"
-                  [disabled]="loadingAreaId() === area._id"
-                >
-                  {{ loadingAreaId() === area._id
-                    ? 'Loading...'
-                    : 'View details' }}
-                </button>
-
-                <button
-                  type="button"
-                  (click)="editComparisonArea(area)"
-                  [disabled]="updatingArea() || deletingAreaId() === area._id"
-                >
-                  Edit
-                </button>
-
-                <button
-                  type="button"
-                  (click)="deleteComparisonArea(area._id)"
-                  [disabled]="deletingAreaId() === area._id || updatingArea()"
-                >
-                  {{ deletingAreaId() === area._id
-                    ? 'Deleting...'
-                    : 'Delete' }}
-                </button>
+              <li class="saved-card">
+                <div class="area-summary">
+                  <div class="area-mark" aria-hidden="true">
+                    {{ area.label.slice(0, 1).toUpperCase() }}
+                  </div>
+                  <div class="area-info">
+                    <p class="area-label">{{ area.label }}</p>
+                    <h3>{{ area.location_name }}</h3>
+                    <p>{{ area.country }}</p>
+                  </div>
+                  <div class="card-actions">
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      (click)="editComparisonArea(area)"
+                      [disabled]="updatingArea() || deletingAreaId() === area._id"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="danger-button"
+                      (click)="deleteComparisonArea(area._id)"
+                      [disabled]="deletingAreaId() === area._id || updatingArea()"
+                    >
+                      {{ deletingAreaId() === area._id ? 'Deleting...' : 'Delete' }}
+                    </button>
+                  </div>
+                </div>
               </li>
             }
           </ul>
         } @else {
-          <p role="status">No comparison areas have been saved.</p>
+          <p class="empty-state" role="status">
+            No comparison places yet. Add one below to get started.
+          </p>
         }
 
         @if (deleteError()) {
-          <p role="alert">{{ deleteError() }}</p>
+          <p class="state-message error" role="alert">{{ deleteError() }}</p>
         }
 
-        <!-- Individual comparison area details -->
-        @if (areaDetailsLoading()) {
-          <p role="status">Loading comparison area details...</p>
-        }
-
-        @if (areaDetailsError()) {
-          <p role="alert">{{ areaDetailsError() }}</p>
-        }
-
-        @if (selectedArea()) {
-          <section aria-labelledby="area-details-title">
-            <h2 id="area-details-title">Comparison area details</h2>
-
-            <dl>
-              <dt>ID</dt>
-              <dd>{{ selectedArea()!._id }}</dd>
-
-              <dt>Label</dt>
-              <dd>{{ selectedArea()!.label }}</dd>
-
-              <dt>Location</dt>
-              <dd>{{ selectedArea()!.location_name }}</dd>
-
-              <dt>Country</dt>
-              <dd>{{ selectedArea()!.country }}</dd>
-            </dl>
-
-            <button
-              type="button"
-              (click)="closeAreaDetails()"
-            >
-              Close details
-            </button>
-          </section>
-        }
-
-        <!-- Edit comparison area form -->
         @if (editingAreaId()) {
-          <section aria-labelledby="edit-area-title">
-            <h2 id="edit-area-title">Edit comparison area</h2>
+          <section class="editor-panel" aria-labelledby="edit-area-title">
+            <header class="editor-heading">
+              <div>
+                <p class="eyebrow">PLACE DETAILS</p>
+                <h2 id="edit-area-title">Edit comparison place</h2>
+              </div>
+              <button
+                type="button"
+                class="close-button"
+                aria-label="Close comparison editor"
+                (click)="cancelEdit()"
+                [disabled]="updatingArea()"
+              >
+                &times;
+              </button>
+            </header>
 
-            <form (ngSubmit)="saveComparisonArea()">
+            <form class="area-form" (ngSubmit)="saveComparisonArea()">
               <label for="edit-label">Label</label>
               <input
                 id="edit-label"
@@ -149,59 +133,76 @@ import { ApiService } from '../../services/api.service';
               />
 
               @if (updateError()) {
-                <p role="alert">{{ updateError() }}</p>
+                <p class="form-error" role="alert">{{ updateError() }}</p>
               }
 
-              <button type="submit" [disabled]="updatingArea()">
+              <div class="form-actions">
+                <button class="primary-button" type="submit" [disabled]="updatingArea()">
                 {{ updatingArea() ? 'Saving...' : 'Save changes' }}
-              </button>
-
-              <button
-                type="button"
-                (click)="cancelEdit()"
-                [disabled]="updatingArea()"
-              >
-                Cancel
-              </button>
+                </button>
+                <button
+                  type="button"
+                  class="secondary-button"
+                  (click)="cancelEdit()"
+                  [disabled]="updatingArea()"
+                >
+                  Cancel
+                </button>
+              </div>
             </form>
           </section>
         }
 
         @if (updateFeedback()) {
-          <p role="status">{{ updateFeedback() }}</p>
+          <p class="action-feedback" role="status">{{ updateFeedback() }}</p>
         }
 
-        <!-- Existing country comparison functionality -->
-        <button
-          type="button"
-          data-compare
-          (click)="compareCountries()"
-          [disabled]="loading() || !canCompare()"
-        >
-          Compare saved countries
-        </button>
+        <section class="compare-panel" aria-labelledby="compare-action-title">
+          <div>
+            <h2 id="compare-action-title">Compare countries</h2>
+            <p>Compare average temperatures across your saved countries.</p>
+          </div>
+          <button
+            type="button"
+            class="primary-button"
+            data-compare
+            (click)="compareCountries()"
+            [disabled]="loading() || !canCompare()"
+            [attr.aria-describedby]="canCompare() ? null : 'compare-hint'"
+          >
+            Compare saved countries
+          </button>
+          @if (!canCompare()) {
+            <p id="compare-hint" class="compare-hint">
+              Save places in at least two different countries to compare them.
+            </p>
+          }
+        </section>
 
         @if (comparison().length) {
-          <section aria-labelledby="comparison-results-title">
-            <h2 id="comparison-results-title">Country comparison</h2>
-
-            <ul>
+          <section class="results-panel" aria-labelledby="comparison-results-title">
+            <h2 id="comparison-results-title">Country results</h2>
+            <ul class="results-grid">
               @for (country of comparison(); track country.country) {
-                <li>
-                  {{ country.country }}:
-                  average <app-temperature-color [temperature]="country.avg_temperature" /> across
-                  {{ country.records }} records
+                <li class="result-card">
+                  <h3>{{ country.country }}</h3>
+                  <p class="average-temperature">
+                    <app-temperature-color [temperature]="country.avg_temperature" />
+                    <span>average temperature</span>
+                  </p>
+                  <p>{{ country.records }} weather records</p>
                 </li>
               }
             </ul>
           </section>
         }
 
-        <!-- Existing create comparison area form -->
-        <section aria-labelledby="comparison-form-title">
-          <h2 id="comparison-form-title">Add a comparison area</h2>
-
-          <form (ngSubmit)="submitComparisonArea()">
+        <details class="create-panel">
+          <summary>
+            <span>Add a comparison place</span>
+            <span class="summary-help">Save another location to compare</span>
+          </summary>
+          <form class="area-form create-form" (ngSubmit)="submitComparisonArea()">
             <label for="comparison-country">Country</label>
             <input
               id="comparison-country"
@@ -235,7 +236,7 @@ import { ApiService } from '../../services/api.service';
               required
             />
 
-            <button type="submit" [disabled]="saving()">
+            <button class="primary-button" type="submit" [disabled]="saving()">
               {{ saving() ? 'Saving...' : 'Save comparison area' }}
             </button>
 
@@ -243,8 +244,7 @@ import { ApiService } from '../../services/api.service';
               {{ feedback() }}
             </p>
           </form>
-        </section>
-
+        </details>
       } @else if (showWarning) {
         <div class="warning-backdrop" role="presentation">
           <div
@@ -259,12 +259,13 @@ import { ApiService } from '../../services/api.service';
             <div class="actions">
               <button
                 type="button"
+                class="secondary-button"
                 (click)="showWarning = false"
               >
                 Close
               </button>
 
-              <a routerLink="/login">Log in</a>
+              <a routerLink="/login" class="primary-button">Log in</a>
             </div>
           </div>
         </div>
@@ -276,53 +277,363 @@ import { ApiService } from '../../services/api.service';
       display: block;
     }
 
-    button, input {
+    .page-heading {
+      margin-bottom: 1.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: #172b46;
+    }
+
+    .page-heading > p:last-child {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .list-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .list-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .list-heading p {
+      margin: 0;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .saved-list,
+    .results-grid {
+      display: grid;
+      gap: 0.75rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .saved-card,
+    .compare-panel,
+    .editor-panel,
+    .results-panel,
+    .create-panel {
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .saved-card {
+      padding: 1rem;
+    }
+
+    .area-summary {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .area-mark {
+      display: grid;
+      flex: 0 0 2.75rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      place-items: center;
+      border-radius: 50%;
+      color: #164f9a;
+      background: #eaf2fc;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .area-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .area-label {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .area-info h3 {
+      font-size: 1rem;
+    }
+
+    .area-info > p:last-child {
+      margin: 0.25rem 0 0;
+      color: #536b87;
+    }
+
+    .card-actions,
+    .form-actions,
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    button,
+    input {
       min-height: 2.75rem;
       padding: 0.5rem 0.75rem;
       font: inherit;
     }
 
-    form {
-      display: grid;
-      gap: 0.75rem;
-      max-width: 32rem;
-      margin-block: 1.5rem;
+    input {
+      width: 100%;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
     }
 
-    ul {
+    .primary-button,
+    .secondary-button,
+    .danger-button {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+
+    .danger-button {
+      color: #a32121;
+      background: white;
+    }
+
+    .danger-button:hover:not(:disabled) {
+      border-color: #e6bcbc;
+      background: #fff7f7;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .editor-panel {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+    }
+
+    .editor-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .editor-heading h2,
+    .compare-panel h2,
+    .results-panel h2 {
+      font-size: 1.125rem;
+    }
+
+    .close-button {
       display: grid;
-      gap: 0.75rem;
+      width: 2.5rem;
+      min-height: 2.5rem;
+      place-items: center;
       padding: 0;
-      list-style: none;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #536b87;
+      background: white;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
     }
 
-    li {
+    .area-form {
+      display: grid;
+      gap: 0.5rem;
+      max-width: 36rem;
+    }
+
+    .area-form label {
+      margin-top: 0.25rem;
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .form-actions {
+      margin-top: 0.5rem;
+    }
+
+    .form-error {
+      margin: 0.25rem 0;
+      color: #a32121;
+    }
+
+    .action-feedback {
+      margin: 1rem 0 0;
+      color: #245c3b;
+    }
+
+    .compare-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+    }
+
+    .compare-panel > div > p {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .compare-hint {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .results-panel {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+    }
+
+    .results-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      margin-top: 1rem;
+    }
+
+    .result-card {
+      padding: 1rem;
+      border: 1px solid #e3eaf3;
+      border-radius: 0.375rem;
+      background: #f8fafd;
+    }
+
+    .result-card h3 {
+      font-size: 1rem;
+    }
+
+    .average-temperature {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin: 0.75rem 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .average-temperature span {
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 400;
+    }
+
+    .result-card > p:last-child {
+      margin: 0;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .create-panel {
+      margin-top: 1.5rem;
+    }
+
+    .create-panel summary {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.75rem;
-      border: 1px solid #d7e0ed;
-      background: white;
+      gap: 0.25rem 1rem;
+      padding: 1rem;
+      color: #172b46;
+      font-weight: 700;
+      cursor: pointer;
+      list-style-position: inside;
+    }
+
+    .summary-help {
+      color: #536b87;
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    .create-form {
+      padding: 0 1rem 1rem;
     }
 
     .form-feedback {
       margin: 0;
+      color: #536b87;
     }
 
-    dl {
-      display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: 0.5rem 1rem;
-    }
-
-    dt {
-      font-weight: 700;
-    }
-
-    dd {
+    .state-message,
+    .empty-state {
       margin: 0;
-      overflow-wrap: anywhere;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+
+    .state-message.error {
+      border-color: #e6bcbc;
+      color: #a32121;
+      background: #fff7f7;
     }
 
     .warning-backdrop {
@@ -339,14 +650,47 @@ import { ApiService } from '../../services/api.service';
       width: min(100%, 24rem);
       padding: 1.25rem;
       border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
       background: white;
+      box-shadow: 0 0.75rem 2rem rgb(23 43 70 / 25%);
     }
 
-    .actions {
-      display: flex;
+    .warning-popup h2 {
+      margin: 0 0 0.5rem;
+    }
+
+    .warning-popup p {
+      margin: 0;
+      color: #536b87;
+    }
+
+    .warning-popup .actions {
       justify-content: flex-end;
-      gap: 0.75rem;
       margin-top: 1.25rem;
+    }
+
+    @media (max-width: 40rem) {
+      .area-summary {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .card-actions {
+        width: 100%;
+        margin-left: calc(2.75rem + 1rem);
+      }
+
+      .card-actions button {
+        flex: 1;
+      }
+
+      .compare-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-panel {
+        padding: 1rem;
+      }
     }
   `,
 })
@@ -367,12 +711,6 @@ export class Comparison {
   protected locationName = '';
   protected label = '';
   protected feedback = signal('');
-
-  // State for retrieving an individual comparison area
-  protected selectedArea = signal<ComparisonArea | null>(null);
-  protected loadingAreaId = signal<string | null>(null);
-  protected areaDetailsLoading = signal(false);
-  protected areaDetailsError = signal('');
 
   // State for editing a comparison area
   protected editingAreaId = signal<string | null>(null);
@@ -411,45 +749,7 @@ export class Comparison {
     });
   }
 
-  // Retrieve an individual comparison area
-  protected viewComparisonArea(locationId: string): void {
-    const userId = this.auth.currentSession?.user_id;
-
-    if (!userId) {
-      this.areaDetailsError.set(
-        'Sign in again to retrieve a comparison area.'
-      );
-      return;
-    }
-
-    this.loadingAreaId.set(locationId);
-    this.areaDetailsLoading.set(true);
-    this.areaDetailsError.set('');
-    this.selectedArea.set(null);
-
-    this.api.getComparisonArea(userId, locationId).subscribe({
-      next: (response) => {
-        this.selectedArea.set(response.location);
-        this.areaDetailsLoading.set(false);
-        this.loadingAreaId.set(null);
-      },
-      error: (error: unknown) => {
-        this.areaDetailsError.set(
-          this.errorMessage(error, 'Unable to retrieve this comparison area.')
-        );
-        this.areaDetailsLoading.set(false);
-        this.loadingAreaId.set(null);
-      },
-    });
-  }
-
-  // Close the individual comparison area details
-  protected closeAreaDetails(): void {
-    this.selectedArea.set(null);
-    this.areaDetailsError.set('');
-  }
-
-  // Open the edit form and populate it with the selected area's details
+  // Open the edit form and populate it with the area's current values.
   protected editComparisonArea(area: ComparisonArea): void {
     this.editingAreaId.set(area._id);
     this.editLabel.set(area.label ?? '');
@@ -504,12 +804,6 @@ export class Comparison {
           )
         );
 
-        if (this.selectedArea()?._id === locationId) {
-          this.selectedArea.update((area) =>
-            area ? { ...area, ...request } : null
-          );
-        }
-
         this.editingAreaId.set(null);
         this.updateFeedback.set('Comparison area updated successfully.');
         this.updatingArea.set(false);
@@ -546,10 +840,6 @@ export class Comparison {
         this.areas.update((areas) =>
           areas.filter((area) => area._id !== locationId)
         );
-
-        if (this.selectedArea()?._id === locationId) {
-          this.selectedArea.set(null);
-        }
 
         if (this.editingAreaId() === locationId) {
           this.cancelEdit();
