@@ -1,21 +1,24 @@
 import { Component, input } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
-import type { AgChartModule, AgChartOptions } from 'ag-charts-community';
+import type { MonthlyWeatherTrend } from '../../models';
 import { MonthlyTrendChart } from '../../components/monthly-trend-chart/monthly-trend-chart';
 import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 import { Home } from './home';
 
 @Component({
-  selector: 'ag-charts',
+  selector: 'app-monthly-trend-chart',
   standalone: true,
-  template: '',
+  template: `
+    @for (trend of trends(); track trend.year + '-' + trend.month) {
+      <p>{{ trend.year }}-{{ trend.month }} · {{ trend.avg_temperature }}°C · {{ trend.total_precipitation_mm }} mm</p>
+    }
+  `,
 })
-class AgChartsStub {
-  options = input.required<AgChartOptions>();
-  modules = input<AgChartModule[]>();
+class MonthlyTrendChartStub {
+  trends = input.required<MonthlyWeatherTrend[]>();
 }
 
 describe('Home', () => {
@@ -47,21 +50,30 @@ describe('Home', () => {
 
     await TestBed.configureTestingModule({
       imports: [Home],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         { provide: ApiService, useValue: apiServiceSpy },
         { provide: ApiAuthService, useValue: { session$: of({ user_id: 'user-1' }) } },
       ],
     })
-      .overrideComponent(MonthlyTrendChart, {
-        set: { imports: [AgChartsStub] },
+      .overrideComponent(Home, {
+        remove: { imports: [MonthlyTrendChart] },
+        add: { imports: [MonthlyTrendChartStub] },
       })
       .compileComponents();
   });
 
-  it('loads dashboard summaries, trends, and favourite weather from the API', () => {
+  async function createFixture() {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
+    const [monthlyTrendsBlock] = await fixture.getDeferBlocks();
+    await monthlyTrendsBlock.render(DeferBlockState.Complete);
+    fixture.detectChanges();
+    return fixture;
+  }
 
+  it('loads dashboard summaries, trends, and favourite weather from the API', async () => {
+    const fixture = await createFixture();
     expect(apiServiceSpy.getWeatherRecords).toHaveBeenCalledWith({
       page: 1,
       per_page: 1,
@@ -75,14 +87,10 @@ describe('Home', () => {
     expect(text).toContain('81');
     expect(text).toContain('Vancouver');
     expect(text).toContain('Canada');
-    expect(text).toContain('Nov 2026');
+    expect(text).toContain('2026-11');
     expect(text).toContain('12°C');
     expect(fixture.nativeElement.querySelector('app-monthly-trend-chart')).not.toBeNull();
-    expect(
-      fixture.nativeElement.querySelector(
-        'app-monthly-trend-chart table[aria-label="Monthly weather trends data"]',
-      ),
-    ).not.toBeNull();
+    expect(text).toContain('12 mm');
     expect(fixture.nativeElement.querySelectorAll('app-temperature-color')).toHaveLength(2);
     expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
     expect(
@@ -90,9 +98,8 @@ describe('Home', () => {
     ).toBe('weather-country-options');
   });
 
-  it('does not render any pagination controls', () => {
-    const fixture = TestBed.createComponent(Home);
-    fixture.detectChanges();
+  it('does not render any pagination controls', async () => {
+    const fixture = await createFixture();
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('#home-custom-per-page')).toBeNull();
@@ -105,9 +112,8 @@ describe('Home', () => {
     expect(buttonLabels).not.toContain('Next →');
   });
 
-  it('applies a country filter', () => {
-    const fixture = TestBed.createComponent(Home);
-    fixture.detectChanges();
+  it('applies a country filter', async () => {
+    const fixture = await createFixture();
 
     const component = fixture.componentInstance as unknown as {
       country: string;
@@ -126,9 +132,8 @@ describe('Home', () => {
     });
   });
 
-  it('clears the country filter and reloads all records', () => {
-    const fixture = TestBed.createComponent(Home);
-    fixture.detectChanges();
+  it('clears the country filter and reloads all records', async () => {
+    const fixture = await createFixture();
 
     const component = fixture.componentInstance as unknown as {
       country: string;
@@ -147,12 +152,11 @@ describe('Home', () => {
     });
   });
 
-  it('asks unauthenticated users to sign in for favourite weather', () => {
+  it('asks unauthenticated users to sign in for favourite weather', async () => {
     TestBed.overrideProvider(ApiAuthService, {
       useValue: { session$: of(null) },
     });
-    const fixture = TestBed.createComponent(Home);
-    fixture.detectChanges();
+    const fixture = await createFixture();
 
     expect(fixture.nativeElement.textContent).toContain(
       'Sign in to see weather for your favourite locations.',

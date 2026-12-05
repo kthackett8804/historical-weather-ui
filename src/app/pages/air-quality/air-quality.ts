@@ -1,73 +1,91 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminOnlyDirective } from '../../components/admin-only/admin-only.directive';
 import type { AirQualityReading, UpdateAirQualityReadingRequest } from '../../models';
 import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-air-quality',
-  imports: [AdminOnlyDirective, FormsModule],
+  imports: [AdminOnlyDirective, FormsModule, RouterLink],
   template: `
     <section aria-labelledby="air-quality-title">
-      <h1 id="air-quality-title">Air Quality</h1>
-
-      @if (loading()) {
-        <p role="status">Loading air-quality readings...</p>
-      } @else if (error()) {
-        <p role="alert">{{ error() }}</p>
-      } @else if (readings().length) {
-        <ul aria-label="Air-quality readings">
-          @for (reading of readings(); track reading._id) {
-            <li>
-              <strong>{{ reading.name }}</strong>
-              · {{ reading.type }} · {{ reading.value }}
-
-              <div class="buttons">
-                <button
-                  type="button"
-                  (click)="viewReading(reading._id)"
-                  [disabled]="loadingReadingId() === reading._id"
-                >
-                  {{ loadingReadingId() === reading._id ? 'Loading...' : 'View Details' }}
-                </button>
-
-                <button
-                  type="button"
-                  (click)="startEdit(reading)"
-                  [disabled]="updating() || deletingReadingId() === reading._id"
-                >
-                  Edit
-                </button>
-
-                <ng-container *appAdminOnly>
-                  <button
-                    type="button"
-                    (click)="deleteReading(reading)"
-                    [disabled]="deletingReadingId() === reading._id || updating()"
-                  >
-                    {{ deletingReadingId() === reading._id ? 'Deleting...' : 'Delete' }}
-                  </button>
-                </ng-container>
-              </div>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p role="status">No air-quality readings are available for this weather record.</p>
+      @if (weatherId) {
+        <a class="back" [routerLink]="['/weather', weatherId]">← Back to weather record</a>
       }
 
-      @if (selectedReading()) {
-        <section aria-labelledby="reading-details-title">
-          <h2 id="reading-details-title">Air-quality Reading Details</h2>
+      <header class="page-heading">
+        <h1 id="air-quality-title">Air Quality</h1>
 
-          <p><strong>ID:</strong> {{ selectedReading()?._id }}</p>
-          <p><strong>Name:</strong> {{ selectedReading()?.name }}</p>
-          <p><strong>Type:</strong> {{ selectedReading()?.type }}</p>
-          <p><strong>Value:</strong> {{ selectedReading()?.value }}</p>
+        @if (weatherId) {
+          <button
+            type="button"
+            class="primary"
+            [attr.aria-expanded]="showAddForm()"
+            aria-controls="add-reading-panel"
+            (click)="toggleAddForm()"
+          >
+            {{ showAddForm() ? 'Close' : 'Add reading' }}
+          </button>
+        }
+      </header>
 
-          <button type="button" (click)="closeDetails()">Close Details</button>
+      @if (feedback()) {
+        <p class="notice" role="status" aria-live="polite">{{ feedback() }}</p>
+      }
+
+      @if (weatherId && showAddForm()) {
+        <section id="add-reading-panel" class="panel" aria-labelledby="reading-form-title">
+          <h2 id="reading-form-title">Add an air-quality reading</h2>
+
+          <form class="inline-form" (ngSubmit)="submitReading()">
+            <div class="field">
+              <label for="reading-type">Reading type</label>
+              <select
+                id="reading-type"
+                name="type"
+                [ngModel]="type"
+                (change)="onTypeChange($event)"
+                required
+              >
+                <option value="">Select a type</option>
+                <option value="pollutant">Pollutant</option>
+                <option value="index">Index</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="reading-name">Name</label>
+              <input
+                id="reading-name"
+                name="name"
+                type="text"
+                maxlength="100"
+                [ngModel]="name"
+                (input)="onNameInput($event)"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="reading-value">Value</label>
+              <input
+                id="reading-value"
+                name="value"
+                type="number"
+                min="0"
+                step="any"
+                [ngModel]="value"
+                (input)="onValueInput($event)"
+                required
+              />
+            </div>
+
+            <button type="submit" class="primary" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : 'Save Reading' }}
+            </button>
+          </form>
         </section>
       }
 
@@ -79,93 +97,124 @@ import { ApiService } from '../../services/api.service';
         <p role="alert">{{ readingDetailsError() }}</p>
       }
 
-      @if (editingReadingId()) {
-        <section aria-labelledby="edit-reading-title">
-          <h2 id="edit-reading-title">Edit Air-quality Reading</h2>
+      @if (loading()) {
+        <p role="status">Loading air-quality readings...</p>
+      } @else if (error()) {
+        <p role="alert">{{ error() }}</p>
+      } @else if (readings().length) {
+        <ul aria-label="Air-quality readings">
+          @for (reading of readings(); track reading._id) {
+            <li>
+              @if (editingReadingId() === reading._id) {
+                <form class="inline-form" (ngSubmit)="updateReading()">
+                  <div class="field">
+                    <label for="edit-type">Reading type</label>
+                    <select id="edit-type" name="editType" [(ngModel)]="editType" required>
+                      <option value="pollutant">Pollutant</option>
+                      <option value="index">Index</option>
+                    </select>
+                  </div>
 
-          <form (ngSubmit)="updateReading()">
-            <label for="edit-type">Reading type</label>
-            <select id="edit-type" name="editType" [(ngModel)]="editType" required>
-              <option value="pollutant">Pollutant</option>
-              <option value="index">Index</option>
-            </select>
+                  <div class="field">
+                    <label for="edit-name">Name</label>
+                    <input
+                      id="edit-name"
+                      name="editName"
+                      type="text"
+                      [(ngModel)]="editName"
+                      required
+                      maxlength="100"
+                    />
+                  </div>
 
-            <label for="edit-name">Name</label>
-            <input id="edit-name" name="editName" type="text" [(ngModel)]="editName" required maxlength="100" />
+                  <div class="field">
+                    <label for="edit-value">Value</label>
+                    <input
+                      id="edit-value"
+                      name="editValue"
+                      type="number"
+                      min="0"
+                      step="any"
+                      [(ngModel)]="editValue"
+                      required
+                    />
+                  </div>
 
-            <label for="edit-value">Value</label>
-            <input
-              id="edit-value"
-              name="editValue"
-              type="number"
-              min="0"
-              step="any"
-              [(ngModel)]="editValue"
-              required
-            />
+                  <div class="buttons">
+                    <button type="submit" class="primary" [disabled]="updating()">
+                      {{ updating() ? 'Saving...' : 'Save Changes' }}
+                    </button>
+                    <button type="button" (click)="cancelEdit()">Cancel</button>
+                  </div>
 
-            <div class="buttons">
-              <button type="submit" [disabled]="updating()">
-                {{ updating() ? 'Saving...' : 'Save Changes' }}
-              </button>
-              <button type="button" (click)="cancelEdit()">Cancel</button>
-            </div>
+                  @if (editFeedback()) {
+                    <p class="field-error" role="alert">{{ editFeedback() }}</p>
+                  }
+                </form>
+              } @else {
+                <div class="row">
+                  <div class="summary">
+                    <strong>{{ reading.name }}</strong>
+                    <span class="badge">{{ reading.type }}</span>
+                    <span class="value">{{ reading.value }}</span>
+                  </div>
 
-            <p role="status">{{ editFeedback() }}</p>
-          </form>
-        </section>
-      }
+                  <div class="buttons">
+                    <button
+                      type="button"
+                      (click)="
+                        selectedReading()?._id === reading._id
+                          ? closeDetails()
+                          : viewReading(reading._id)
+                      "
+                      [disabled]="loadingReadingId() === reading._id"
+                    >
+                      {{
+                        loadingReadingId() === reading._id
+                          ? 'Loading...'
+                          : selectedReading()?._id === reading._id
+                            ? 'Hide details'
+                            : 'View details'
+                      }}
+                    </button>
 
-      @if (weatherId) {
-        <section aria-labelledby="reading-form-title">
-          <h2 id="reading-form-title">Add an air-quality reading</h2>
+                    <button
+                      type="button"
+                      (click)="startEdit(reading)"
+                      [disabled]="updating() || deletingReadingId() === reading._id"
+                    >
+                      Edit
+                    </button>
 
-          <form (ngSubmit)="submitReading()">
-            <label for="reading-type">Reading type</label>
-            <select
-              id="reading-type"
-              name="type"
-              [ngModel]="type"
-              (change)="onTypeChange($event)"
-              required
-            >
-              <option value="">Select a type</option>
-              <option value="pollutant">Pollutant</option>
-              <option value="index">Index</option>
-            </select>
+                    <ng-container *appAdminOnly>
+                      <button
+                        type="button"
+                        class="danger"
+                        (click)="deleteReading(reading)"
+                        [disabled]="deletingReadingId() === reading._id || updating()"
+                      >
+                        {{ deletingReadingId() === reading._id ? 'Deleting...' : 'Delete' }}
+                      </button>
+                    </ng-container>
+                  </div>
+                </div>
 
-            <label for="reading-name">Name</label>
-            <input
-              id="reading-name"
-              name="name"
-              type="text"
-              maxlength="100"
-              [ngModel]="name"
-              (input)="onNameInput($event)"
-              required
-            />
-
-            <label for="reading-value">Value</label>
-            <input
-              id="reading-value"
-              name="value"
-              type="number"
-              min="0"
-              step="any"
-              [ngModel]="value"
-              (input)="onValueInput($event)"
-              required
-            />
-
-            <button type="submit" [disabled]="saving()">
-              {{ saving() ? 'Saving...' : 'Save Reading' }}
-            </button>
-
-            <p class="form-feedback" role="status" aria-live="polite">
-              {{ feedback() }}
-            </p>
-          </form>
-        </section>
+                @if (selectedReading(); as selected) {
+                  @if (selected._id === reading._id) {
+                    <dl class="details" aria-label="Air-quality reading details">
+                      <div><dt>ID</dt><dd>{{ selected._id }}</dd></div>
+                      <div><dt>Name</dt><dd>{{ selected.name }}</dd></div>
+                      <div><dt>Type</dt><dd>{{ selected.type }}</dd></div>
+                      <div><dt>Value</dt><dd>{{ selected.value }}</dd></div>
+                    </dl>
+                  }
+                }
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p role="status">No air-quality readings are available for this weather record.</p>
       }
     </section>
   `,
@@ -174,26 +223,126 @@ import { ApiService } from '../../services/api.service';
       display: block;
     }
 
+    .back {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      color: #1d4ed8;
+    }
+
+    .back:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .page-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+    }
+
+    .notice {
+      margin: 0 0 1rem;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid #2563eb;
+      background: #eef4ff;
+    }
+
+    .panel {
+      margin-bottom: 1.25rem;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      background: #f8fafd;
+    }
+
+    .panel h2 {
+      margin-top: 0;
+    }
+
     ul {
       display: grid;
-      gap: 0.75rem;
+      gap: 0.5rem;
+      margin: 0;
       padding: 0;
       list-style: none;
     }
 
     li {
-      display: grid;
-      gap: 0.75rem;
-      padding: 0.75rem;
+      padding: 0.75rem 1rem;
       border: 1px solid #d7e0ed;
       background: white;
     }
 
-    form {
-      display: grid;
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 0.75rem;
-      max-width: 32rem;
-      margin-block: 1.5rem;
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      padding: 0.125rem 0.5rem;
+      border-radius: 999px;
+      background: #e6edf7;
+      color: #1e3a5f;
+      font-size: 0.8125rem;
+    }
+
+    .value {
+      color: #455468;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e6edf7;
+    }
+
+    .details dt {
+      color: #455468;
+      font-size: 0.8125rem;
+    }
+
+    .details dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.25rem;
+      flex: 1 1 10rem;
+      max-width: 16rem;
+    }
+
+    .field-error {
+      flex-basis: 100%;
+      margin: 0;
     }
 
     input,
@@ -204,14 +353,34 @@ import { ApiService } from '../../services/api.service';
       font: inherit;
     }
 
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .primary {
+      border: 1px solid #1d4ed8;
+      background: #2563eb;
+      color: white;
+    }
+
+    .danger {
+      border: 1px solid #b91c1c;
+      background: white;
+      color: #b91c1c;
+    }
+
     .buttons {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .form-feedback {
-      margin: 0;
+      gap: 0.5rem;
     }
   `,
 })
@@ -226,6 +395,7 @@ export class AirQuality implements OnInit {
   protected loading = signal(false);
   protected saving = signal(false);
   protected updating = signal(false);
+  protected showAddForm = signal(false);
 
   protected loadingReadingId = signal<string | null>(null);
   protected deletingReadingId = signal<string | null>(null);
@@ -253,6 +423,11 @@ export class AirQuality implements OnInit {
     }
 
     this.loadReadings();
+  }
+
+  protected toggleAddForm(): void {
+    this.showAddForm.update((open) => !open);
+    this.feedback.set('');
   }
 
   // GET all air-quality readings
@@ -309,6 +484,7 @@ export class AirQuality implements OnInit {
     this.editName = reading.name;
     this.editValue = String(reading.value);
     this.editFeedback.set('');
+    this.feedback.set('');
   }
 
   protected cancelEdit(): void {
@@ -467,6 +643,7 @@ export class AirQuality implements OnInit {
           this.type = '';
           this.name = '';
           this.value = '';
+          this.showAddForm.set(false);
         },
         error: (error: unknown) => {
           this.feedback.set(this.errorMessage(error, 'Unable to save this reading.'));

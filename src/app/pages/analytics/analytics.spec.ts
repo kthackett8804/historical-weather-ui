@@ -1,26 +1,34 @@
 import { Component, input } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
-import type { AgChartModule, AgChartOptions } from 'ag-charts-community';
+import type { MonthlyWeatherTrend } from '../../models';
 import { LocationOptionsService } from '../../services/location-options.service';
 import { MonthlyTrendChart } from '../../components/monthly-trend-chart/monthly-trend-chart';
 import { ApiService } from '../../services/api.service';
 import { Analytics } from './analytics';
 
 @Component({
-  selector: 'ag-charts',
+  selector: 'app-monthly-trend-chart',
   standalone: true,
-  template: '',
+  template: `
+    @for (trend of trends(); track trend.year + '-' + trend.month) {
+      <p>{{ trend.year }}-{{ trend.month }} · {{ trend.avg_temperature }}°C · {{ trend.total_precipitation_mm }} mm</p>
+    }
+  `,
 })
-class AgChartsStub {
-  options = input.required<AgChartOptions>();
-  modules = input<AgChartModule[]>();
+class MonthlyTrendChartStub {
+  trends = input.required<MonthlyWeatherTrend[]>();
 }
 
 describe('Analytics', () => {
   let apiServiceSpy: Record<string, ReturnType<typeof vi.fn>>;
   let locationOptionsSpy: { getOptions: ReturnType<typeof vi.fn> };
+
+  function openTab(fixture: ReturnType<typeof TestBed.createComponent<Analytics>>, id: string) {
+    (fixture.nativeElement.querySelector(`#tab-${id}`) as HTMLButtonElement).click();
+    fixture.detectChanges();
+  }
 
   beforeEach(async () => {
     locationOptionsSpy = {
@@ -120,28 +128,92 @@ describe('Analytics', () => {
 
     await TestBed.configureTestingModule({
       imports: [Analytics],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         { provide: ApiService, useValue: apiServiceSpy },
         { provide: LocationOptionsService, useValue: locationOptionsSpy },
       ],
     })
-      .overrideComponent(MonthlyTrendChart, {
-        set: { imports: [AgChartsStub] },
+      .overrideComponent(Analytics, {
+        remove: { imports: [MonthlyTrendChart] },
+        add: { imports: [MonthlyTrendChartStub] },
       })
       .compileComponents();
   });
 
-  it('loads global analytics from the API', () => {
+  it('shows the Country tab first and does not load other tabs up front', () => {
     const fixture = TestBed.createComponent(Analytics);
     fixture.detectChanges();
 
-    expect(apiServiceSpy['getExtremeWeather']).toHaveBeenCalled();
-    expect(apiServiceSpy['getAirQualityRanking']).toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).toContain('Canada');
-    expect(fixture.nativeElement.textContent).toContain('Air Quality Ranking');
+    const tabs = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="tab"]') as NodeListOf<HTMLElement>,
+    );
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual([
+      'Country',
+      'Extreme weather',
+      'Air quality',
+      'Reviews',
+      'Daylight',
+    ]);
+    expect(
+      (fixture.nativeElement.querySelector('#tab-country') as HTMLElement).getAttribute(
+        'aria-selected',
+      ),
+    ).toBe('true');
+
+    expect(apiServiceSpy['getExtremeWeather']).not.toHaveBeenCalled();
+    expect(apiServiceSpy['getAirQualityRanking']).not.toHaveBeenCalled();
+    expect(apiServiceSpy['getReviewStats']).not.toHaveBeenCalled();
+    expect(apiServiceSpy['getDaylightHours']).not.toHaveBeenCalled();
+    expect(apiServiceSpy['getDaylightAnomalies']).not.toHaveBeenCalled();
   });
 
-  it('requests country-specific analytics using the selected country', () => {
+  it('loads global analytics from the API when each tab is opened', () => {
+    const fixture = TestBed.createComponent(Analytics);
+    fixture.detectChanges();
+
+    openTab(fixture, 'extremes');
+    expect(apiServiceSpy['getExtremeWeather']).toHaveBeenCalledWith({ limit: 10 });
+    expect(fixture.nativeElement.textContent).toContain('Extreme weather');
+
+    openTab(fixture, 'air');
+    expect(apiServiceSpy['getAirQualityRanking']).toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Canada');
+    expect(fixture.nativeElement.textContent).toContain('Air quality ranking');
+
+    openTab(fixture, 'reviews');
+    expect(apiServiceSpy['getReviewStats']).toHaveBeenCalledWith(0);
+  });
+
+  it('only loads a tab once when it is revisited', () => {
+    const fixture = TestBed.createComponent(Analytics);
+    fixture.detectChanges();
+
+    openTab(fixture, 'air');
+    openTab(fixture, 'country');
+    openTab(fixture, 'air');
+
+    expect(apiServiceSpy['getAirQualityRanking']).toHaveBeenCalledTimes(1);
+  });
+
+  it('switches tabs with the arrow keys', () => {
+    const fixture = TestBed.createComponent(Analytics);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('#tab-country') as HTMLElement).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement.querySelector('#tab-extremes') as HTMLElement).getAttribute(
+        'aria-selected',
+      ),
+    ).toBe('true');
+    expect(apiServiceSpy['getExtremeWeather']).toHaveBeenCalled();
+  });
+
+  it('requests country-specific analytics using the selected country', async () => {
     const fixture = TestBed.createComponent(Analytics);
     fixture.detectChanges();
 
@@ -152,14 +224,18 @@ describe('Analytics', () => {
       new Event('submit', { bubbles: true, cancelable: true }),
     );
     fixture.detectChanges();
+    const [monthlyTrendsBlock] = await fixture.getDeferBlocks();
+    await monthlyTrendsBlock.render(DeferBlockState.Complete);
+    fixture.detectChanges();
 
     expect(apiServiceSpy['getCountrySummary']).toHaveBeenCalledWith('Iceland');
     expect(apiServiceSpy['getMonthlyTrend']).toHaveBeenCalledWith('Iceland');
     expect(apiServiceSpy['getPollutantAverages']).toHaveBeenCalledWith('Iceland');
     expect(apiServiceSpy['getMoonPhaseDistribution']).toHaveBeenCalledWith('Iceland');
-    expect(fixture.nativeElement.textContent).toContain('Average temperature: 4°C');
+    expect(fixture.nativeElement.textContent).toContain('Average:');
+    expect(fixture.nativeElement.textContent).toContain('4°C');
     expect(fixture.nativeElement.querySelector('app-monthly-trend-chart')).not.toBeNull();
-    expect(fixture.nativeElement.textContent).toContain('Nov 2026');
+    expect(fixture.nativeElement.textContent).toContain('2026-11');
     expect(fixture.nativeElement.textContent).toContain('12 mm');
     expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
   });
@@ -168,9 +244,7 @@ describe('Analytics', () => {
     const fixture = TestBed.createComponent(Analytics);
     fixture.detectChanges();
 
-    const country = fixture.nativeElement.querySelector(
-      '#analytics-country',
-    ) as HTMLInputElement;
+    const country = fixture.nativeElement.querySelector('#analytics-country') as HTMLInputElement;
     expect(country.getAttribute('list')).toBe('weather-country-options');
 
     country.dispatchEvent(new Event('focus'));
@@ -187,6 +261,9 @@ describe('Analytics', () => {
     const fixture = TestBed.createComponent(Analytics);
     fixture.detectChanges();
 
+    openTab(fixture, 'daylight');
+
+    expect(apiServiceSpy['getDaylightHours']).toHaveBeenCalledWith({ group_by: 'country' });
     expect(apiServiceSpy['getDaylightAnomalies']).toHaveBeenCalledWith({ page: 1, per_page: 10 });
     expect(fixture.nativeElement.textContent).toContain('Sunrise: 09:30');
     expect(fixture.nativeElement.textContent).toContain('Sunset: 15:45');

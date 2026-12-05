@@ -1,9 +1,8 @@
-
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminOnlyDirective } from '../../components/admin-only/admin-only.directive';
 import type {
   AstronomicalEvent,
@@ -14,93 +13,66 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-astronomical-events',
-  imports: [AdminOnlyDirective, DatePipe, FormsModule],
+  imports: [AdminOnlyDirective, DatePipe, FormsModule, RouterLink],
   template: `
     <section aria-labelledby="events-title">
-      <h1 id="events-title">Astronomical Events</h1>
-
-      @if (loading()) {
-        <p role="status">Loading astronomical events...</p>
-      } @else if (error()) {
-        <p role="alert">{{ error() }}</p>
-      } @else if (events().length) {
-        <ul aria-label="Astronomical events">
-          @for (event of events(); track event._id) {
-            <li>
-              <strong>{{ event.event }}</strong>
-
-              <span>
-                · {{ event.time ? (event.time | date: 'medium') : 'Time not recorded' }}
-              </span>
-
-              @if (event.occurs !== null) {
-                <span> · {{ event.occurs ? 'Occurs' : 'Does not occur' }}</span>
-              }
-
-              <div class="buttons">
-                <button
-                  type="button"
-                  (click)="viewEvent(event._id)"
-                  [disabled]="loadingEventId() === event._id"
-                >
-                  {{ loadingEventId() === event._id ? 'Loading...' : 'View Details' }}
-                </button>
-
-                <button
-                  type="button"
-                  (click)="startEdit(event)"
-                  [disabled]="updating() || deletingEventId() === event._id"
-                >
-                  Edit
-                </button>
-
-                <ng-container *appAdminOnly>
-                  <button
-                    type="button"
-                    (click)="deleteEvent(event)"
-                    [disabled]="deletingEventId() === event._id || updating()"
-                  >
-                    {{ deletingEventId() === event._id ? 'Deleting...' : 'Delete' }}
-                  </button>
-                </ng-container>
-              </div>
-            </li>
-          }
-        </ul>
-      } @else {
-        <p role="status">
-          No astronomical events are available for this weather record.
-        </p>
+      @if (weatherId) {
+        <a class="back" [routerLink]="['/weather', weatherId]">← Back to weather record</a>
       }
 
-      @if (selectedEvent()) {
-        <section aria-labelledby="event-details-title">
-          <h2 id="event-details-title">Event Details</h2>
+      <header class="page-heading">
+        <h1 id="events-title">Astronomical Events</h1>
 
-          <p><strong>ID:</strong> {{ selectedEvent()?._id }}</p>
-          <p><strong>Event:</strong> {{ selectedEvent()?.event }}</p>
-          <p>
-            <strong>Time:</strong>
-            {{
-              selectedEvent()?.time
-                ? (selectedEvent()?.time | date: 'medium')
-                : 'Time not recorded'
-            }}
-          </p>
-          <p>
-            <strong>Occurs:</strong>
-            {{
-              selectedEvent()?.occurs === null
-                ? 'Not recorded'
-                : selectedEvent()?.occurs
-                  ? 'Yes'
-                  : 'No'
-            }}
-          </p>
-
-          <button type="button" (click)="closeDetails()">
-            Close Details
+        @if (weatherId) {
+          <button
+            type="button"
+            class="primary"
+            [attr.aria-expanded]="showAddForm()"
+            aria-controls="add-event-panel"
+            (click)="toggleAddForm()"
+          >
+            {{ showAddForm() ? 'Close' : 'Add event' }}
           </button>
+        }
+      </header>
+
+      @if (feedback()) {
+        <p class="notice" role="status" aria-live="polite">{{ feedback() }}</p>
+      }
+
+      @if (weatherId && showAddForm()) {
+        <section id="add-event-panel" class="panel" aria-labelledby="event-form-title">
+          <h2 id="event-form-title">Add an astronomical event</h2>
+
+          <form class="inline-form" (ngSubmit)="submitEvent()">
+            <div class="field">
+              <label for="event-name">Event</label>
+              <input
+                id="event-name"
+                name="event"
+                type="text"
+                maxlength="100"
+                [ngModel]="eventName"
+                (input)="onEventNameInput($event)"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="event-time">Time (optional)</label>
+              <input
+                id="event-time"
+                name="time"
+                type="time"
+                [ngModel]="time"
+                (input)="onTimeInput($event)"
+              />
+            </div>
+
+            <button type="submit" class="primary" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : 'Save Event' }}
+            </button>
+          </form>
         </section>
       }
 
@@ -112,78 +84,118 @@ import { ApiService } from '../../services/api.service';
         <p role="alert">{{ detailsError() }}</p>
       }
 
-      @if (editingEventId()) {
-        <section aria-labelledby="edit-event-title">
-          <h2 id="edit-event-title">Edit Astronomical Event</h2>
+      @if (loading()) {
+        <p role="status">Loading astronomical events...</p>
+      } @else if (error()) {
+        <p role="alert">{{ error() }}</p>
+      } @else if (events().length) {
+        <ul aria-label="Astronomical events">
+          @for (event of events(); track event._id) {
+            <li>
+              @if (editingEventId() === event._id) {
+                <form class="inline-form" (ngSubmit)="updateEvent()">
+                  <div class="field">
+                    <label for="edit-event-name">Event</label>
+                    <input
+                      id="edit-event-name"
+                      name="editEventName"
+                      type="text"
+                      maxlength="100"
+                      [(ngModel)]="editEventName"
+                      required
+                    />
+                  </div>
 
-          <form (ngSubmit)="updateEvent()">
-            <label for="edit-event-name">Event</label>
-            <input
-              id="edit-event-name"
-              name="editEventName"
-              type="text"
-              maxlength="100"
-              [(ngModel)]="editEventName"
-              required
-            />
+                  <div class="field">
+                    <label for="edit-event-time">Time (optional)</label>
+                    <input id="edit-event-time" name="editTime" type="time" [(ngModel)]="editTime" />
+                  </div>
 
-            <label for="edit-event-time">Time (optional)</label>
-            <input
-              id="edit-event-time"
-              name="editTime"
-              type="time"
-              [(ngModel)]="editTime"
-            />
+                  <div class="buttons">
+                    <button type="submit" class="primary" [disabled]="updating()">
+                      {{ updating() ? 'Saving...' : 'Save Changes' }}
+                    </button>
+                    <button type="button" (click)="cancelEdit()">Cancel</button>
+                  </div>
 
-            <div class="buttons">
-              <button type="submit" [disabled]="updating()">
-                {{ updating() ? 'Saving...' : 'Save Changes' }}
-              </button>
+                  @if (editFeedback()) {
+                    <p class="field-error" role="alert">{{ editFeedback() }}</p>
+                  }
+                </form>
+              } @else {
+                <div class="row">
+                  <div class="summary">
+                    <strong>{{ event.event }}</strong>
+                    <span class="value">
+                      {{ event.time ? (event.time | date: 'medium') : 'Time not recorded' }}
+                    </span>
+                    @if (event.occurs !== null) {
+                      <span class="badge">{{ event.occurs ? 'Occurs' : 'Does not occur' }}</span>
+                    }
+                  </div>
 
-              <button type="button" (click)="cancelEdit()">
-                Cancel
-              </button>
-            </div>
+                  <div class="buttons">
+                    <button
+                      type="button"
+                      (click)="
+                        selectedEvent()?._id === event._id ? closeDetails() : viewEvent(event._id)
+                      "
+                      [disabled]="loadingEventId() === event._id"
+                    >
+                      {{
+                        loadingEventId() === event._id
+                          ? 'Loading...'
+                          : selectedEvent()?._id === event._id
+                            ? 'Hide details'
+                            : 'View details'
+                      }}
+                    </button>
 
-            <p role="status">{{ editFeedback() }}</p>
-          </form>
-        </section>
-      }
+                    <button
+                      type="button"
+                      (click)="startEdit(event)"
+                      [disabled]="updating() || deletingEventId() === event._id"
+                    >
+                      Edit
+                    </button>
 
-      @if (weatherId) {
-        <section aria-labelledby="event-form-title">
-          <h2 id="event-form-title">Add an astronomical event</h2>
+                    <ng-container *appAdminOnly>
+                      <button
+                        type="button"
+                        class="danger"
+                        (click)="deleteEvent(event)"
+                        [disabled]="deletingEventId() === event._id || updating()"
+                      >
+                        {{ deletingEventId() === event._id ? 'Deleting...' : 'Delete' }}
+                      </button>
+                    </ng-container>
+                  </div>
+                </div>
 
-          <form (ngSubmit)="submitEvent()">
-            <label for="event-name">Event</label>
-            <input
-              id="event-name"
-              name="event"
-              type="text"
-              maxlength="100"
-              [ngModel]="eventName"
-              (input)="onEventNameInput($event)"
-              required
-            />
-
-            <label for="event-time">Time (optional)</label>
-            <input
-              id="event-time"
-              name="time"
-              type="time"
-              [ngModel]="time"
-              (input)="onTimeInput($event)"
-            />
-
-            <button type="submit" [disabled]="saving()">
-              {{ saving() ? 'Saving...' : 'Save Event' }}
-            </button>
-
-            <p class="form-feedback" role="status" aria-live="polite">
-              {{ feedback() }}
-            </p>
-          </form>
-        </section>
+                @if (selectedEvent(); as selected) {
+                  @if (selected._id === event._id) {
+                    <dl class="details" aria-label="Event details">
+                      <div><dt>ID</dt><dd>{{ selected._id }}</dd></div>
+                      <div><dt>Event</dt><dd>{{ selected.event }}</dd></div>
+                      <div>
+                        <dt>Time</dt>
+                        <dd>{{ selected.time ? (selected.time | date: 'medium') : 'Time not recorded' }}</dd>
+                      </div>
+                      <div>
+                        <dt>Occurs</dt>
+                        <dd>
+                          {{ selected.occurs === null ? 'Not recorded' : selected.occurs ? 'Yes' : 'No' }}
+                        </dd>
+                      </div>
+                    </dl>
+                  }
+                }
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p role="status">No astronomical events are available for this weather record.</p>
       }
     </section>
   `,
@@ -192,26 +204,125 @@ import { ApiService } from '../../services/api.service';
       display: block;
     }
 
+    .back {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      color: #1d4ed8;
+    }
+
+    .back:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .page-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+    }
+
+    .notice {
+      margin: 0 0 1rem;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid #2563eb;
+      background: #eef4ff;
+    }
+
+    .panel {
+      margin-bottom: 1.25rem;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      background: #f8fafd;
+    }
+
+    .panel h2 {
+      margin-top: 0;
+    }
+
     ul {
       display: grid;
-      gap: 0.75rem;
+      gap: 0.5rem;
+      margin: 0;
       padding: 0;
       list-style: none;
     }
 
     li {
-      display: grid;
-      gap: 0.75rem;
-      padding: 0.75rem;
+      padding: 0.75rem 1rem;
       border: 1px solid #d7e0ed;
       background: white;
     }
 
-    form {
-      display: grid;
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 0.75rem;
-      max-width: 32rem;
-      margin-block: 1.5rem;
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      padding: 0.125rem 0.5rem;
+      border-radius: 999px;
+      background: #e6edf7;
+      color: #1e3a5f;
+      font-size: 0.8125rem;
+    }
+
+    .value {
+      color: #455468;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e6edf7;
+    }
+
+    .details dt {
+      color: #455468;
+      font-size: 0.8125rem;
+    }
+
+    .details dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.25rem;
+      flex: 1 1 10rem;
+      max-width: 16rem;
+    }
+
+    .field-error {
+      flex-basis: 100%;
+      margin: 0;
     }
 
     input,
@@ -221,22 +332,40 @@ import { ApiService } from '../../services/api.service';
       font: inherit;
     }
 
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .primary {
+      border: 1px solid #1d4ed8;
+      background: #2563eb;
+      color: white;
+    }
+
+    .danger {
+      border: 1px solid #b91c1c;
+      background: white;
+      color: #b91c1c;
+    }
+
     .buttons {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .form-feedback {
-      margin: 0;
+      gap: 0.5rem;
     }
   `,
 })
 export class AstronomicalEvents implements OnInit {
   private readonly api = inject(ApiService);
 
-  protected readonly weatherId =
-    inject(ActivatedRoute).snapshot.paramMap.get('id');
+  protected readonly weatherId = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
   protected events = signal<AstronomicalEvent[]>([]);
   protected selectedEvent = signal<AstronomicalEvent | null>(null);
@@ -244,6 +373,7 @@ export class AstronomicalEvents implements OnInit {
   protected loading = signal(false);
   protected saving = signal(false);
   protected updating = signal(false);
+  protected showAddForm = signal(false);
 
   protected loadingEventId = signal<string | null>(null);
   protected deletingEventId = signal<string | null>(null);
@@ -264,13 +394,16 @@ export class AstronomicalEvents implements OnInit {
 
   ngOnInit(): void {
     if (!this.weatherId) {
-      this.error.set(
-        'Select a weather record to see its astronomical events.'
-      );
+      this.error.set('Select a weather record to see its astronomical events.');
       return;
     }
 
     this.loadEvents();
+  }
+
+  protected toggleAddForm(): void {
+    this.showAddForm.update((open) => !open);
+    this.feedback.set('');
   }
 
   // GET all astronomical events
@@ -286,9 +419,7 @@ export class AstronomicalEvents implements OnInit {
         this.loading.set(false);
       },
       error: (error: unknown) => {
-        this.error.set(
-          this.errorMessage(error, 'Unable to load astronomical events.')
-        );
+        this.error.set(this.errorMessage(error, 'Unable to load astronomical events.'));
         this.loading.set(false);
       },
     });
@@ -310,9 +441,7 @@ export class AstronomicalEvents implements OnInit {
         this.detailsLoading.set(false);
       },
       error: (error: unknown) => {
-        this.detailsError.set(
-          this.errorMessage(error, 'Unable to load event details.')
-        );
+        this.detailsError.set(this.errorMessage(error, 'Unable to load event details.'));
         this.loadingEventId.set(null);
         this.detailsLoading.set(false);
       },
@@ -330,6 +459,7 @@ export class AstronomicalEvents implements OnInit {
     this.editEventName = event.event;
     this.editTime = this.formatTime(event.time);
     this.editFeedback.set('');
+    this.feedback.set('');
   }
 
   protected cancelEdit(): void {
@@ -359,22 +489,12 @@ export class AstronomicalEvents implements OnInit {
     this.updating.set(true);
     this.editFeedback.set('');
 
-    this.api.updateAstronomicalEvent(
-      this.weatherId,
-      eventId,
-      request
-    ).subscribe({
+    this.api.updateAstronomicalEvent(this.weatherId, eventId, request).subscribe({
       next: () => {
         this.events.update((events) =>
           events.map((event) =>
-            event._id === eventId
-              ? {
-                  ...event,
-                  event: updatedName,
-                  time: updatedTime,
-                }
-              : event
-          )
+            event._id === eventId ? { ...event, event: updatedName, time: updatedTime } : event,
+          ),
         );
 
         const currentSelected = this.selectedEvent();
@@ -392,9 +512,7 @@ export class AstronomicalEvents implements OnInit {
         this.feedback.set('Astronomical event updated successfully.');
       },
       error: (error: unknown) => {
-        this.editFeedback.set(
-          this.errorMessage(error, 'Unable to update this event.')
-        );
+        this.editFeedback.set(this.errorMessage(error, 'Unable to update this event.'));
         this.updating.set(false);
       },
     });
@@ -404,23 +522,16 @@ export class AstronomicalEvents implements OnInit {
   protected deleteEvent(event: AstronomicalEvent): void {
     if (!this.weatherId) return;
 
-    const confirmed = confirm(
-      'Are you sure you want to delete this astronomical event?'
-    );
+    const confirmed = confirm('Are you sure you want to delete this astronomical event?');
 
     if (!confirmed) return;
 
     this.deletingEventId.set(event._id);
     this.feedback.set('');
 
-    this.api.deleteAstronomicalEvent(
-      this.weatherId,
-      event._id
-    ).subscribe({
+    this.api.deleteAstronomicalEvent(this.weatherId, event._id).subscribe({
       next: () => {
-        this.events.update((events) =>
-          events.filter((item) => item._id !== event._id)
-        );
+        this.events.update((events) => events.filter((item) => item._id !== event._id));
 
         if (this.selectedEvent()?._id === event._id) {
           this.selectedEvent.set(null);
@@ -434,9 +545,7 @@ export class AstronomicalEvents implements OnInit {
         this.feedback.set('Astronomical event deleted successfully.');
       },
       error: (error: unknown) => {
-        this.feedback.set(
-          this.errorMessage(error, 'Unable to delete this event.')
-        );
+        this.feedback.set(this.errorMessage(error, 'Unable to delete this event.'));
         this.deletingEventId.set(null);
       },
     });
@@ -467,21 +576,17 @@ export class AstronomicalEvents implements OnInit {
 
     this.api.createAstronomicalEvent(this.weatherId, request).subscribe({
       next: (response) => {
-        this.events.update((events) => [
-          ...events,
-          response.astronomical_event,
-        ]);
+        this.events.update((events) => [...events, response.astronomical_event]);
 
         this.feedback.set('Event saved.');
         this.saving.set(false);
 
         this.eventName = '';
         this.time = '';
+        this.showAddForm.set(false);
       },
       error: (error: unknown) => {
-        this.feedback.set(
-          this.errorMessage(error, 'Unable to save this event.')
-        );
+        this.feedback.set(this.errorMessage(error, 'Unable to save this event.'));
         this.saving.set(false);
       },
     });
@@ -499,8 +604,6 @@ export class AstronomicalEvents implements OnInit {
   }
 
   private errorMessage(error: unknown, fallback: string): string {
-    return error instanceof HttpErrorResponse
-      ? error.error?.message ?? fallback
-      : fallback;
+    return error instanceof HttpErrorResponse ? (error.error?.message ?? fallback) : fallback;
   }
 }

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
@@ -15,6 +15,12 @@ describe('AirQuality', () => {
     createAirQualityReading: ReturnType<typeof vi.fn>;
     updateAirQualityReading: ReturnType<typeof vi.fn>;
   };
+
+  function findButton(fixture: ReturnType<typeof TestBed.createComponent<AirQuality>>, label: string) {
+    return Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === label);
+  }
 
   beforeEach(async () => {
     isAdminSubject = new BehaviorSubject(true);
@@ -46,6 +52,7 @@ describe('AirQuality', () => {
     await TestBed.configureTestingModule({
       imports: [AirQuality],
       providers: [
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: 'weather-1' }) } },
@@ -65,6 +72,16 @@ describe('AirQuality', () => {
     expect(fixture.nativeElement.textContent).toContain('12.5');
   });
 
+  it('links back to the weather record', () => {
+    const fixture = TestBed.createComponent(AirQuality);
+    fixture.detectChanges();
+
+    const back = fixture.nativeElement.querySelector('a.back') as HTMLAnchorElement;
+    expect(back).not.toBeNull();
+    expect(back.textContent).toContain('Back to weather record');
+    expect(back.getAttribute('href')).toBe('/weather/weather-1');
+  });
+
   it('hides deletion from non-admins while retaining authenticated create and edit actions', () => {
     const fixture = TestBed.createComponent(AirQuality);
     fixture.detectChanges();
@@ -72,16 +89,35 @@ describe('AirQuality', () => {
     isAdminSubject.next(false);
     fixture.detectChanges();
 
-    const buttons = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    );
-    expect(buttons.some((button) => button.textContent?.trim() === 'Delete')).toBe(false);
-    expect(buttons.some((button) => button.textContent?.trim() === 'Edit')).toBe(true);
+    expect(findButton(fixture, 'Delete')).toBeUndefined();
+    expect(findButton(fixture, 'Edit')).toBeDefined();
+    expect(findButton(fixture, 'Add reading')).toBeDefined();
+
+    findButton(fixture, 'Add reading')?.click();
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#reading-type')).not.toBeNull();
+  });
+
+  it('keeps the add form hidden until "Add reading" is clicked', () => {
+    const fixture = TestBed.createComponent(AirQuality);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#reading-type')).toBeNull();
+
+    const toggle = findButton(fixture, 'Add reading');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    toggle?.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#reading-type')).not.toBeNull();
+    expect(findButton(fixture, 'Close')?.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('validates input then creates and displays a reading through the API', () => {
     const fixture = TestBed.createComponent(AirQuality);
+    fixture.detectChanges();
+
+    findButton(fixture, 'Add reading')?.click();
     fixture.detectChanges();
 
     const type = fixture.nativeElement.querySelector('#reading-type') as HTMLSelectElement;
@@ -91,7 +127,7 @@ describe('AirQuality', () => {
 
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.form-feedback')?.textContent).toContain(
+    expect(fixture.nativeElement.querySelector('.notice')?.textContent).toContain(
       'Enter a type, name, and valid non-negative value',
     );
 
@@ -110,25 +146,57 @@ describe('AirQuality', () => {
       value: 2,
     });
     expect(fixture.nativeElement.textContent).toContain('us-epa-index');
-    expect(fixture.nativeElement.querySelector('.form-feedback')?.textContent).toContain(
-      'Reading saved.',
-    );
+    expect(fixture.nativeElement.querySelector('.notice')?.textContent).toContain('Reading saved.');
+    // The add form closes after a successful save.
+    expect(fixture.nativeElement.querySelector('#reading-type')).toBeNull();
+  });
+
+  it('shows reading details inline and hides them again', () => {
+    const fixture = TestBed.createComponent(AirQuality);
+    fixture.detectChanges();
+
+    findButton(fixture, 'View details')?.click();
+    fixture.detectChanges();
+
+    expect(apiServiceSpy.getAirQualityReading).toHaveBeenCalledWith('weather-1', 'reading-1');
+    const details = fixture.nativeElement.querySelector('.details') as HTMLElement;
+    expect(details).not.toBeNull();
+    expect(details.textContent).toContain('reading-1');
+    expect(details.textContent).toContain('PM2.5');
+
+    findButton(fixture, 'Hide details')?.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.details')).toBeNull();
+    expect(findButton(fixture, 'View details')).toBeDefined();
+  });
+
+  it('opens the edit form inside the reading row', () => {
+    const fixture = TestBed.createComponent(AirQuality);
+    fixture.detectChanges();
+
+    findButton(fixture, 'Edit')?.click();
+    fixture.detectChanges();
+
+    const editForm = fixture.nativeElement.querySelector('li form') as HTMLFormElement;
+    expect(editForm).not.toBeNull();
+    expect((editForm.querySelector('#edit-name') as HTMLInputElement).id).toBe('edit-name');
+
+    findButton(fixture, 'Cancel')?.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('li form')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('PM2.5');
   });
 
   it('updates an open reading detail view after saving its edits', () => {
     const fixture = TestBed.createComponent(AirQuality);
     fixture.detectChanges();
 
-    const viewButton = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    ).find((button) => button.textContent?.trim() === 'View Details');
-    viewButton?.click();
+    findButton(fixture, 'View details')?.click();
     fixture.detectChanges();
 
-    const editButton = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    ).find((button) => button.textContent?.trim() === 'Edit');
-    editButton?.click();
+    findButton(fixture, 'Edit')?.click();
     fixture.detectChanges();
 
     const component = fixture.componentInstance as unknown as {
@@ -138,11 +206,9 @@ describe('AirQuality', () => {
     component.editName = 'PM10';
     component.editValue = '20';
     fixture.detectChanges();
-    (
-      fixture.nativeElement.querySelector(
-        'section[aria-labelledby="edit-reading-title"] form',
-      ) as HTMLFormElement
-    ).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    (fixture.nativeElement.querySelector('li form') as HTMLFormElement).dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
     fixture.detectChanges();
 
     expect(apiServiceSpy.updateAirQualityReading).toHaveBeenCalledWith('weather-1', 'reading-1', {
@@ -150,7 +216,12 @@ describe('AirQuality', () => {
       name: 'PM10',
       value: 20,
     });
-    expect(fixture.nativeElement.textContent).toContain('Name: PM10');
-    expect(fixture.nativeElement.textContent).toContain('Value: 20');
+    expect(fixture.nativeElement.querySelector('.notice')?.textContent).toContain(
+      'Air-quality reading updated successfully.',
+    );
+
+    const details = fixture.nativeElement.querySelector('.details') as HTMLElement;
+    expect(details.textContent).toContain('PM10');
+    expect(details.textContent).toContain('20');
   });
 });

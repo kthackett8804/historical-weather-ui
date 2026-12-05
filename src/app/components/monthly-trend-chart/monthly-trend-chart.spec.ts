@@ -72,7 +72,7 @@ describe('MonthlyTrendChart', () => {
           type: 'line',
           yKey: 'averageTemperature',
           yKeyAxis: 'temperature',
-          stroke: '#b45309',
+          stroke: '#cf128d',
         },
         { type: 'bar', yKey: 'precipitation', yKeyAxis: 'precipitation' },
       ],

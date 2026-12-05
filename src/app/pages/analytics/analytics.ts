@@ -22,6 +22,8 @@ import type {
 } from '../../models';
 import { ApiService } from '../../services/api.service';
 
+type TabId = 'country' | 'extremes' | 'air' | 'reviews' | 'daylight';
+
 @Component({
   selector: 'app-analytics',
   imports: [FormsModule, LocationSuggestions, MonthlyTrendChart, TemperatureColor],
@@ -32,371 +34,437 @@ import { ApiService } from '../../services/api.service';
         <h1 id="analytics-title">Analytics</h1>
       </header>
 
-      <section aria-labelledby="country-summary-title">
-        <h2 id="country-summary-title">Country Summary</h2>
-
-        <form (ngSubmit)="loadCountryAnalytics()">
-          <label for="analytics-country">Country</label>
-          <app-location-suggestions #locationSuggestions />
-          <input
-            id="analytics-country"
-            name="country"
-            type="text"
-            required
-            maxlength="100"
-            list="weather-country-options"
-            autocomplete="off"
-            [ngModel]="country"
-            (input)="onCountryInput($event)"
-            (focus)="locationSuggestions.load()"
-          />
-          <button type="submit" [disabled]="countryLoading()">Load country analytics</button>
-        </form>
-
-        @if (countryLoading()) {
-          <p role="status">Loading country analytics...</p>
-        } @else if (countryError()) {
-          <p role="alert">{{ countryError() }}</p>
-        } @else if (summary(); as result) {
-          <p>{{ result.country }} · {{ result.distinct_locations }} locations</p>
-
-          <p>Average temperature: <app-temperature-color [temperature]="result.avg_temperature" /> (<app-temperature-color [temperature]="result.min_temperature" /> to <app-temperature-color [temperature]="result.max_temperature" />)</p>
-
-          <p>
-            Average humidity: {{ result.avg_humidity }}% · average wind:
-            {{ result.avg_wind_speed }} km/h
-          </p>
-
-          <h3>Monthly trends</h3>
-          @defer (on immediate) {
-            <app-monthly-trend-chart [trends]="monthlyTrend()" />
-          } @placeholder {
-            <p role="status">Preparing monthly trends chart…</p>
-          }
-
-          <h3>Pollutant averages</h3>
-
-          @if (pollutants().length) {
-            <ul>
-              @for (pollutant of pollutants(); track pollutant.pollutant) {
-                <li>
-                  {{ pollutant.pollutant }}: {{ pollutant.avg_value }} ({{
-                    pollutant.readings
-                  }}
-                  readings)
-                </li>
-              }
-            </ul>
-          } @else {
-            <p>No pollutant readings available for this country.</p>
-          }
-
-          @if (moonPhases(); as phases) {
-            <h3>Moon and astronomical summary</h3>
-
-            <p>Average moon illumination: {{ phases.avg_moon_illumination }}%</p>
-
-            <p>
-              Recorded event occurrences:
-              {{ phases.astronomical_event_occurs['true'] }} occur,
-              {{ phases.astronomical_event_occurs['false'] }} do not occur,
-              {{ phases.astronomical_event_occurs['null'] }} unspecified
-            </p>
-
-            <ul>
-              @for (phase of phases.phase_distribution; track phase.moon_phase) {
-                <li>
-                  {{ phase.moon_phase }}: {{ phase.count }} records, {{ phase.avg_illumination }}%
-                  average illumination
-                </li>
-              }
-            </ul>
-          }
-        } @else {
-          <p>Choose a country to load country-specific analytics.</p>
+      <div class="tabs" role="tablist" aria-label="Analytics sections">
+        @for (tab of tabs; track tab.id) {
+          <button
+            type="button"
+            role="tab"
+            class="tab"
+            [id]="'tab-' + tab.id"
+            [attr.aria-selected]="activeTab() === tab.id"
+            [attr.aria-controls]="'panel-' + tab.id"
+            [attr.tabindex]="activeTab() === tab.id ? 0 : -1"
+            (click)="selectTab(tab.id)"
+            (keydown)="onTabKeydown($event, $index)"
+          >
+            {{ tab.label }}
+          </button>
         }
-      </section>
+      </div>
 
-      <section aria-labelledby="extreme-weather-title">
-        <h2 id="extreme-weather-title">Extreme Weather</h2>
+      <div
+        class="panel"
+        role="tabpanel"
+        [id]="'panel-' + activeTab()"
+        [attr.aria-labelledby]="'tab-' + activeTab()"
+        tabindex="0"
+      >
+        @switch (activeTab()) {
+          <!-- ───────────── COUNTRY ───────────── -->
+          @case ('country') {
+            <h2>Country summary</h2>
 
-        <form (ngSubmit)="loadExtremeWeather()">
-          <label for="extreme-limit"> Number of results per category </label>
+            <form class="inline-form" (ngSubmit)="loadCountryAnalytics()">
+              <div class="field">
+                <label for="analytics-country">Country</label>
+                <app-location-suggestions #locationSuggestions />
+                <input
+                  id="analytics-country"
+                  name="country"
+                  type="text"
+                  required
+                  maxlength="100"
+                  list="weather-country-options"
+                  autocomplete="off"
+                  [ngModel]="country"
+                  (input)="onCountryInput($event)"
+                  (focus)="locationSuggestions.load()"
+                />
+              </div>
+              <button type="submit" [disabled]="countryLoading()">Load country analytics</button>
+            </form>
 
-          <input
-            id="extreme-limit"
-            name="extremeLimit"
-            type="number"
-            min="1"
-            step="1"
-            required
-            [(ngModel)]="extremeLimit"
-          />
+            @if (countryLoading()) {
+              <p role="status">Loading country analytics...</p>
+            } @else if (countryError()) {
+              <p role="alert">{{ countryError() }}</p>
+            } @else if (summary(); as result) {
+              <p class="lead">{{ result.country }} · {{ result.distinct_locations }} locations</p>
 
-          <button type="submit" [disabled]="extremeLoading()">Apply limit</button>
-        </form>
-
-        @if (extremeLoading()) {
-          <p role="status">Loading extreme weather...</p>
-        } @else if (extremeError()) {
-          <p role="alert">{{ extremeError() }}</p>
-        } @else if (extremes(); as data) {
-          <h3>Hottest locations</h3>
-          <ul>
-            @for (record of data.hottest; track record.country + record.location_name) {
-              <li>
-                {{ record.location_name }}, {{ record.country }} ·
-                <app-temperature-color [temperature]="record.temperature_celsius" />
-              </li>
-            }
-          </ul>
-
-          <h3>Coldest locations</h3>
-          <ul>
-            @for (record of data.coldest; track record.country + record.location_name) {
-              <li>
-                {{ record.location_name }}, {{ record.country }} ·
-                <app-temperature-color [temperature]="record.temperature_celsius" />
-              </li>
-            }
-          </ul>
-
-          <h3>Windiest locations</h3>
-          <ul>
-            @for (record of data.windiest; track record.country + record.location_name) {
-              <li>{{ record.location_name }}, {{ record.country }} · {{ record.wind_kph }} km/h</li>
-            }
-          </ul>
-
-          <h3>Highest UV</h3>
-          <ul>
-            @for (record of data.highest_uv; track record.country + record.location_name) {
-              <li>{{ record.location_name }}, {{ record.country }} · UV {{ record.uv_index }}</li>
-            }
-          </ul>
-        } @else {
-          <p>Load extreme weather results to view the rankings.</p>
-        }
-      </section>
-
-      <section aria-labelledby="air-ranking-title">
-        <h2 id="air-ranking-title">Air Quality Ranking</h2>
-
-        <form (ngSubmit)="loadAirQualityRanking()">
-          <label for="ranking-index">Air quality index</label>
-          <input
-            id="ranking-index"
-            name="rankingIndex"
-            type="text"
-            placeholder="Optional index"
-            maxlength="100"
-            [(ngModel)]="rankingIndex"
-          />
-
-          <label for="ranking-order">Order</label>
-          <select id="ranking-order" name="rankingOrder" [(ngModel)]="rankingOrder">
-            <option value="desc">Highest average AQI first</option>
-            <option value="asc">Lowest average AQI first</option>
-          </select>
-
-          <button type="submit" [disabled]="rankingLoading()">Apply filters</button>
-        </form>
-
-        @if (rankingLoading()) {
-          <p role="status">Loading air quality ranking...</p>
-        } @else if (rankingError()) {
-          <p role="alert">{{ rankingError() }}</p>
-        } @else if (ranking(); as data) {
-          <p>
-            Index: {{ data.index }} · ordered
-            {{ data.order === 'desc' ? 'highest first' : 'lowest first' }}
-          </p>
-
-          @if (data.ranking.length) {
-            <ol>
-              @for (entry of data.ranking; track entry.country) {
-                <li>
-                  {{ entry.country }}: average index {{ entry.avg_aqi }} ({{
-                    entry.readings
-                  }}
-                  readings)
-                </li>
-              }
-            </ol>
-          } @else {
-            <p>No countries found for these filters.</p>
-          }
-        } @else {
-          <p>No air-quality ranking data available.</p>
-        }
-      </section>
-
-      <section aria-labelledby="review-stats-title">
-        <h2 id="review-stats-title">Review Statistics</h2>
-
-        <p>Filter locations by the minimum number of reviews they must have.</p>
-
-        <form (ngSubmit)="loadReviewStats()">
-          <label for="min-reviews">Minimum number of reviews</label>
-          <input
-            id="min-reviews"
-            name="minReviews"
-            type="number"
-            min="0"
-            step="1"
-            required
-            [(ngModel)]="minReviews"
-          />
-
-          <button type="submit" [disabled]="reviewLoading()">Apply filter</button>
-        </form>
-
-        @if (reviewLoading()) {
-          <p role="status">Loading review statistics...</p>
-        } @else if (reviewError()) {
-          <p role="alert">{{ reviewError() }}</p>
-        } @else if (reviewStats(); as stats) {
-          <p>Minimum reviews required: {{ stats.min_reviews }}</p>
-          <p>Locations found: {{ stats.count }}</p>
-
-          @if (stats.locations.length) {
-            <ul>
-              @for (location of stats.locations; track location.country + location.location_name) {
-                <li>
-                  <strong> {{ location.location_name }}, {{ location.country }} </strong>
-                  <div
-                    class="review-rating"
-                    role="img"
-                    [attr.aria-label]="location.avg_rating + ' out of 5 stars'"
-                  >
-                    @for (star of starIndexes(location.avg_rating); track star) {
-                      <img src="/imgs/star.png" alt="" width="20" height="20" />
-                    }
-                    <span class="rating-value">{{ location.avg_rating }}/5</span>
-                  </div>
-                  <p>Total reviews: {{ location.total_reviews }}</p>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p>No locations meet the minimum review requirement.</p>
-          }
-        } @else {
-          <p>Load review statistics to view the results.</p>
-        }
-      </section>
-
-      <section aria-labelledby="daylight-title">
-        <h2 id="daylight-title">Daylight Hours</h2>
-
-        <p>Choose how you want the daylight statistics grouped.</p>
-
-        <form (ngSubmit)="loadDaylightHours()">
-          <label for="daylight-group">Group results by</label>
-
-          <select id="daylight-group" name="daylightGroup" [(ngModel)]="daylightGroup">
-            <option value="country">Country</option>
-            <option value="month">Month</option>
-          </select>
-
-          <button type="submit" [disabled]="daylightLoading()">Apply grouping</button>
-        </form>
-
-        @if (daylightLoading()) {
-          <p role="status">Loading daylight hours...</p>
-        } @else if (daylightError()) {
-          <p role="alert">{{ daylightError() }}</p>
-        } @else if (daylight().length) {
-          <ul>
-            @for (entry of daylight(); track entry.country || entry.year + '-' + entry.month) {
-              <li>
-                {{ entry.country || entry.year + '-' + entry.month }}:
-                {{ entry.avg_daylight_hours }} hours average
-              </li>
-            }
-          </ul>
-        } @else {
-          <p>No daylight data available.</p>
-        }
-      </section>
-
-      <section aria-labelledby="daylight-anomalies-title">
-        <h2 id="daylight-anomalies-title">Daylight Anomalies</h2>
-
-        <p>Weather records where the stored sunset time is earlier than the stored sunrise time.</p>
-
-        <form (ngSubmit)="loadDaylightAnomalies()">
-          <label for="anomaly-page">Page number</label>
-          <input
-            id="anomaly-page"
-            name="anomalyPage"
-            type="number"
-            min="1"
-            step="1"
-            required
-            [(ngModel)]="anomalyPage"
-          />
-
-          <label for="anomaly-per-page">Results per page</label>
-          <input
-            id="anomaly-per-page"
-            name="anomalyPerPage"
-            type="number"
-            min="1"
-            step="1"
-            required
-            [(ngModel)]="anomalyPerPage"
-          />
-
-          <button type="submit" [disabled]="anomalyLoading()">Load anomalies</button>
-        </form>
-
-        @if (anomalyLoading()) {
-          <p role="status">Loading daylight anomalies...</p>
-        } @else if (anomalyError()) {
-          <p role="alert">{{ anomalyError() }}</p>
-        } @else if (daylightAnomalies(); as anomalies) {
-          <p>
-            Page {{ anomalies.page }} of {{ anomalies.total_pages }} ·
-            {{ anomalies.total_count }} records
-          </p>
-
-          @if (anomalies.data.length) {
-            <ul>
-              @for (record of anomalies.data; track record._id) {
-                <li>
-                  <strong> {{ record.location_name }}, {{ record.country }} </strong>
-                  <p>Date: {{ record.last_updated }}</p>
+              <div class="grid">
+                <div class="card">
+                  <h3>Temperature</h3>
                   <p>
-                    Sunrise: {{ astronomicalEventTime(record, 'sunrise') }} · Sunset:
-                    {{ astronomicalEventTime(record, 'sunset') }}
+                    Average:
+                    <app-temperature-color [temperature]="result.avg_temperature" />
                   </p>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p>No daylight anomalies found on this page.</p>
+                  <p>
+                    Range:
+                    <app-temperature-color [temperature]="result.min_temperature" /> to
+                    <app-temperature-color [temperature]="result.max_temperature" />
+                  </p>
+                </div>
+
+                <div class="card">
+                  <h3>Humidity and wind</h3>
+                  <p>Average humidity: {{ result.avg_humidity }}%</p>
+                  <p>Average wind: {{ result.avg_wind_speed }} km/h</p>
+                </div>
+
+                <div class="card">
+                  <h3>Pollutant averages</h3>
+                  @if (pollutants().length) {
+                    <ul class="scroll-list">
+                      @for (pollutant of pollutants(); track pollutant.pollutant) {
+                        <li>
+                          {{ pollutant.pollutant }}: {{ pollutant.avg_value }}
+                          ({{ pollutant.readings }} readings)
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p>No pollutant readings available for this country.</p>
+                  }
+                </div>
+
+                @if (moonPhases(); as phases) {
+                  <div class="card">
+                    <h3>Moon and astronomy</h3>
+                    <p>Average moon illumination: {{ phases.avg_moon_illumination }}%</p>
+                    <p>
+                      Events: {{ phases.astronomical_event_occurs['true'] }} occur,
+                      {{ phases.astronomical_event_occurs['false'] }} do not,
+                      {{ phases.astronomical_event_occurs['null'] }} unspecified
+                    </p>
+                    <ul class="scroll-list">
+                      @for (phase of phases.phase_distribution; track phase.moon_phase) {
+                        <li>
+                          {{ phase.moon_phase }}: {{ phase.count }} records,
+                          {{ phase.avg_illumination }}% avg
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
+              </div>
+
+              <div class="card wide">
+                <h3>Monthly trends</h3>
+                @defer (on immediate) {
+                  <app-monthly-trend-chart [trends]="monthlyTrend()" />
+                } @placeholder {
+                  <p role="status">Preparing monthly trends chart…</p>
+                }
+              </div>
+            } @else {
+              <p>Choose a country to load country-specific analytics.</p>
+            }
           }
 
-          <button
-            type="button"
-            (click)="previousAnomalyPage()"
-            [disabled]="anomalyPage <= 1 || anomalyLoading()"
-          >
-            Previous
-          </button>
+          <!-- ───────────── EXTREMES ───────────── -->
+          @case ('extremes') {
+            <h2>Extreme weather</h2>
 
-          <button
-            type="button"
-            (click)="nextAnomalyPage()"
-            [disabled]="anomalyPage >= anomalies.total_pages || anomalyLoading()"
-          >
-            Next
-          </button>
-        } @else {
-          <p>Load daylight anomalies to view the results.</p>
+            <form class="inline-form" (ngSubmit)="loadExtremeWeather()">
+              <div class="field">
+                <label for="extreme-limit">Results per category</label>
+                <input
+                  id="extreme-limit"
+                  name="extremeLimit"
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  [(ngModel)]="extremeLimit"
+                />
+              </div>
+              <button type="submit" [disabled]="extremeLoading()">Apply limit</button>
+            </form>
+
+            @if (extremeLoading()) {
+              <p role="status">Loading extreme weather...</p>
+            } @else if (extremeError()) {
+              <p role="alert">{{ extremeError() }}</p>
+            } @else if (extremes(); as data) {
+              <div class="grid">
+                <div class="card">
+                  <h3>Hottest</h3>
+                  <ul class="scroll-list">
+                    @for (record of data.hottest; track record.country + record.location_name) {
+                      <li>
+                        {{ record.location_name }}, {{ record.country }} ·
+                        <app-temperature-color [temperature]="record.temperature_celsius" />
+                      </li>
+                    }
+                  </ul>
+                </div>
+
+                <div class="card">
+                  <h3>Coldest</h3>
+                  <ul class="scroll-list">
+                    @for (record of data.coldest; track record.country + record.location_name) {
+                      <li>
+                        {{ record.location_name }}, {{ record.country }} ·
+                        <app-temperature-color [temperature]="record.temperature_celsius" />
+                      </li>
+                    }
+                  </ul>
+                </div>
+
+                <div class="card">
+                  <h3>Windiest</h3>
+                  <ul class="scroll-list">
+                    @for (record of data.windiest; track record.country + record.location_name) {
+                      <li>{{ record.location_name }}, {{ record.country }} · {{ record.wind_kph }} km/h</li>
+                    }
+                  </ul>
+                </div>
+
+                <div class="card">
+                  <h3>Highest UV</h3>
+                  <ul class="scroll-list">
+                    @for (record of data.highest_uv; track record.country + record.location_name) {
+                      <li>{{ record.location_name }}, {{ record.country }} · UV {{ record.uv_index }}</li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            } @else {
+              <p>Load extreme weather results to view the rankings.</p>
+            }
+          }
+
+          <!-- ───────────── AIR QUALITY ───────────── -->
+          @case ('air') {
+            <h2>Air quality ranking</h2>
+
+            <form class="inline-form" (ngSubmit)="loadAirQualityRanking()">
+              <div class="field">
+                <label for="ranking-index">Air quality index</label>
+                <input
+                  id="ranking-index"
+                  name="rankingIndex"
+                  type="text"
+                  placeholder="Optional index"
+                  maxlength="100"
+                  [(ngModel)]="rankingIndex"
+                />
+              </div>
+
+              <div class="field">
+                <label for="ranking-order">Order</label>
+                <select id="ranking-order" name="rankingOrder" [(ngModel)]="rankingOrder">
+                  <option value="desc">Highest average AQI first</option>
+                  <option value="asc">Lowest average AQI first</option>
+                </select>
+              </div>
+
+              <button type="submit" [disabled]="rankingLoading()">Apply filters</button>
+            </form>
+
+            @if (rankingLoading()) {
+              <p role="status">Loading air quality ranking...</p>
+            } @else if (rankingError()) {
+              <p role="alert">{{ rankingError() }}</p>
+            } @else if (ranking(); as data) {
+              <p class="lead">
+                Index: {{ data.index }} · ordered
+                {{ data.order === 'desc' ? 'highest first' : 'lowest first' }}
+              </p>
+
+              @if (data.ranking.length) {
+                <ol class="scroll-list tall">
+                  @for (entry of data.ranking; track entry.country) {
+                    <li>
+                      {{ entry.country }}: average index {{ entry.avg_aqi }}
+                      ({{ entry.readings }} readings)
+                    </li>
+                  }
+                </ol>
+              } @else {
+                <p>No countries found for these filters.</p>
+              }
+            } @else {
+              <p>No air-quality ranking data available.</p>
+            }
+          }
+
+          <!-- ───────────── REVIEWS ───────────── -->
+          @case ('reviews') {
+            <h2>Review statistics</h2>
+
+            <form class="inline-form" (ngSubmit)="loadReviewStats()">
+              <div class="field">
+                <label for="min-reviews">Minimum number of reviews</label>
+                <input
+                  id="min-reviews"
+                  name="minReviews"
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  [(ngModel)]="minReviews"
+                />
+              </div>
+              <button type="submit" [disabled]="reviewLoading()">Apply filter</button>
+            </form>
+
+            @if (reviewLoading()) {
+              <p role="status">Loading review statistics...</p>
+            } @else if (reviewError()) {
+              <p role="alert">{{ reviewError() }}</p>
+            } @else if (reviewStats(); as stats) {
+              <p class="lead">
+                {{ stats.count }} locations with at least {{ stats.min_reviews }} reviews
+              </p>
+
+              @if (stats.locations.length) {
+                <div class="grid">
+                  @for (location of stats.locations; track location.country + location.location_name) {
+                    <div class="card">
+                      <strong>{{ location.location_name }}, {{ location.country }}</strong>
+                      <div
+                        class="review-rating"
+                        role="img"
+                        [attr.aria-label]="location.avg_rating + ' out of 5 stars'"
+                      >
+                        @for (star of starIndexes(location.avg_rating); track star) {
+                          <img src="/imgs/star.png" alt="" width="20" height="20" />
+                        }
+                        <span class="rating-value">{{ location.avg_rating }}/5</span>
+                      </div>
+                      <p>Total reviews: {{ location.total_reviews }}</p>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <p>No locations meet the minimum review requirement.</p>
+              }
+            } @else {
+              <p>Load review statistics to view the results.</p>
+            }
+          }
+
+          <!-- ───────────── DAYLIGHT ───────────── -->
+          @case ('daylight') {
+            <h2>Daylight</h2>
+
+            <div class="grid two">
+              <div class="card">
+                <h3>Daylight hours</h3>
+
+                <form class="inline-form" (ngSubmit)="loadDaylightHours()">
+                  <div class="field">
+                    <label for="daylight-group">Group results by</label>
+                    <select id="daylight-group" name="daylightGroup" [(ngModel)]="daylightGroup">
+                      <option value="country">Country</option>
+                      <option value="month">Month</option>
+                    </select>
+                  </div>
+                  <button type="submit" [disabled]="daylightLoading()">Apply grouping</button>
+                </form>
+
+                @if (daylightLoading()) {
+                  <p role="status">Loading daylight hours...</p>
+                } @else if (daylightError()) {
+                  <p role="alert">{{ daylightError() }}</p>
+                } @else if (daylight().length) {
+                  <ul class="scroll-list tall">
+                    @for (entry of daylight(); track entry.country || entry.year + '-' + entry.month) {
+                      <li>
+                        {{ entry.country || entry.year + '-' + entry.month }}:
+                        {{ entry.avg_daylight_hours }} hours average
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p>No daylight data available.</p>
+                }
+              </div>
+
+              <div class="card">
+                <h3>Daylight anomalies</h3>
+                <p class="hint">Records where the stored sunset is earlier than the stored sunrise.</p>
+
+                <form class="inline-form" (ngSubmit)="loadDaylightAnomalies()">
+                  <div class="field">
+                    <label for="anomaly-page">Page</label>
+                    <input
+                      id="anomaly-page"
+                      name="anomalyPage"
+                      type="number"
+                      min="1"
+                      step="1"
+                      required
+                      [(ngModel)]="anomalyPage"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="anomaly-per-page">Per page</label>
+                    <input
+                      id="anomaly-per-page"
+                      name="anomalyPerPage"
+                      type="number"
+                      min="1"
+                      step="1"
+                      required
+                      [(ngModel)]="anomalyPerPage"
+                    />
+                  </div>
+                  <button type="submit" [disabled]="anomalyLoading()">Load anomalies</button>
+                </form>
+
+                @if (anomalyLoading()) {
+                  <p role="status">Loading daylight anomalies...</p>
+                } @else if (anomalyError()) {
+                  <p role="alert">{{ anomalyError() }}</p>
+                } @else if (daylightAnomalies(); as anomalies) {
+                  <p class="lead">
+                    Page {{ anomalies.page }} of {{ anomalies.total_pages }} ·
+                    {{ anomalies.total_count }} records
+                  </p>
+
+                  @if (anomalies.data.length) {
+                    <ul class="scroll-list tall">
+                      @for (record of anomalies.data; track record._id) {
+                        <li>
+                          <strong>{{ record.location_name }}, {{ record.country }}</strong>
+                          <div>Date: {{ record.last_updated }}</div>
+                          <div>
+                            Sunrise: {{ astronomicalEventTime(record, 'sunrise') }} · Sunset:
+                            {{ astronomicalEventTime(record, 'sunset') }}
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p>No daylight anomalies found on this page.</p>
+                  }
+
+                  <div class="pager">
+                    <button
+                      type="button"
+                      (click)="previousAnomalyPage()"
+                      [disabled]="anomalyPage <= 1 || anomalyLoading()"
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      (click)="nextAnomalyPage()"
+                      [disabled]="anomalyPage >= anomalies.total_pages || anomalyLoading()"
+                    >
+                      Next
+                    </button>
+                  </div>
+                } @else {
+                  <p>Load daylight anomalies to view the results.</p>
+                }
+              </div>
+            </div>
+          }
         }
-      </section>
+      </div>
     </section>
   `,
   styles: `
@@ -405,7 +473,7 @@ import { ApiService } from '../../services/api.service';
     }
 
     .page-heading {
-      margin-bottom: 2rem;
+      margin-bottom: 1.25rem;
     }
 
     .eyebrow {
@@ -416,18 +484,64 @@ import { ApiService } from '../../services/api.service';
       letter-spacing: 0.08em;
     }
 
-    section + section {
-      margin-top: 1.5rem;
-      padding: 1rem;
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+      border-bottom: 2px solid #d7e0ed;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      min-height: 2.75rem;
+      padding: 0.5rem 1rem;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      background: none;
+      color: #455468;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab:hover {
+      color: #1e3a5f;
+      background: #f1f5fb;
+    }
+
+    .tab[aria-selected='true'] {
+      color: #1e3a5f;
+      border-bottom-color: #2563eb;
+    }
+
+    .panel {
+      padding: 1.25rem;
       border: 1px solid #d7e0ed;
+      border-top: 0;
       background: white;
     }
 
-    form {
-      display: grid;
+    .panel h2 {
+      margin-top: 0;
+    }
+
+    /* Forms */
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
       gap: 0.75rem;
-      max-width: 32rem;
-      margin-block: 1rem;
+      margin-block: 0.75rem 1.25rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.25rem;
+      min-width: 12rem;
+      flex: 1 1 12rem;
+      max-width: 22rem;
     }
 
     input,
@@ -440,7 +554,9 @@ import { ApiService } from '../../services/api.service';
 
     button:focus-visible,
     input:focus-visible,
-    select:focus-visible {
+    select:focus-visible,
+    .tab:focus-visible,
+    .panel:focus-visible {
       outline: 3px solid #2563eb;
       outline-offset: 2px;
     }
@@ -450,22 +566,79 @@ import { ApiService } from '../../services/api.service';
       opacity: 0.6;
     }
 
+    /* Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+      gap: 1rem;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(auto-fit, minmax(21rem, 1fr));
+      align-items: start;
+    }
+
+    .card {
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: #f8fafd;
+    }
+
+    .card h3 {
+      margin-top: 0;
+    }
+
+    .card.wide {
+      margin-top: 1rem;
+    }
+
+    .lead {
+      font-weight: 600;
+    }
+
+    .hint {
+      margin-top: 0;
+      color: #455468;
+      font-size: 0.875rem;
+    }
+
     ul,
     ol {
       display: grid;
       gap: 0.5rem;
+      margin: 0;
+      padding-left: 1.25rem;
     }
+
+    .scroll-list {
+      max-height: 14rem;
+      overflow-y: auto;
+    }
+
+    .scroll-list.tall {
+      max-height: 24rem;
+    }
+
+    .pager {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
     .review-rating {
       display: flex;
       align-items: center;
       gap: 0.25rem;
       margin-block: 0.25rem;
     }
+
     .review-rating img {
       display: block;
       width: 1.25rem;
       height: 1.25rem;
     }
+
     .rating-value {
       margin-left: 0.25rem;
       color: #455468;
@@ -475,6 +648,19 @@ import { ApiService } from '../../services/api.service';
 })
 export class Analytics implements OnInit {
   private readonly api = inject(ApiService);
+
+  protected readonly tabs: { id: TabId; label: string }[] = [
+    { id: 'country', label: 'Country' },
+    { id: 'extremes', label: 'Extreme weather' },
+    { id: 'air', label: 'Air quality' },
+    { id: 'reviews', label: 'Reviews' },
+    { id: 'daylight', label: 'Daylight' },
+  ];
+
+  protected activeTab = signal<TabId>('country');
+
+  /** Tabs whose data has already been requested, so each loads only once. */
+  private readonly loadedTabs = new Set<TabId>(['country']);
 
   protected country = '';
   protected extremeLimit = 10;
@@ -511,37 +697,71 @@ export class Analytics implements OnInit {
   protected pollutants = signal<PollutantAverage[]>([]);
   protected moonPhases = signal<MoonPhaseDistributionResponse | null>(null);
 
-  protected globalLoading = signal(true);
-  protected globalError = signal('');
-
   protected extremes = signal<ExtremeWeatherResponse | null>(null);
   protected ranking = signal<AirQualityRankingResponse | null>(null);
   protected reviewStats = signal<ReviewStatsResponse | null>(null);
   protected daylight = signal<DaylightHoursEntry[]>([]);
   protected daylightAnomalies = signal<DaylightAnomaliesResponse | null>(null);
 
+  ngOnInit(): void {
+    // The Country tab is user-driven (needs a country), so nothing to preload.
+  }
+
+  protected selectTab(id: TabId): void {
+    this.activeTab.set(id);
+
+    if (this.loadedTabs.has(id)) {
+      return;
+    }
+    this.loadedTabs.add(id);
+
+    switch (id) {
+      case 'extremes':
+        this.loadExtremeWeather();
+        break;
+      case 'air':
+        this.loadAirQualityRanking();
+        break;
+      case 'reviews':
+        this.loadReviewStats();
+        break;
+      case 'daylight':
+        this.loadDaylightHours();
+        this.loadDaylightAnomalies();
+        break;
+    }
+  }
+
+  protected onTabKeydown(event: KeyboardEvent, index: number): void {
+    const last = this.tabs.length - 1;
+    let next: number;
+
+    switch (event.key) {
+      case 'ArrowRight':
+        next = index === last ? 0 : index + 1;
+        break;
+      case 'ArrowLeft':
+        next = index === 0 ? last : index - 1;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = last;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    const tab = this.tabs[next];
+    this.selectTab(tab.id);
+    queueMicrotask(() => document.getElementById('tab-' + tab.id)?.focus());
+  }
+
   protected starIndexes(rating: number): number[] {
     const safeRating = Math.max(0, Math.min(5, Math.round(rating)));
     return Array.from({ length: safeRating }, (_, index) => index);
-  }
-
-  ngOnInit(): void {
-    forkJoin({
-      ranking: this.api.getAirQualityRanking(),
-    }).subscribe({
-      next: (response) => {
-        this.ranking.set(response.ranking);
-        this.globalLoading.set(false);
-      },
-      error: (error: unknown) => {
-        this.setGlobalError(error, 'Unable to load global analytics.');
-      },
-    });
-
-    this.loadExtremeWeather();
-    this.loadReviewStats();
-    this.loadDaylightHours();
-    this.loadDaylightAnomalies();
   }
 
   protected onCountryInput(event: Event): void {
@@ -646,20 +866,16 @@ export class Analytics implements OnInit {
     this.daylightLoading.set(true);
     this.daylightError.set('');
 
-    this.api
-      .getDaylightHours({
-        group_by: this.daylightGroup,
-      })
-      .subscribe({
-        next: (response) => {
-          this.daylight.set(response.daylight_hours);
-          this.daylightLoading.set(false);
-        },
-        error: (error: unknown) => {
-          this.daylightError.set(this.errorMessage(error, 'Unable to load daylight hours.'));
-          this.daylightLoading.set(false);
-        },
-      });
+    this.api.getDaylightHours({ group_by: this.daylightGroup }).subscribe({
+      next: (response) => {
+        this.daylight.set(response.daylight_hours);
+        this.daylightLoading.set(false);
+      },
+      error: (error: unknown) => {
+        this.daylightError.set(this.errorMessage(error, 'Unable to load daylight hours.'));
+        this.daylightLoading.set(false);
+      },
+    });
   }
 
   protected loadDaylightAnomalies(): void {
@@ -714,11 +930,6 @@ export class Analytics implements OnInit {
       record.astronomical_events?.find((event) => event.event.toLowerCase() === eventName)?.time ??
       'Not available'
     );
-  }
-
-  private setGlobalError(error: unknown, fallback: string): void {
-    this.globalError.set(this.errorMessage(error, fallback));
-    this.globalLoading.set(false);
   }
 
   private errorMessage(error: unknown, fallback: string): string {
