@@ -2,13 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { AdminOnlyDirective } from '../../components/admin-only/admin-only.directive';
 import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type { UpdateWeatherReviewRequest, WeatherRecord, WeatherReview } from '../../models';
 import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-weather-details',
-  imports: [FormsModule, RouterLink, TemperatureColor],
+  imports: [AdminOnlyDirective, FormsModule, RouterLink, TemperatureColor],
   template: `
     <section aria-labelledby="details-title">
       <h1 id="details-title">Weather Details</h1>
@@ -66,13 +67,15 @@ import { ApiService } from '../../services/api.service';
                   <button type="button" (click)="startEdit(review)" [disabled]="updating()">
                     Edit review
                   </button>
-                  <button
-                    type="button"
-                    (click)="deleteReview(review)"
-                    [disabled]="deletingReviewId() === review._id"
-                  >
-                    {{ deletingReviewId() === review._id ? 'Deleting...' : 'Delete review' }}
-                  </button>
+                  <ng-container *appAdminOnly>
+                    <button
+                      type="button"
+                      (click)="deleteReview(review)"
+                      [disabled]="deletingReviewId() === review._id"
+                    >
+                      {{ deletingReviewId() === review._id ? 'Deleting...' : 'Delete review' }}
+                    </button>
+                  </ng-container>
                 </div>
                 @if (editingReviewId() === review._id) {
                   <form class="edit-review-form" (submit)="updateReview($event)">

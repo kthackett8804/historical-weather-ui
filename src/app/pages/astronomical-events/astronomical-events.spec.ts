@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { vi } from 'vitest';
+import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 import { AstronomicalEvents } from './astronomical-events';
 
 describe('AstronomicalEvents', () => {
+  let isAdminSubject: BehaviorSubject<boolean>;
   let apiServiceSpy: {
     getAstronomicalEvents: ReturnType<typeof vi.fn>;
     getAstronomicalEvent: ReturnType<typeof vi.fn>;
@@ -15,6 +17,7 @@ describe('AstronomicalEvents', () => {
   };
 
   beforeEach(async () => {
+    isAdminSubject = new BehaviorSubject(true);
     apiServiceSpy = {
       getAstronomicalEvents: vi.fn().mockReturnValue(of({
         astronomical_events: [{ _id: 'event-1', event: 'sunset', time: '2026-11-25T18:00:00Z', occurs: true }],
@@ -36,6 +39,7 @@ describe('AstronomicalEvents', () => {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: 'weather-1' }) } },
         },
+        { provide: ApiAuthService, useValue: { isAdmin$: isAdminSubject.asObservable() } },
         { provide: ApiService, useValue: apiServiceSpy },
       ],
     }).compileComponents();
@@ -47,6 +51,21 @@ describe('AstronomicalEvents', () => {
 
     expect(apiServiceSpy.getAstronomicalEvents).toHaveBeenCalledWith('weather-1');
     expect(fixture.nativeElement.textContent).toContain('sunset');
+  });
+
+  it('hides deletion from non-admins while retaining authenticated create and edit actions', () => {
+    const fixture = TestBed.createComponent(AstronomicalEvents);
+    fixture.detectChanges();
+
+    isAdminSubject.next(false);
+    fixture.detectChanges();
+
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    );
+    expect(buttons.some((button) => button.textContent?.trim() === 'Delete')).toBe(false);
+    expect(buttons.some((button) => button.textContent?.trim() === 'Edit')).toBe(true);
+    expect(fixture.nativeElement.querySelector('#event-name')).not.toBeNull();
   });
 
   it('validates input then creates and displays an event through the API', () => {

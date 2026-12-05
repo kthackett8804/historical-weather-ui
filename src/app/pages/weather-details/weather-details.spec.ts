@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { vi } from 'vitest';
 import type { WeatherRecord, WeatherReview } from '../../models';
+import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 import { WeatherDetails } from './weather-details';
 
@@ -25,6 +26,7 @@ const weatherReview: WeatherReview = {
 };
 
 describe('WeatherDetails', () => {
+  let isAdminSubject: BehaviorSubject<boolean>;
   let apiServiceSpy: {
     getWeatherRecord: ReturnType<typeof vi.fn>;
     getWeatherRecordReviews: ReturnType<typeof vi.fn>;
@@ -34,6 +36,7 @@ describe('WeatherDetails', () => {
   };
 
   async function configure(weatherId: string | null): Promise<void> {
+    isAdminSubject = new BehaviorSubject(true);
     apiServiceSpy = {
       getWeatherRecord: vi.fn().mockReturnValue(of({ weather: weatherRecord })),
       getWeatherRecordReviews: vi.fn().mockReturnValue(of({ weather_reviews: [weatherReview] })),
@@ -56,6 +59,7 @@ describe('WeatherDetails', () => {
             snapshot: { paramMap: convertToParamMap(weatherId ? { id: weatherId } : {}) },
           },
         },
+        { provide: ApiAuthService, useValue: { isAdmin$: isAdminSubject.asObservable() } },
         { provide: ApiService, useValue: apiServiceSpy },
       ],
     }).compileComponents();
@@ -81,6 +85,22 @@ describe('WeatherDetails', () => {
     expect(
       fixture.nativeElement.querySelector('a[href="/weather/weather-1/astronomical-events"]'),
     ).not.toBeNull();
+  });
+
+  it('hides review deletion from non-admins while retaining authenticated review editing', async () => {
+    await configure('weather-1');
+    const fixture = TestBed.createComponent(WeatherDetails);
+    fixture.detectChanges();
+
+    isAdminSubject.next(false);
+    fixture.detectChanges();
+
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    );
+    expect(buttons.some((button) => button.textContent?.trim() === 'Delete review')).toBe(false);
+    expect(buttons.some((button) => button.textContent?.trim() === 'Edit review')).toBe(true);
+    expect(fixture.nativeElement.querySelector('#rating')).not.toBeNull();
   });
 
   it('submits a validated review and displays the saved API result', async () => {

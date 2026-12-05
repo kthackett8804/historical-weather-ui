@@ -1,11 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
+import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 import { AirQuality } from './air-quality';
 
 describe('AirQuality', () => {
+  let isAdminSubject: BehaviorSubject<boolean>;
   let apiServiceSpy: {
     getAirQualityReadings: ReturnType<typeof vi.fn>;
     getAirQualityReading: ReturnType<typeof vi.fn>;
@@ -14,6 +17,7 @@ describe('AirQuality', () => {
   };
 
   beforeEach(async () => {
+    isAdminSubject = new BehaviorSubject(true);
     apiServiceSpy = {
       getAirQualityReadings: vi.fn().mockReturnValue(
         of({
@@ -46,6 +50,7 @@ describe('AirQuality', () => {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: 'weather-1' }) } },
         },
+        { provide: ApiAuthService, useValue: { isAdmin$: isAdminSubject.asObservable() } },
         { provide: ApiService, useValue: apiServiceSpy },
       ],
     }).compileComponents();
@@ -58,6 +63,21 @@ describe('AirQuality', () => {
     expect(apiServiceSpy.getAirQualityReadings).toHaveBeenCalledWith('weather-1');
     expect(fixture.nativeElement.textContent).toContain('PM2.5');
     expect(fixture.nativeElement.textContent).toContain('12.5');
+  });
+
+  it('hides deletion from non-admins while retaining authenticated create and edit actions', () => {
+    const fixture = TestBed.createComponent(AirQuality);
+    fixture.detectChanges();
+
+    isAdminSubject.next(false);
+    fixture.detectChanges();
+
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
+    );
+    expect(buttons.some((button) => button.textContent?.trim() === 'Delete')).toBe(false);
+    expect(buttons.some((button) => button.textContent?.trim() === 'Edit')).toBe(true);
+    expect(fixture.nativeElement.querySelector('#reading-type')).not.toBeNull();
   });
 
   it('validates input then creates and displays a reading through the API', () => {

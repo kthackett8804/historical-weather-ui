@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { AdminOnlyDirective } from '../../components/admin-only/admin-only.directive';
 import type {
   AstronomicalEvent,
   CreateAstronomicalEventRequest,
@@ -13,7 +14,7 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-astronomical-events',
-  imports: [DatePipe, FormsModule],
+  imports: [AdminOnlyDirective, DatePipe, FormsModule],
   template: `
     <section aria-labelledby="events-title">
       <h1 id="events-title">Astronomical Events</h1>
@@ -53,13 +54,15 @@ import { ApiService } from '../../services/api.service';
                   Edit
                 </button>
 
-                <button
-                  type="button"
-                  (click)="deleteEvent(event)"
-                  [disabled]="deletingEventId() === event._id || updating()"
-                >
-                  {{ deletingEventId() === event._id ? 'Deleting...' : 'Delete' }}
-                </button>
+                <ng-container *appAdminOnly>
+                  <button
+                    type="button"
+                    (click)="deleteEvent(event)"
+                    [disabled]="deletingEventId() === event._id || updating()"
+                  >
+                    {{ deletingEventId() === event._id ? 'Deleting...' : 'Delete' }}
+                  </button>
+                </ng-container>
               </div>
             </li>
           }

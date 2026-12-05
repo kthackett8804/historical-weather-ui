@@ -2,12 +2,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { AdminOnlyDirective } from '../../components/admin-only/admin-only.directive';
 import type { AirQualityReading, UpdateAirQualityReadingRequest } from '../../models';
 import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-air-quality',
-  imports: [FormsModule],
+  imports: [AdminOnlyDirective, FormsModule],
   template: `
     <section aria-labelledby="air-quality-title">
       <h1 id="air-quality-title">Air Quality</h1>
@@ -40,13 +41,15 @@ import { ApiService } from '../../services/api.service';
                   Edit
                 </button>
 
-                <button
-                  type="button"
-                  (click)="deleteReading(reading)"
-                  [disabled]="deletingReadingId() === reading._id || updating()"
-                >
-                  {{ deletingReadingId() === reading._id ? 'Deleting...' : 'Delete' }}
-                </button>
+                <ng-container *appAdminOnly>
+                  <button
+                    type="button"
+                    (click)="deleteReading(reading)"
+                    [disabled]="deletingReadingId() === reading._id || updating()"
+                  >
+                    {{ deletingReadingId() === reading._id ? 'Deleting...' : 'Delete' }}
+                  </button>
+                </ng-container>
               </div>
             </li>
           }
