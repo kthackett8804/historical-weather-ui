@@ -1,7 +1,7 @@
 
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TemperatureColor } from '../../components/temperature-color/temperature-color';
@@ -15,7 +15,7 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-comparison',
-  imports: [AsyncPipe, FormsModule, RouterLink, TemperatureColor],
+  imports: [AsyncPipe, DecimalPipe, FormsModule, RouterLink, TemperatureColor],
   template: `
     <section aria-labelledby="comparison-title">
       <header class="page-heading">
@@ -160,17 +160,49 @@ import { ApiService } from '../../services/api.service';
         <section class="compare-panel" aria-labelledby="compare-action-title">
           <div>
             <h2 id="compare-action-title">Compare countries</h2>
-            <p>Compare average temperatures across your saved countries.</p>
+            <p>Choose two saved countries to compare their weather statistics.</p>
+          </div>
+          <div class="country-selectors">
+            <label for="compare-country-a">
+              First country
+              <select
+                id="compare-country-a"
+                [ngModel]="selectedCountryA()"
+                (ngModelChange)="selectCountryA($event)"
+                [ngModelOptions]="{ standalone: true }"
+              >
+                @for (country of availableCountries(); track country) {
+                  <option [value]="country" [disabled]="country === selectedCountryB()">
+                    {{ country }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label for="compare-country-b">
+              Second country
+              <select
+                id="compare-country-b"
+                [ngModel]="selectedCountryB()"
+                (ngModelChange)="selectCountryB($event)"
+                [ngModelOptions]="{ standalone: true }"
+              >
+                @for (country of availableCountries(); track country) {
+                  <option [value]="country" [disabled]="country === selectedCountryA()">
+                    {{ country }}
+                  </option>
+                }
+              </select>
+            </label>
           </div>
           <button
             type="button"
             class="primary-button"
             data-compare
             (click)="compareCountries()"
-            [disabled]="loading() || !canCompare()"
+            [disabled]="loading() || comparisonLoading() || !canCompare()"
             [attr.aria-describedby]="canCompare() ? null : 'compare-hint'"
           >
-            Compare saved countries
+            {{ comparisonLoading() ? 'Comparing...' : 'Compare selected countries' }}
           </button>
           @if (!canCompare()) {
             <p id="compare-hint" class="compare-hint">
@@ -179,21 +211,66 @@ import { ApiService } from '../../services/api.service';
           }
         </section>
 
-        @if (comparison().length) {
+        @if (comparisonError()) {
+          <p class="state-message error" role="alert">{{ comparisonError() }}</p>
+        }
+
+        @if (comparisonLoading()) {
+          <p class="state-message" role="status">Comparing saved countries...</p>
+        }
+
+        @if (comparisonRequested().length) {
           <section class="results-panel" aria-labelledby="comparison-results-title">
-            <h2 id="comparison-results-title">Country results</h2>
-            <ul class="results-grid">
-              @for (country of comparison(); track country.country) {
-                <li class="result-card">
-                  <h3>{{ country.country }}</h3>
-                  <p class="average-temperature">
-                    <app-temperature-color [temperature]="country.avg_temperature" />
-                    <span>average temperature</span>
-                  </p>
-                  <p>{{ country.records }} weather records</p>
-                </li>
-              }
-            </ul>
+            <h2 id="comparison-results-title">Country weather comparison</h2>
+            <p class="results-summary">
+              Comparing saved countries: {{ comparisonRequested().join(', ') }}
+            </p>
+            @if (comparison().length) {
+              <div
+                class="comparison-table-scroll"
+                role="region"
+                aria-label="Country weather comparison results"
+                tabindex="0"
+              >
+                <table class="comparison-table">
+                  <caption class="visually-hidden">
+                    Average, minimum, and maximum weather statistics for each requested country
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Country</th>
+                      <th scope="col">Average temperature</th>
+                      <th scope="col">Minimum temperature</th>
+                      <th scope="col">Maximum temperature</th>
+                      <th scope="col">Average humidity</th>
+                      <th scope="col">Average wind speed</th>
+                      <th scope="col">Total precipitation</th>
+                      <th scope="col">Average UV index</th>
+                      <th scope="col">Weather records</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (country of comparison(); track country.country) {
+                      <tr>
+                        <th scope="row">{{ country.country }}</th>
+                        <td><app-temperature-color [temperature]="country.avg_temperature" /></td>
+                        <td>{{ country.min_temperature | number: '1.1-1' }}°C</td>
+                        <td>{{ country.max_temperature | number: '1.1-1' }}°C</td>
+                        <td>{{ country.avg_humidity | number: '1.1-1' }}%</td>
+                        <td>{{ country.avg_wind_speed | number: '1.1-1' }} km/h</td>
+                        <td>{{ country.total_precipitation_mm | number: '1.1-1' }} mm</td>
+                        <td>{{ country.avg_uv_index | number: '1.1-1' }}</td>
+                        <td>{{ country.records }} weather records</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <p class="state-message" role="status">
+                No weather records are available for the requested countries.
+              </p>
+            }
           </section>
         }
 
@@ -319,8 +396,7 @@ import { ApiService } from '../../services/api.service';
       font-size: 0.875rem;
     }
 
-    .saved-list,
-    .results-grid {
+    .saved-list {
       display: grid;
       gap: 0.75rem;
       margin: 0;
@@ -394,13 +470,22 @@ import { ApiService } from '../../services/api.service';
     }
 
     button,
-    input {
+    input,
+    select {
       min-height: 2.75rem;
       padding: 0.5rem 0.75rem;
       font: inherit;
     }
 
     input {
+      width: 100%;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
+    }
+
+    select {
       width: 100%;
       border: 1px solid #b8c6d8;
       border-radius: 0.25rem;
@@ -460,6 +545,7 @@ import { ApiService } from '../../services/api.service';
 
     button:focus-visible,
     input:focus-visible,
+    select:focus-visible,
     summary:focus-visible {
       outline: 3px solid #1d67c8;
       outline-offset: 2px;
@@ -535,9 +621,33 @@ import { ApiService } from '../../services/api.service';
       padding: 1.25rem;
     }
 
+    .compare-panel > div:first-child {
+      grid-column: 1 / -1;
+    }
+
     .compare-panel > div > p {
       margin: 0.5rem 0 0;
       color: #536b87;
+    }
+
+    .country-selectors {
+      display: grid;
+      grid-column: 1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .country-selectors label {
+      display: grid;
+      gap: 0.35rem;
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .compare-panel > button {
+      grid-column: 2;
+      justify-self: start;
     }
 
     .compare-hint {
@@ -552,41 +662,68 @@ import { ApiService } from '../../services/api.service';
       padding: 1.25rem;
     }
 
-    .results-grid {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-      margin-top: 1rem;
+    .results-summary {
+      margin: 0.5rem 0 1rem;
+      color: #536b87;
     }
 
-    .result-card {
-      padding: 1rem;
-      border: 1px solid #e3eaf3;
+    .comparison-table-scroll {
+      overflow-x: auto;
+      border: 1px solid #d7e0ed;
       border-radius: 0.375rem;
-      background: #f8fafd;
     }
 
-    .result-card h3 {
-      font-size: 1rem;
+    .comparison-table {
+      width: 100%;
+      min-width: 68rem;
+      border-collapse: collapse;
+      text-align: left;
     }
 
-    .average-temperature {
-      display: flex;
-      align-items: baseline;
-      gap: 0.5rem;
-      margin: 0.75rem 0;
-      font-size: 1.25rem;
+    .comparison-table th,
+    .comparison-table td {
+      padding: 0.75rem;
+      border-bottom: 1px solid #e3eaf3;
+      white-space: nowrap;
+    }
+
+    .comparison-table thead {
+      color: #536b87;
+      background: #f2f6fb;
+      font-size: 0.8125rem;
+    }
+
+    .comparison-table tbody th {
+      color: #172b46;
+      text-align: left;
+    }
+
+    .comparison-table tbody tr:last-child th,
+    .comparison-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .comparison-table-scroll:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .comparison-table td app-temperature-color {
       font-weight: 700;
     }
 
-    .average-temperature span {
-      color: #536b87;
-      font-size: 0.75rem;
-      font-weight: 400;
-    }
-
-    .result-card > p:last-child {
-      margin: 0;
-      color: #536b87;
-      font-size: 0.875rem;
+    .results-panel > h2 {
+      font-size: 1.125rem;
     }
 
     .create-panel {
@@ -688,6 +825,15 @@ import { ApiService } from '../../services/api.service';
         grid-template-columns: 1fr;
       }
 
+      .country-selectors {
+        grid-column: auto;
+        grid-template-columns: 1fr;
+      }
+
+      .compare-panel > button {
+        grid-column: auto;
+      }
+
       .editor-panel {
         padding: 1rem;
       }
@@ -703,6 +849,20 @@ export class Comparison {
 
   protected areas = signal<ComparisonArea[]>([]);
   protected comparison = signal<CountryComparison[]>([]);
+  protected comparisonRequested = signal<string[]>([]);
+  protected readonly availableCountries = computed(() => {
+    const countries = new Map<string, string>();
+    for (const area of this.areas()) {
+      const country = area.country.trim();
+      const key = country.toLowerCase();
+      if (country && !countries.has(key)) countries.set(key, country);
+    }
+    return [...countries.values()];
+  });
+  protected selectedCountryA = signal('');
+  protected selectedCountryB = signal('');
+  protected comparisonLoading = signal(false);
+  protected comparisonError = signal('');
   protected loading = signal(false);
   protected saving = signal(false);
   protected error = signal('');
@@ -738,6 +898,7 @@ export class Comparison {
     this.api.getComparisonAreas(userId).subscribe({
       next: (response) => {
         this.areas.set(response.comparison_areas);
+        this.synchronizeCountrySelection();
         this.loading.set(false);
       },
       error: (error: unknown) => {
@@ -803,6 +964,7 @@ export class Comparison {
               : area
           )
         );
+        this.synchronizeCountrySelection();
 
         this.editingAreaId.set(null);
         this.updateFeedback.set('Comparison area updated successfully.');
@@ -840,6 +1002,7 @@ export class Comparison {
         this.areas.update((areas) =>
           areas.filter((area) => area._id !== locationId)
         );
+        this.synchronizeCountrySelection();
 
         if (this.editingAreaId() === locationId) {
           this.cancelEdit();
@@ -857,22 +1020,48 @@ export class Comparison {
   }
 
   protected canCompare(): boolean {
-    return new Set(
-      this.areas().map((area) => area.country.trim().toLocaleLowerCase())
-    ).size >= 2;
+    return (
+      this.availableCountries().length >= 2 &&
+      !!this.selectedCountryA() &&
+      !!this.selectedCountryB() &&
+      this.selectedCountryA() !== this.selectedCountryB()
+    );
+  }
+
+  protected selectCountryA(country: string): void {
+    this.selectedCountryA.set(country);
+    this.clearComparison();
+  }
+
+  protected selectCountryB(country: string): void {
+    this.selectedCountryB.set(country);
+    this.clearComparison();
   }
 
   protected compareCountries(): void {
     if (!this.canCompare()) return;
 
-    this.error.set('');
+    this.comparisonError.set('');
+    this.comparisonLoading.set(true);
+    const selectedCountries = [this.selectedCountryA(), this.selectedCountryB()];
 
     this.api.compareCountries().subscribe({
-      next: (response) => this.comparison.set(response.countries),
+      next: (response) => {
+        this.comparisonRequested.set(selectedCountries);
+        this.comparison.set(
+          response.countries.filter((country) =>
+            selectedCountries.some(
+              (selected) => selected.toLowerCase() === country.country.trim().toLowerCase(),
+            ),
+          ),
+        );
+        this.comparisonLoading.set(false);
+      },
       error: (error: unknown) => {
-        this.error.set(
+        this.comparisonError.set(
           this.errorMessage(error, 'Unable to compare saved countries.')
         );
+        this.comparisonLoading.set(false);
       },
     });
   }
@@ -915,6 +1104,7 @@ export class Comparison {
     }).subscribe({
       next: (response) => {
         this.areas.update((areas) => [...areas, response.location]);
+        this.synchronizeCountrySelection();
         this.feedback.set('Comparison area saved.');
         this.saving.set(false);
 
@@ -935,5 +1125,27 @@ export class Comparison {
     return error instanceof HttpErrorResponse
       ? error.error?.message ?? fallback
       : fallback;
+  }
+
+  private synchronizeCountrySelection(): void {
+    const countries = this.availableCountries();
+    const first =
+      countries.find((country) => country === this.selectedCountryA()) ?? countries[0] ?? '';
+    const second =
+      countries.find(
+        (country) => country !== first && country === this.selectedCountryB(),
+      ) ??
+      countries.find((country) => country !== first) ??
+      '';
+
+    this.selectedCountryA.set(first);
+    this.selectedCountryB.set(second);
+    this.clearComparison();
+  }
+
+  private clearComparison(): void {
+    this.comparison.set([]);
+    this.comparisonRequested.set([]);
+    this.comparisonError.set('');
   }
 }

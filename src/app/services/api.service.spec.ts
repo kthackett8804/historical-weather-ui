@@ -55,6 +55,31 @@ describe('ApiService', () => {
     request.flush({ data: [], page: 1, per_page: 20, total_pages: 0, total_count: 0 });
   });
 
+  it('loads aggregate country comparisons from the compare analytics endpoint', () => {
+    const response = {
+      requested: ['Canada', 'Iceland'],
+      countries: [{
+        country: 'Canada',
+        avg_temperature: 12.3,
+        min_temperature: -4.2,
+        max_temperature: 28.7,
+        avg_humidity: 61.5,
+        avg_wind_speed: 14.2,
+        total_precipitation_mm: 842.6,
+        avg_uv_index: 3.8,
+        records: 5,
+      }],
+    };
+
+    service.compareCountries().subscribe((result) => {
+      expect(result).toEqual(response);
+    });
+
+    const request = httpTestingController.expectOne('/api/v1.0/global-weather-data/compare');
+    expect(request.request.method).toBe('GET');
+    request.flush(response);
+  });
+
   it('posts the supplied typed review to its weather record', () => {
     service
       .createWeatherReview('record/1', {
