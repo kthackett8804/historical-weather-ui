@@ -36,26 +36,91 @@ const DEFAULT_MAP_CENTER = '38.7946,-106.5348';
     <section class="page" aria-labelledby="nearby-title">
       <header class="page-header">
         <div>
+          <p class="eyebrow">WEATHER ATLAS</p>
           <h1 id="nearby-title">Nearby Weather</h1>
-          <p>Choose a point on the map or enter coordinates to find nearby weather.</p>
+          <p>Find weather observations around a place or set of coordinates.</p>
         </div>
 
-        <button class="back-button" type="button" routerLink="/weather">
-          Go back to Weather Explorer
-        </button>
+        <a class="back-link" routerLink="/weather">Back to Weather Explorer</a>
       </header>
 
-      <div class="map-card">
-        <p class="map-caption">Click the map to set your coordinates</p>
-        <gmp-map
-          #mapElement
-          [attr.center]="mapCenter()"
-          zoom="4"
-          map-id="DEMO_MAP_ID"
-        ></gmp-map>
+      <div class="search-layout">
+        <div class="map-card">
+          <p class="map-caption">Choose a point on the map</p>
+          <gmp-map
+            #mapElement
+            [attr.center]="mapCenter()"
+            zoom="4"
+            map-id="DEMO_MAP_ID"
+          ></gmp-map>
+        </div>
+
+        <form class="search-form" aria-label="Nearby weather search" (submit)="findNearby($event)">
+          <div class="search-heading">
+            <h2>Search around a location</h2>
+            <p>Click the map, use your location, or enter coordinates.</p>
+          </div>
+
+          <div class="coordinate-fields">
+            <label for="latitude">
+              Latitude
+              <input
+                id="latitude"
+                type="number"
+                min="-90"
+                max="90"
+                step="any"
+                required
+                [value]="latitude()"
+                (input)="onLatitudeInput($event)"
+              />
+            </label>
+
+            <label for="longitude">
+              Longitude
+              <input
+                id="longitude"
+                type="number"
+                min="-180"
+                max="180"
+                step="any"
+                required
+                [value]="longitude()"
+                (input)="onLongitudeInput($event)"
+              />
+            </label>
+          </div>
+
+          <button
+            id="use-location"
+            class="secondary-button"
+            type="button"
+            (click)="useMyLocation()"
+            [disabled]="loading() || locating()"
+          >
+            {{ locating() ? 'Getting location...' : 'Use my current location' }}
+          </button>
+
+          <label for="distance">
+            Maximum distance (km)
+            <input
+              id="distance"
+              type="number"
+              min="0.1"
+              step="any"
+              required
+              [value]="distance"
+              (input)="onDistanceInput($event)"
+            />
+          </label>
+
+          <button class="primary-button" type="submit" [disabled]="loading() || locating()">
+            {{ loading() ? 'Searching...' : 'Find nearby weather' }}
+          </button>
+        </form>
       </div>
 
-      <p class="status" role="status" aria-live="polite">
+      <p class="status" [class.status-error]="error()" [attr.role]="error() ? 'alert' : 'status'" aria-live="polite">
         @if (loading()) {
           Finding nearby weather...
         } @else if (locating()) {
@@ -69,81 +134,24 @@ const DEFAULT_MAP_CENTER = '38.7946,-106.5348';
         }
       </p>
 
-      <form class="search-form" aria-label="Nearby weather search" (submit)="findNearby($event)">
-        <div class="coordinate-fields">
-          <label>
-            Latitude
-            <input
-              id="latitude"
-              type="number"
-              min="-90"
-              max="90"
-              step="any"
-              required
-              [value]="latitude()"
-              (input)="onLatitudeInput($event)"
-            />
-          </label>
-
-          <label>
-            Longitude
-            <input
-              id="longitude"
-              type="number"
-              min="-180"
-              max="180"
-              step="any"
-              required
-              [value]="longitude()"
-              (input)="onLongitudeInput($event)"
-            />
-          </label>
-        </div>
-
-        <button
-          id="use-location"
-          class="location-button"
-          type="button"
-          (click)="useMyLocation()"
-          [disabled]="loading() || locating()"
-        >
-          {{ locating() ? 'Getting location...' : 'Use my current location' }}
-        </button>
-
-        <label>
-          Maximum distance (km)
-          <input
-            id="distance"
-            type="number"
-            min="0.1"
-            step="any"
-            required
-            [value]="distance"
-            (input)="onDistanceInput($event)"
-          />
-        </label>
-
-        <button class="submit-button" type="submit" [disabled]="loading() || locating()">
-          Find nearby weather
-        </button>
-      </form>
-
       @if (records().length) {
-        <ul class="results">
+        <ul class="results" aria-label="Nearby weather results">
           @for (record of records(); track record._id) {
             <li class="result-card">
               <a [routerLink]="['/weather', record._id]">
-                <h2>{{ record.location_name }}, {{ record.country }}</h2>
-                <p>
+                <h2>{{ record.location_name }}</h2>
+                <p class="result-country">{{ record.country }}</p>
+                <div class="result-meta">
                   <app-temperature-color [temperature]="record.temperature_celsius" />
-                  · {{ record.distance_km }} km away
-                </p>
+                  <span>{{ record.distance_km }} km away</span>
+                </div>
+                <span class="result-link-label">View details <span aria-hidden="true">→</span></span>
               </a>
             </li>
           }
         </ul>
       } @else if (hasSearched() && !loading() && !error()) {
-        <p>No nearby weather records found.</p>
+        <p class="empty-state">No nearby weather records found.</p>
       }
     </section>
   `,
@@ -153,44 +161,81 @@ const DEFAULT_MAP_CENTER = '38.7946,-106.5348';
     }
 
     .page {
-      width: min(100% - 2rem, 62rem);
+      width: min(100% - 2rem, 72rem);
       margin: 0 auto;
       padding-block: 1.5rem 3rem;
     }
 
     .page-header {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
       gap: 1rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
     }
 
     h1,
-    .page-header p {
+    h2 {
       margin: 0;
+      color: #172b46;
     }
 
     .page-header p {
-      margin-top: 0.4rem;
-      color: #64748b;
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .back-link {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #1d4f87;
+      background: white;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .back-link:hover {
+      background: #f2f6fb;
+    }
+
+    .search-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: start;
+      gap: 1rem;
+    }
+
+    .map-card,
+    .search-form {
+      overflow: hidden;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: #fff;
     }
 
     .map-card {
-      width: min(100%, 36rem);
-      overflow: hidden;
-      border: 1px solid #d7e0ed;
-      border-radius: 0.875rem;
-      background: #fff;
-      box-shadow: 0 4px 14px rgb(25 45 75 / 10%);
+      min-width: 0;
     }
 
     .map-caption {
       margin: 0;
       padding: 0.75rem 1rem;
-      color: #334155;
-      font-size: 0.9rem;
-      font-weight: 600;
+      color: #536b87;
+      font-size: 0.875rem;
+      font-weight: 700;
     }
 
     gmp-map {
@@ -200,47 +245,88 @@ const DEFAULT_MAP_CENTER = '38.7946,-106.5348';
     }
 
     .status {
-      min-height: 1.5rem;
-      margin-block: 1rem;
-      color: #475569;
+      margin: 1rem 0;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .status-error {
+      color: #a32121;
     }
 
     .search-form {
       display: grid;
-      gap: 1rem;
-      max-width: 36rem;
+      gap: 0.875rem;
+      min-width: 0;
       padding: 1.25rem;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.875rem;
-      background: #f8fafc;
+    }
+
+    .search-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .search-heading p {
+      margin: 0.4rem 0 0;
+      color: #536b87;
+      font-size: 0.875rem;
     }
 
     .coordinate-fields {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
+      gap: 0.75rem;
     }
 
     label {
       display: grid;
       gap: 0.4rem;
-      color: #334155;
-      font-size: 0.9rem;
-      font-weight: 600;
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
     }
 
     input,
     button {
       min-height: 2.75rem;
       padding: 0.5rem 0.75rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.5rem;
       font: inherit;
     }
 
-    button {
+    input {
+      width: 100%;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
+    }
+
+    .primary-button,
+    .secondary-button {
+      min-height: 2.75rem;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font-weight: 700;
       cursor: pointer;
-      font-weight: 600;
+    }
+
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
     }
 
     button:disabled {
@@ -248,22 +334,17 @@ const DEFAULT_MAP_CENTER = '38.7946,-106.5348';
       opacity: 0.6;
     }
 
-    .back-button,
-    .location-button {
-      color: #1e3a8a;
-      background: #fff;
-    }
-
-    .submit-button {
-      border-color: #1d4ed8;
-      color: #fff;
-      background: #1d4ed8;
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
     }
 
     .results {
       display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
       gap: 0.75rem;
-      max-width: 36rem;
       padding: 0;
       list-style: none;
     }
@@ -271,28 +352,70 @@ const DEFAULT_MAP_CENTER = '38.7946,-106.5348';
     .result-card {
       overflow: hidden;
       border: 1px solid #d7e0ed;
-      border-radius: 0.75rem;
+      border-radius: 0.5rem;
       background: #fff;
     }
 
     .result-card a {
       display: block;
+      height: 100%;
       padding: 1rem;
       color: inherit;
       text-decoration: none;
     }
 
-    .result-card h2,
-    .result-card p {
+    .result-card h2 {
       margin: 0;
+      font-size: 1.125rem;
     }
 
-    .result-card p {
-      margin-top: 0.4rem;
-      color: #64748b;
+    .result-country {
+      margin: 0.25rem 0 0;
+      color: #536b87;
     }
 
-    @media (max-width: 600px) {
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .result-meta span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .result-link-label {
+      display: inline-block;
+      margin-top: 1rem;
+      color: #1d67c8;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      margin: 0;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+
+    @media (max-width: 52rem) {
+      .search-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .map-card,
+      .search-form {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 36rem) {
       .page-header {
         align-items: flex-start;
         flex-direction: column;
@@ -300,6 +423,10 @@ const DEFAULT_MAP_CENTER = '38.7946,-106.5348';
 
       .coordinate-fields {
         grid-template-columns: 1fr;
+      }
+
+      .search-form {
+        padding: 1rem;
       }
     }
   `,

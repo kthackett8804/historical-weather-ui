@@ -206,7 +206,7 @@ import { ValidationService } from '../../services/validation.service';
                 class="primary-button"
                 [disabled]="savingId() === user._id"
               >
-                {{ savingId() === user._id ? 'Saving...' : 'Save changes' }}
+                {{ savingId() === user._id ? 'Submitting...' : 'Submit' }}
               </button>
               <button
                 type="button"

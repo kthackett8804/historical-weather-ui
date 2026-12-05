@@ -111,6 +111,9 @@ describe('AdminUsers', () => {
     expect(username).toBeTruthy();
     expect(apiServiceSpy.getUser).toHaveBeenCalledWith('user-1');
     expect(fixture.nativeElement.textContent).not.toContain('User Details');
+    expect(
+      fixture.nativeElement.querySelector('.editor-form button[type="submit"]')?.textContent,
+    ).toContain('Submit');
 
     username.value = 'forecast-fan';
     username.dispatchEvent(new Event('input'));

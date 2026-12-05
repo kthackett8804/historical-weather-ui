@@ -19,6 +19,25 @@ describe('Weather', () => {
 
   afterEach(() => httpTestingController.verify());
 
+  it('keeps advanced filters collapsed until the user expands them', () => {
+    const fixture = TestBed.createComponent(Weather);
+    fixture.detectChanges();
+    httpTestingController
+      .expectOne((req) => req.url === '/api/v1.0/global-weather-data')
+      .flush({ data: [], page: 1, per_page: 20, total_pages: 0, total_count: 0 });
+    fixture.detectChanges();
+
+    const advancedFilters = fixture.nativeElement.querySelector(
+      'details.advanced-filters',
+    ) as HTMLDetailsElement;
+
+    expect(advancedFilters).not.toBeNull();
+    expect(advancedFilters.open).toBe(false);
+    (advancedFilters.querySelector('summary') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(advancedFilters.open).toBe(true);
+  });
+
   it('restores the saved page and filters for this tab', () => {
     sessionStorage.setItem('weather-page', '2');
     sessionStorage.setItem(
@@ -105,7 +124,7 @@ describe('Weather', () => {
     );
     expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
     const links = fixture.nativeElement.querySelectorAll(
-      'a[href^="/weather/"]',
+      '.result-card a[href^="/weather/"]',
     ) as NodeListOf<HTMLAnchorElement>;
     expect(links.length).toBeGreaterThan(0);
     expect(links[0]?.getAttribute('href')).toBe('/weather/weather-1');

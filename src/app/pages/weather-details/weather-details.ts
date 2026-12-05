@@ -12,31 +12,46 @@ import { ApiService } from '../../services/api.service';
   imports: [AdminOnlyDirective, FormsModule, RouterLink, TemperatureColor],
   template: `
     <section aria-labelledby="details-title">
-      <h1 id="details-title">Weather Details</h1>
+      <header class="page-heading">
+        <p class="eyebrow">WEATHER RECORD</p>
+        <h1 id="details-title">Weather Details</h1>
+        <a class="back-link" routerLink="/weather">Back to Weather Explorer</a>
+      </header>
       @if (loading()) {
-        <p role="status">Loading weather details...</p>
+        <p class="state-message" role="status">Loading weather details...</p>
       } @else if (error()) {
-        <p role="alert">{{ error() }}</p>
+        <p class="state-message error" role="alert">{{ error() }}</p>
       } @else if (weather(); as record) {
-        <p role="status">{{ record.location_name }}, {{ record.country }}</p>
-        <dl>
-          <dt>Last updated</dt>
-          <dd>{{ record.last_updated }}</dd>
-          <dt>Conditions</dt>
-          <dd>{{ record.condition_text }}</dd>
-          <dt>Temperature</dt>
-          <dd><app-temperature-color [temperature]="record.temperature_celsius" /></dd>
-          <dt>Precipitation</dt>
-          <dd>{{ record.precip_mm }} mm</dd>
-        </dl>
-        <nav aria-label="Related weather details">
-          <a [routerLink]="['/weather', record._id, 'air-quality']">Air quality</a>
-          <a [routerLink]="['/weather', record._id, 'astronomical-events']">
-            Astronomical events
-          </a>
-        </nav>
+        <article class="weather-overview">
+          <div class="record-heading">
+            <div>
+              <p class="eyebrow">{{ record.country }}</p>
+              <h2>{{ record.location_name }}</h2>
+              <p class="condition">{{ record.condition_text }}</p>
+            </div>
+            <p class="temperature">
+              <app-temperature-color [temperature]="record.temperature_celsius" />
+            </p>
+          </div>
+          <dl class="weather-facts">
+            <div>
+              <dt>Last updated</dt>
+              <dd>{{ record.last_updated }}</dd>
+            </div>
+            <div>
+              <dt>Precipitation</dt>
+              <dd>{{ record.precip_mm }} mm</dd>
+            </div>
+          </dl>
+          <nav class="related-links" aria-label="Related weather details">
+            <a [routerLink]="['/weather', record._id, 'air-quality']">Explore air quality</a>
+            <a [routerLink]="['/weather', record._id, 'astronomical-events']">
+              Explore astronomical events
+            </a>
+          </nav>
+        </article>
       } @else {
-        <p role="status">
+        <p class="state-message" role="status">
           {{
             weatherId
               ? 'No weather record found for this ID.'
@@ -45,31 +60,45 @@ import { ApiService } from '../../services/api.service';
         </p>
       }
 
-      <section aria-labelledby="reviews-title">
-        <h2 id="reviews-title">Reviews</h2>
+      <section class="reviews-panel" aria-labelledby="reviews-title">
+        <header class="section-heading">
+          <div>
+            <p class="eyebrow">COMMUNITY</p>
+            <h2 id="reviews-title">Reviews</h2>
+          </div>
+          <span>{{ reviews().length }} {{ reviews().length === 1 ? 'review' : 'reviews' }}</span>
+        </header>
         @if (reviews().length) {
-          <ul>
+          <ul class="review-list">
             @for (review of reviews(); track review._id) {
-              <li>
-                <h3>{{ review.username }}</h3>
-                <div
-                  class="review-rating"
-                  role="img"
-                  [attr.aria-label]="review.rating + ' out of 5 stars'"
-                >
-                  @for (star of starIndexes(review.rating); track star) {
-                    <img src="/imgs/star.png" alt="" width="20" height="20" />
-                  }
-                  <span class="rating-value">{{ review.rating }}/5</span>
+              <li class="review-card">
+                <div class="review-heading">
+                  <h3>{{ review.username }}</h3>
+                  <div
+                    class="review-rating"
+                    role="img"
+                    [attr.aria-label]="review.rating + ' out of 5 stars'"
+                  >
+                    @for (star of starIndexes(review.rating); track star) {
+                      <img src="/imgs/star.png" alt="" width="20" height="20" />
+                    }
+                    <span class="rating-value">{{ review.rating }}/5</span>
+                  </div>
                 </div>
                 <p>{{ review.comment }}</p>
                 <div class="review-actions">
-                  <button type="button" (click)="startEdit(review)" [disabled]="updating()">
+                  <button
+                    type="button"
+                    class="secondary-button"
+                    (click)="startEdit(review)"
+                    [disabled]="updating()"
+                  >
                     Edit review
                   </button>
                   <ng-container *appAdminOnly>
                     <button
                       type="button"
+                      class="danger-button"
                       (click)="deleteReview(review)"
                       [disabled]="deletingReviewId() === review._id"
                     >
@@ -82,6 +111,7 @@ import { ApiService } from '../../services/api.service';
                     <label [for]="'edit-rating-' + review._id">Rating</label>
                     <select
                       [id]="'edit-rating-' + review._id"
+                      class="review-input"
                       [(ngModel)]="editRating"
                       name="edit-rating"
                       required
@@ -95,6 +125,7 @@ import { ApiService } from '../../services/api.service';
                     <label [for]="'edit-comment-' + review._id">Review</label>
                     <textarea
                       [id]="'edit-comment-' + review._id"
+                      class="review-input"
                       [(ngModel)]="editComment"
                       name="edit-comment"
                       rows="4"
@@ -102,10 +133,14 @@ import { ApiService } from '../../services/api.service';
                       maxlength="1000"
                     ></textarea>
                     <div class="review-actions">
-                      <button type="submit" [disabled]="updating()">Save changes</button>
-                      <button type="button" (click)="cancelEdit()">Cancel</button>
+                      <button class="primary-button" type="submit" [disabled]="updating()">
+                        Save changes
+                      </button>
+                      <button class="secondary-button" type="button" (click)="cancelEdit()">
+                        Cancel
+                      </button>
                     </div>
-                    <p role="status">{{ editFeedback() }}</p>
+                    <p class="review-feedback" role="status">{{ editFeedback() }}</p>
                   </form>
                 }
               </li>
@@ -115,24 +150,34 @@ import { ApiService } from '../../services/api.service';
           <p>No reviews are available for this record.</p>
         }
         @if (weather()) {
-          <form (submit)="submitReview($event)" novalidate>
-            <h3>Add or update a review</h3>
-            <label for="rating">Rating</label>
-            <select id="rating" required (change)="onRatingChange($event)">
-              <option value="">Select a rating</option>
-              <option value="1">1 star</option>
-              <option value="2">2 stars</option>
-              <option value="3">3 stars</option>
-              <option value="4">4 stars</option>
-              <option value="5">5 stars</option>
-            </select>
-            <label for="review-text">Review</label>
-            <textarea id="review-text" rows="4" required maxlength="1000" (input)="onReviewInput($event)"></textarea>
-            <button type="submit">Submit review</button>
-            <p class="review-feedback" role="status" aria-live="polite">{{ feedback() }}</p>
-          </form>
+          <details class="review-form-panel">
+            <summary>Write a review</summary>
+            <form class="review-form" (submit)="submitReview($event)" novalidate>
+              <label for="rating">Rating</label>
+              <select id="rating" required (change)="onRatingChange($event)">
+                <option value="">Select a rating</option>
+                <option value="1">1 star</option>
+                <option value="2">2 stars</option>
+                <option value="3">3 stars</option>
+                <option value="4">4 stars</option>
+                <option value="5">5 stars</option>
+              </select>
+              <label for="review-text">Review</label>
+              <textarea
+                id="review-text"
+                rows="4"
+                required
+                maxlength="1000"
+                (input)="onReviewInput($event)"
+              ></textarea>
+              <button class="primary-button" type="submit">Submit review</button>
+              <p class="review-feedback" role="status" aria-live="polite">{{ feedback() }}</p>
+            </form>
+          </details>
         } @else {
-          <p>Review form is unavailable until a weather record is selected.</p>
+          <p class="state-message">
+            Review form is unavailable until a weather record is selected.
+          </p>
         }
       </section>
     </section>
@@ -141,43 +186,164 @@ import { ApiService } from '../../services/api.service';
     :host {
       display: block;
     }
-    section section {
-      margin-block: 1.5rem;
-      padding: 1rem;
+    section[aria-labelledby='details-title'] {
+      width: min(100% - 2rem, 72rem);
+      margin-inline: auto;
+      padding-block: 1.5rem 3rem;
+    }
+    .page-heading {
+      position: relative;
+      margin-bottom: 1rem;
+      padding-right: 14rem;
+    }
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: #172b46;
+    }
+    .back-link {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #1d4f87;
+      background: white;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .back-link:hover {
+      background: #f2f6fb;
+    }
+    .weather-overview,
+    .reviews-panel,
+    .review-form-panel {
       border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
       background: white;
     }
-    dl {
+    .weather-overview {
+      padding: 1.5rem;
+    }
+    .record-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid #e3eaf3;
+    }
+    .record-heading h2 {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+    }
+    .condition {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+    .temperature {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+    .weather-facts {
       display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: 0.5rem 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 0.75rem;
+      margin: 1.25rem 0;
+    }
+    .weather-facts > div {
+      padding: 0.75rem;
+      border: 1px solid #e3eaf3;
+      border-radius: 0.375rem;
+      background: #f8fafd;
+    }
+    dl {
+      margin: 0;
     }
     dt {
+      color: #536b87;
+      font-size: 0.8125rem;
       font-weight: 700;
     }
     dd {
-      margin: 0;
+      margin: 0.25rem 0 0;
+      color: #172b46;
+      font-weight: 600;
     }
-    nav {
+    .related-links,
+    .review-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .related-links a {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #1d4f87;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .related-links a:hover {
+      background: #f2f6fb;
+    }
+    .reviews-panel {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+    }
+    .section-heading,
+    .review-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 1rem;
     }
-    ul {
+    .section-heading > span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+    .review-list {
       display: grid;
       gap: 0.75rem;
+      margin: 1rem 0 0;
       padding: 0;
       list-style: none;
     }
-    li {
-      padding: 0.75rem;
+    .review-card {
+      padding: 1rem;
       border: 1px solid #d7e0ed;
+      border-radius: 0.375rem;
+      background: white;
+    }
+    .review-card h3 {
+      font-size: 1rem;
+    }
+    .review-card > p {
+      margin: 0.75rem 0 1rem;
+      color: #334155;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
     .review-rating {
       display: flex;
       align-items: center;
       gap: 0.25rem;
-      margin-bottom: 0.5rem;
     }
     .review-rating img {
       display: block;
@@ -186,27 +352,135 @@ import { ApiService } from '../../services/api.service';
     }
     .rating-value {
       margin-left: 0.25rem;
-      font-size: 0.875rem;
-      color: #455468;
+      color: #536b87;
+      font-size: 0.8125rem;
     }
-    form {
+    .primary-button,
+    .secondary-button,
+    .danger-button {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+    .danger-button {
+      color: #a32121;
+      background: white;
+    }
+    .danger-button:hover:not(:disabled) {
+      border-color: #e6bcbc;
+      background: #fff7f7;
+    }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+    .edit-review-form,
+    .review-form {
       display: grid;
-      gap: 0.75rem;
+      gap: 0.5rem;
       max-width: 32rem;
-      margin-top: 1.5rem;
+      margin-top: 1rem;
+    }
+    .edit-review-form label,
+    .review-form label {
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
     }
     select,
-    textarea,
-    button {
+    textarea {
       min-height: 2.75rem;
       padding: 0.5rem 0.75rem;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      background: white;
       font: inherit;
     }
     textarea {
       resize: vertical;
     }
+    .review-form-panel {
+      margin-top: 1rem;
+    }
+    .review-form-panel summary {
+      padding: 1rem;
+      color: #1d4f87;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .review-form {
+      padding: 0 1rem 1rem;
+    }
     .review-feedback {
       margin: 0;
+      color: #536b87;
+    }
+    .state-message {
+      margin: 0;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+    .state-message.error {
+      border-color: #e6bcbc;
+      color: #a32121;
+      background: #fff7f7;
+    }
+    @media (max-width: 40rem) {
+      .page-heading {
+        padding-right: 0;
+      }
+      .back-link {
+        position: static;
+        margin-top: 0.75rem;
+      }
+      .record-heading {
+        align-items: flex-start;
+        flex-direction: column-reverse;
+      }
+      .related-links {
+        align-items: stretch;
+        flex-direction: column;
+      }
+      .related-links a {
+        justify-content: center;
+      }
+      .reviews-panel,
+      .weather-overview {
+        padding: 1rem;
+      }
     }
   `,
 })

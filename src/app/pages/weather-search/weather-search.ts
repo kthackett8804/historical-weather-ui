@@ -15,13 +15,16 @@ import { ApiService } from '../../services/api.service';
   imports: [RouterLink, LocationSuggestions, TemperatureColor],
   template: `
     <section aria-labelledby="search-title">
-      <h1 id="search-title">Weather Search</h1>
+      <header class="page-heading">
+        <div>
+          <p class="eyebrow">WEATHER ATLAS</p>
+          <h1 id="search-title">Weather Search</h1>
+          <p>Find records by country, conditions, and time.</p>
+        </div>
+        <a class="back-link" routerLink="/weather">Back to Weather Explorer</a>
+      </header>
 
-      <button type="button" routerLink="/weather">
-        Go back to Weather Explorer
-      </button>
-
-      <p role="status" aria-live="polite">
+      <p class="search-status" role="status" aria-live="polite">
         @if (loading()) {
           Searching weather records...
         } @else if (error()) {
@@ -31,98 +34,121 @@ import { ApiService } from '../../services/api.service';
         }
       </p>
 
-      <form aria-label="Search weather records" (submit)="searchRecords($event)">
-        <h2>Search filters</h2>
+      <form class="search-panel" aria-label="Search weather records" (submit)="searchRecords($event)">
+        <div class="panel-heading">
+          <h2>Search filters</h2>
+          <p>Choose one or more options to narrow your results.</p>
+        </div>
 
         <app-location-suggestions #locationSuggestions />
 
-        <label for="countries">Countries</label>
-        <input
-          id="countries"
-          type="text"
-          maxlength="100"
-          list="weather-country-options"
-          placeholder="e.g. Albania, Thailand, Iceland"
-          [value]="countries"
-          (input)="onCountriesInput($event)"
-          (focus)="locationSuggestions.load()"
-        />
+        <div class="search-fields">
+          <label for="countries">
+            Countries
+            <input
+              id="countries"
+              type="text"
+              maxlength="100"
+              list="weather-country-options"
+              placeholder="e.g. Albania, Thailand, Iceland"
+              [value]="countries"
+              (input)="onCountriesInput($event)"
+              (focus)="locationSuggestions.load()"
+            />
+          </label>
 
-        <label for="condition">Weather condition</label>
-        <input
-          id="condition"
-          type="text"
-          maxlength="100"
-          placeholder="e.g. Partly cloudy"
-          [value]="condition"
-          (input)="onConditionInput($event)"
-        />
+          <label for="condition">
+            Weather condition
+            <input
+              id="condition"
+              type="text"
+              maxlength="100"
+              placeholder="e.g. Partly cloudy"
+              [value]="condition"
+              (input)="onConditionInput($event)"
+            />
+          </label>
+        </div>
 
-        <h2>Customise results</h2>
+        <details class="result-options">
+          <summary>Result options</summary>
+          <div class="search-fields options-fields">
+            <label for="sort-by">
+              Sort by
+              <select id="sort-by" [value]="sortBy" (change)="onSortByChange($event)">
+                <option value="date">Date</option>
+              </select>
+            </label>
 
-        <label for="sort-by">Sort by</label>
-        <select
-          id="sort-by"
-          [value]="sortBy"
-          (change)="onSortByChange($event)"
-        >
-          <option value="date">Date</option>
-        </select>
+            <label for="order">
+              Sort order
+              <select id="order" [value]="sortOrder" (change)="onSortOrderChange($event)">
+                <option value="desc">Newest first</option>
+                <option value="asc">Oldest first</option>
+              </select>
+            </label>
 
-        <label for="order">Sort order</label>
-        <select
-          id="order"
-          [value]="sortOrder"
-          (change)="onSortOrderChange($event)"
-        >
-          <option value="desc">Newest first</option>
-          <option value="asc">Oldest first</option>
-        </select>
+            <label for="search-custom-per-page">
+              Records per page
+              <input
+                id="search-custom-per-page"
+                type="number"
+                min="1"
+                max="1000"
+                [value]="perPage()"
+                (change)="changePerPage($event)"
+              />
+            </label>
+          </div>
+        </details>
 
-        <label for="search-custom-per-page">Records per page</label>
-        <input
-          id="search-custom-per-page"
-          type="number"
-          min="1"
-          max="1000"
-          [value]="perPage()"
-          (change)="changePerPage($event)"
-        />
-
-        <button type="submit" [disabled]="loading()">
-          {{ loading() ? 'Searching...' : 'Search' }}
-        </button>
-
-        <button
-          type="button"
-          (click)="clearSearch()"
-          [disabled]="loading()"
-        >
-          Clear filters
-        </button>
+        <div class="form-actions">
+          <button class="primary-button" type="submit" [disabled]="loading()">
+            {{ loading() ? 'Searching...' : 'Search records' }}
+          </button>
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="clearSearch()"
+            [disabled]="loading()"
+          >
+            Clear filters
+          </button>
+        </div>
       </form>
 
       @if (records().length) {
-        <h2>Search results</h2>
-
-        <ul>
+        <div class="results-heading">
+          <h2>Search results</h2>
+          <span>{{ totalCount() }} records</span>
+        </div>
+        <ul class="result-list">
           @for (record of records(); track record._id) {
-            <li>
+            <li class="result-card">
               <a [routerLink]="['/weather', record._id]">
-                <h3>{{ record.location_name }}, {{ record.country }}</h3>
-                <p>{{ record.last_updated }} · {{ record.condition_text }}</p>
-                <p><app-temperature-color [temperature]="record.temperature_celsius" /></p>
+                <div class="record-location">
+                  <h3>{{ record.location_name }}</h3>
+                  <span>{{ record.country }}</span>
+                </div>
+                <p class="record-condition">{{ record.condition_text }}</p>
+                <div class="record-meta">
+                  <span>{{ record.last_updated }}</span>
+                  <app-temperature-color [temperature]="record.temperature_celsius" />
+                </div>
+                <span class="record-link-label">View details <span aria-hidden="true">→</span></span>
               </a>
             </li>
           }
         </ul>
       } @else if (!loading() && !error()) {
-        <p>No weather records found.</p>
+        <p class="empty-state">No weather records found.</p>
       }
 
       @if (totalCount() > 0) {
-        <nav aria-label="Weather search pagination">
+        <nav class="pagination" aria-label="Weather search pagination">
+          <div class="page-navigation">
           <button
+            class="secondary-button"
             type="button"
             (click)="previousPage()"
             [disabled]="currentPage() === 1 || loading()"
@@ -130,11 +156,10 @@ import { ApiService } from '../../services/api.service';
             Previous
           </button>
 
-          <span>
-            Page {{ currentPage() }} of {{ totalPages() }}
-          </span>
+          <span>Page {{ currentPage() }} of {{ totalPages() }}</span>
 
           <button
+            class="secondary-button"
             type="button"
             (click)="nextPage()"
             [disabled]="currentPage() >= totalPages() || loading()"
@@ -142,15 +167,18 @@ import { ApiService } from '../../services/api.service';
             Next
           </button>
 
-          <label for="search-go-to-page">Go to page</label>
-          <input
-            id="search-go-to-page"
-            type="number"
-            min="1"
-            [max]="totalPages()"
-            [value]="currentPage()"
-            (change)="goToPage($event)"
-          />
+          </div>
+          <label class="page-jump" for="search-go-to-page">
+            Go to page
+            <input
+              id="search-go-to-page"
+              type="number"
+              min="1"
+              [max]="totalPages()"
+              [value]="currentPage()"
+              (change)="goToPage($event)"
+            />
+          </label>
         </nav>
       }
     </section>
@@ -160,11 +188,94 @@ import { ApiService } from '../../services/api.service';
       display: block;
     }
 
-    form {
+    section {
+      width: min(100% - 2rem, 72rem);
+      margin-inline: auto;
+      padding-block: 1.5rem 3rem;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: #172b46;
+    }
+
+    .page-heading > div > p:last-child {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .back-link {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #1d4f87;
+      background: white;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      background: #f2f6fb;
+    }
+
+    .search-status {
+      margin: 0 0 1rem;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .search-panel {
       display: grid;
-      gap: 0.75rem;
-      max-width: 36rem;
-      margin-block: 1.5rem;
+      gap: 1rem;
+      padding: 1.25rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .panel-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .panel-heading p {
+      margin: 0.4rem 0 0;
+      color: #536b87;
+    }
+
+    .search-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .search-fields label,
+    .page-jump {
+      display: grid;
+      gap: 0.4rem;
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
     }
 
     input,
@@ -175,35 +286,221 @@ import { ApiService } from '../../services/api.service';
       font: inherit;
     }
 
-    ul {
-      display: grid;
+    input,
+    select {
+      width: 100%;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
+    }
+
+    .result-options {
+      border-top: 1px solid #e3eaf3;
+    }
+
+    .result-options summary {
+      padding-top: 1rem;
+      color: #1d4f87;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .options-fields {
+      margin-top: 1rem;
+    }
+
+    .form-actions,
+    .page-navigation {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .primary-button,
+    .secondary-button {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .results-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
       gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .results-heading span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .result-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
       padding: 0;
       list-style: none;
     }
 
-    li {
+    .result-card {
+      overflow: hidden;
       border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
       background: white;
     }
 
-    a {
+    .result-card a {
       display: block;
+      height: 100%;
       padding: 1rem;
       color: inherit;
       text-decoration: none;
     }
 
-    a:hover {
+    .result-card a:hover {
       background: #f5f8fc;
     }
 
-    nav {
+    .record-location {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: baseline;
+      gap: 0.25rem 0.5rem;
+    }
+
+    .record-location h3 {
+      font-size: 1.125rem;
+    }
+
+    .record-location span,
+    .record-meta {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .record-condition {
+      margin: 0.75rem 0;
+      color: #172b46;
+    }
+
+    .record-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .record-link-label {
+      display: inline-block;
+      margin-top: 1rem;
+      color: #1d67c8;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      margin: 0.75rem 0 0;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
       gap: 1rem;
-      margin-block: 1.5rem;
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .page-navigation span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .page-jump input {
+      width: 6rem;
+    }
+
+    @media (max-width: 48rem) {
+      .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 36rem) {
+      .search-fields {
+        grid-template-columns: 1fr;
+      }
+
+      .form-actions,
+      .page-navigation {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .form-actions button,
+      .page-navigation button {
+        width: 100%;
+      }
+
+      .page-jump,
+      .page-jump input {
+        width: 100%;
+      }
     }
   `,
 })

@@ -72,7 +72,8 @@ describe('WeatherDetails', () => {
 
     expect(apiServiceSpy.getWeatherRecord).toHaveBeenCalledWith('weather-1');
     expect(apiServiceSpy.getWeatherRecordReviews).toHaveBeenCalledWith('weather-1');
-    expect(fixture.nativeElement.textContent).toContain('Vancouver, Canada');
+    expect(fixture.nativeElement.textContent).toContain('Vancouver');
+    expect(fixture.nativeElement.textContent).toContain('Canada');
     expect(fixture.nativeElement.textContent).toContain('Partly cloudy');
     expect(fixture.nativeElement.textContent).toContain('Maya Chen');
     expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
@@ -85,6 +86,22 @@ describe('WeatherDetails', () => {
     expect(
       fixture.nativeElement.querySelector('a[href="/weather/weather-1/astronomical-events"]'),
     ).not.toBeNull();
+  });
+
+  it('keeps the review form collapsed until the user chooses to add a review', async () => {
+    await configure('weather-1');
+    const fixture = TestBed.createComponent(WeatherDetails);
+    fixture.detectChanges();
+
+    const reviewPanel = fixture.nativeElement.querySelector(
+      'details.review-form-panel',
+    ) as HTMLDetailsElement;
+
+    expect(reviewPanel).not.toBeNull();
+    expect(reviewPanel.open).toBe(false);
+    (reviewPanel.querySelector('summary') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(reviewPanel.open).toBe(true);
   });
 
   it('hides review deletion from non-admins while retaining authenticated review editing', async () => {

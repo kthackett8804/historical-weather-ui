@@ -13,6 +13,21 @@ describe('WeatherSearch', () => {
     }).compileComponents();
   });
 
+  it('keeps sorting and page-size controls collapsed until requested', () => {
+    const fixture = TestBed.createComponent(WeatherSearch);
+    fixture.detectChanges();
+
+    const resultOptions = fixture.nativeElement.querySelector(
+      'details.result-options',
+    ) as HTMLDetailsElement;
+
+    expect(resultOptions).not.toBeNull();
+    expect(resultOptions.open).toBe(false);
+    (resultOptions.querySelector('summary') as HTMLElement).click();
+    fixture.detectChanges();
+    expect(resultOptions.open).toBe(true);
+  });
+
   it('restores the saved page and search filters for this tab', () => {
     sessionStorage.setItem('weather-search-page', '2');
     sessionStorage.setItem(
