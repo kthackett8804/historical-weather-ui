@@ -95,34 +95,32 @@ describe('AdminUsers', () => {
     expect(fixture.nativeElement.textContent).toContain('User role updated.');
   });
 
-  it('saves edited user details and shows the updated values', () => {
+  it('opens the editor directly and saves updated user details', () => {
     const fixture = TestBed.createComponent(AdminUsers);
-    fixture.detectChanges();
-
-    const viewButton = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    ).find((button) => button.textContent?.trim() === 'View');
-    viewButton?.click();
     fixture.detectChanges();
 
     const editButton = Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    ).find((button) => button.textContent?.trim() === 'Edit user');
+    ).find((button) => button.textContent?.trim() === 'Edit');
+    expect(editButton).toBeTruthy();
     editButton?.click();
     fixture.detectChanges();
 
     const username = fixture.nativeElement.querySelector('#edit-username') as HTMLInputElement;
     const email = fixture.nativeElement.querySelector('#edit-email') as HTMLInputElement;
+    expect(username).toBeTruthy();
+    expect(apiServiceSpy.getUser).toHaveBeenCalledWith('user-1');
+    expect(fixture.nativeElement.textContent).not.toContain('User Details');
+
     username.value = 'forecast-fan';
     username.dispatchEvent(new Event('input'));
     email.value = 'fan@example.com';
     email.dispatchEvent(new Event('input'));
-    (fixture.nativeElement.querySelector('.user-details form') as HTMLFormElement).dispatchEvent(
+    (fixture.nativeElement.querySelector('.editor-form') as HTMLFormElement).dispatchEvent(
       new Event('submit', { bubbles: true, cancelable: true }),
     );
     fixture.detectChanges();
 
-    expect(apiServiceSpy.getUser).toHaveBeenCalledWith('user-1');
     expect(apiServiceSpy.updateUser).toHaveBeenCalledWith('user-1', {
       username: 'forecast-fan',
       email: 'fan@example.com',

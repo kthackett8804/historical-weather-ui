@@ -8,13 +8,21 @@ import { ValidationService } from '../../services/validation.service';
   selector: 'app-admin-users',
   template: `
     <section aria-labelledby="admin-title">
-      <h1 id="admin-title">User Management</h1>
+      <header class="page-heading">
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1 id="admin-title">User Management</h1>
+        <p class="page-description">Manage account details, roles, and access.</p>
+      </header>
 
       @if (loading()) {
-        <p role="status">Loading users...</p>
+        <p class="state-message" role="status">Loading users...</p>
       } @else if (error()) {
-        <p role="alert">{{ error() }}</p>
+        <p class="state-message error" role="alert">{{ error() }}</p>
       } @else if (users().length) {
+        <div class="list-heading">
+          <h2>Accounts</h2>
+          <p>{{ allUsers().length }} total</p>
+        </div>
         <div class="table-wrap">
           <table>
             <caption>
@@ -51,24 +59,40 @@ import { ValidationService } from '../../services/validation.service';
                     <div class="actions">
                       <button
                         type="button"
-                        (click)="viewUser(user._id)"
+                        class="secondary-button"
+                        (click)="editUser(user._id)"
                         [disabled]="loadingDetails()"
+                        [attr.aria-label]="'Edit ' + user.username"
                       >
-                        View
+                        Edit
                       </button>
 
                       @if (pendingDeleteId() === user._id) {
-                        <span>Delete {{ user.username }}?</span>
+                        <span class="delete-confirmation" role="status">
+                          Delete {{ user.username }}?
+                        </span>
                         <button
                           type="button"
+                          class="danger-button"
                           (click)="deleteUser(user)"
                           [disabled]="savingId() === user._id"
                         >
                           Confirm
                         </button>
-                        <button type="button" (click)="pendingDeleteId.set(null)">Cancel</button>
+                        <button
+                          type="button"
+                          class="secondary-button"
+                          (click)="pendingDeleteId.set(null)"
+                        >
+                          Cancel
+                        </button>
                       } @else {
-                        <button type="button" (click)="pendingDeleteId.set(user._id)">
+                        <button
+                          type="button"
+                          class="danger-button"
+                          (click)="pendingDeleteId.set(user._id)"
+                          [attr.aria-label]="'Delete ' + user.username"
+                        >
                           Delete
                         </button>
                       }
@@ -80,113 +104,120 @@ import { ValidationService } from '../../services/validation.service';
           </table>
         </div>
       } @else {
-        <p role="status">No user records are available.</p>
+        <p class="empty-state" role="status">No user records are available.</p>
       }
 
       @if (allUsers().length) {
         <nav class="pagination" aria-label="User pagination">
-          <button
-            type="button"
-            (click)="previousPage()"
-            [disabled]="currentPage() === 1"
-          >
-            Previous
-          </button>
-          <span>Page {{ currentPage() }} of {{ totalPages() }}</span>
-          <button
-            type="button"
-            (click)="nextPage()"
-            [disabled]="currentPage() >= totalPages()"
-          >
-            Next
-          </button>
+          <div class="page-navigation">
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="previousPage()"
+              [disabled]="currentPage() === 1"
+            >
+              Previous
+            </button>
+            <span>Page {{ currentPage() }} of {{ totalPages() }}</span>
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="nextPage()"
+              [disabled]="currentPage() >= totalPages()"
+            >
+              Next
+            </button>
+          </div>
 
-          <label for="admin-custom-per-page">Users per page</label>
-          <input
-            id="admin-custom-per-page"
-            type="number"
-            min="1"
-            max="1000"
-            [value]="perPage()"
-            (change)="onPerPageChange($event)"
-          />
+          <div class="pagination-settings">
+            <label for="admin-custom-per-page">Rows per page</label>
+            <input
+              id="admin-custom-per-page"
+              type="number"
+              min="1"
+              max="1000"
+              [value]="perPage()"
+              (change)="onPerPageChange($event)"
+            />
 
-          <label for="admin-go-to-page">Go to page</label>
-          <input
-            id="admin-go-to-page"
-            type="number"
-            min="1"
-            [max]="totalPages()"
-            [value]="currentPage()"
-            (change)="onGoToPageChange($event)"
-          />
+            <label for="admin-go-to-page">Go to page</label>
+            <input
+              id="admin-go-to-page"
+              type="number"
+              min="1"
+              [max]="totalPages()"
+              [value]="currentPage()"
+              (change)="onGoToPageChange($event)"
+            />
+          </div>
         </nav>
       }
 
       @if (loadingDetails()) {
-        <p role="status">Loading user details...</p>
+        <p class="state-message" role="status">Loading account editor...</p>
       }
 
       @if (detailsError()) {
-        <p role="alert">{{ detailsError() }}</p>
+        <p class="state-message error" role="alert">{{ detailsError() }}</p>
       }
 
       @if (selectedUser(); as user) {
-        <section class="user-details" aria-labelledby="details-title">
-          <h2 id="details-title">User Details</h2>
+        <section class="user-editor" aria-labelledby="edit-title">
+          <header class="editor-heading">
+            <div>
+              <p class="eyebrow">ACCOUNT DETAILS</p>
+              <h2 id="edit-title">Edit {{ user.username }}</h2>
+            </div>
+            <button
+              type="button"
+              class="close-button"
+              aria-label="Close account editor"
+              (click)="closeDetails()"
+              [disabled]="savingId() === user._id"
+            >
+              &times;
+            </button>
+          </header>
 
-          @if (editing()) {
-            <form (submit)="saveUser($event, user)">
-              <label for="edit-username">Username</label>
-              <input
-                id="edit-username"
-                type="text"
-                [value]="editUsername()"
-                (input)="editUsername.set($any($event.target).value)"
-                required
-                maxlength="20"
-              />
+          <form class="editor-form" (submit)="saveUser($event, user)">
+            <label for="edit-username">Username</label>
+            <input
+              id="edit-username"
+              type="text"
+              [value]="editUsername()"
+              (input)="editUsername.set($any($event.target).value)"
+              required
+              maxlength="20"
+            />
 
-              <label for="edit-email">Email</label>
-              <input
-                id="edit-email"
-                type="email"
-                [value]="editEmail()"
-                (input)="editEmail.set($any($event.target).value)"
-                required
-                maxlength="254"
-              />
+            <label for="edit-email">Email</label>
+            <input
+              id="edit-email"
+              type="email"
+              [value]="editEmail()"
+              (input)="editEmail.set($any($event.target).value)"
+              required
+              maxlength="254"
+            />
 
-              <div class="actions">
-                <button type="submit" [disabled]="savingId() === user._id">
-                  {{ savingId() === user._id ? 'Saving...' : 'Save changes' }}
-                </button>
-                <button type="button" (click)="cancelEdit()" [disabled]="savingId() === user._id">
-                  Cancel
-                </button>
-              </div>
-            </form>
-          } @else {
-            <dl>
-              <dt>Username</dt>
-              <dd>{{ user.username }}</dd>
-
-              <dt>Email</dt>
-              <dd>{{ user.email }}</dd>
-
-              <dt>User ID</dt>
-              <dd>{{ user._id }}</dd>
-
-              <dt>Role</dt>
-              <dd>{{ user.role }}</dd>
-            </dl>
-
-            <button type="button" (click)="startEdit(user)">Edit user</button>
-          }
-
-          <button type="button" (click)="closeDetails()" [disabled]="savingId() === user._id">
-            Close details
-          </button>
+            <div class="actions">
+              <button
+                type="submit"
+                class="primary-button"
+                [disabled]="savingId() === user._id"
+              >
+                {{ savingId() === user._id ? 'Saving...' : 'Save changes' }}
+              </button>
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="cancelEdit()"
+                [disabled]="savingId() === user._id"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
         </section>
       }
 
@@ -198,30 +229,106 @@ import { ValidationService } from '../../services/validation.service';
       display: block;
     }
 
+    .page-heading {
+      margin-bottom: 1.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      color: #172b46;
+    }
+
+    .page-description {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .list-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .list-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .list-heading p {
+      margin: 0;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
     .table-wrap {
       max-width: 100%;
       overflow-x: auto;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
     }
 
     table {
       width: 100%;
+      min-width: 46rem;
       border-collapse: collapse;
       background: white;
+    }
+
+    caption {
+      padding: 0.75rem 1rem;
+      color: #536b87;
+      text-align: left;
+      font-size: 0.875rem;
     }
 
     th,
     td {
       padding: 0.75rem;
-      border: 1px solid #d7e0ed;
+      border-top: 1px solid #e3eaf3;
       text-align: left;
     }
 
+    thead th {
+      color: #536b87;
+      background: #f4f7fb;
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    tbody tr:hover {
+      background: #f8fafd;
+    }
+
+    tbody th {
+      color: #172b46;
+      font-weight: 700;
+    }
+
     select,
-    button,
-    input {
-      min-height: 2.5rem;
-      padding: 0.4rem 0.6rem;
+    input,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
       font: inherit;
+    }
+
+    select,
+    input {
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
     }
 
     .actions {
@@ -231,33 +338,150 @@ import { ValidationService } from '../../services/validation.service';
       gap: 0.5rem;
     }
 
-    .user-details {
+    .actions button,
+    .pagination button {
+      min-height: 2.5rem;
+      padding: 0.4rem 0.75rem;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button,
+    .close-button {
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+
+    .danger-button {
+      color: #a32121;
+      background: #fff;
+    }
+
+    .danger-button:hover:not(:disabled) {
+      border-color: #e6bcbc;
+      background: #fff7f7;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .delete-confirmation {
+      color: #a32121;
+      font-size: 0.875rem;
+    }
+
+    .user-editor {
       margin-top: 1.5rem;
-      padding: 1rem;
+      padding: 1.5rem;
       border: 1px solid #d7e0ed;
       border-radius: 0.5rem;
+      background: white;
     }
 
-    .user-details form {
+    .editor-heading {
       display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      max-width: 25rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
     }
 
-    dl {
+    .editor-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .close-button {
       display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: 0.75rem 1rem;
+      width: 2.5rem;
+      min-height: 2.5rem;
+      place-items: center;
+      padding: 0;
+      color: #536b87;
+      background: white;
+      font-size: 1.5rem;
+      line-height: 1;
     }
 
-    dt {
-      font-weight: bold;
+    .editor-form {
+      display: grid;
+      gap: 0.5rem;
+      max-width: 32rem;
     }
 
-    dd {
-      margin: 0;
-      overflow-wrap: anywhere;
+    .editor-form label,
+    .pagination-settings label {
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .editor-form input {
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+
+    .editor-form .actions {
+      margin-top: 0.25rem;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-block: 1rem 1.5rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .page-navigation,
+    .pagination-settings {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .page-navigation span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .pagination-settings input {
+      width: 5rem;
     }
 
     .visually-hidden {
@@ -272,12 +496,41 @@ import { ValidationService } from '../../services/validation.service';
       border: 0;
     }
 
-    .pagination {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.75rem;
-      margin-block: 1.5rem;
+    .state-message,
+    .empty-state {
+      margin: 0;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+
+    .state-message.error {
+      border-color: #e6bcbc;
+      color: #a32121;
+      background: #fff7f7;
+    }
+
+    @media (max-width: 40rem) {
+      .user-editor {
+        padding: 1rem;
+      }
+
+      .pagination,
+      .page-navigation,
+      .pagination-settings {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .page-navigation button {
+        width: 100%;
+      }
+
+      .pagination-settings input {
+        width: 100%;
+      }
     }
   `,
 })
@@ -302,7 +555,6 @@ export class AdminUsers implements OnInit {
   protected loadingDetails = signal(false);
   protected detailsError = signal('');
 
-  protected editing = signal(false);
   protected editUsername = signal('');
   protected editEmail = signal('');
 
@@ -335,16 +587,17 @@ export class AdminUsers implements OnInit {
     });
   }
 
-  // Retrieve an individual user
-  protected viewUser(userId: string): void {
+  // Load an individual user directly into the editor.
+  protected editUser(userId: string): void {
     this.selectedUser.set(null);
-    this.editing.set(false);
     this.detailsError.set('');
     this.loadingDetails.set(true);
 
     this.api.getUser(userId).subscribe({
       next: (response) => {
         this.selectedUser.set(response.user);
+        this.editUsername.set(response.user.username);
+        this.editEmail.set(response.user.email);
         this.loadingDetails.set(false);
       },
       error: (error: unknown) => {
@@ -354,24 +607,13 @@ export class AdminUsers implements OnInit {
     });
   }
 
-  // Open the edit form with the user's current username and email
-  protected startEdit(user: User): void {
-    this.editUsername.set(user.username);
-    this.editEmail.set(user.email);
-    this.editing.set(true);
-    this.feedback.set('');
-  }
-
-  // Cancel editing
   protected cancelEdit(): void {
-    this.editing.set(false);
+    this.closeDetails();
     this.feedback.set('');
   }
 
-  // Close individual user details
   protected closeDetails(): void {
     this.selectedUser.set(null);
-    this.editing.set(false);
     this.detailsError.set('');
   }
 
@@ -403,8 +645,7 @@ export class AdminUsers implements OnInit {
           users.map((item) => (item._id === user._id ? updatedUser : item)),
         );
         this.refreshPage();
-        this.selectedUser.set(updatedUser);
-        this.editing.set(false);
+        this.selectedUser.set(null);
         this.feedback.set('User details updated.');
         this.savingId.set(null);
       },
