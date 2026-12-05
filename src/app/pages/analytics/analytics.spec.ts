@@ -1,13 +1,36 @@
+import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
+import type { AgChartModule, AgChartOptions } from 'ag-charts-community';
+import { LocationOptionsService } from '../../services/location-options.service';
+import { MonthlyTrendChart } from '../../components/monthly-trend-chart/monthly-trend-chart';
 import { ApiService } from '../../services/api.service';
 import { Analytics } from './analytics';
 
+@Component({
+  selector: 'ag-charts',
+  standalone: true,
+  template: '',
+})
+class AgChartsStub {
+  options = input.required<AgChartOptions>();
+  modules = input<AgChartModule[]>();
+}
+
 describe('Analytics', () => {
   let apiServiceSpy: Record<string, ReturnType<typeof vi.fn>>;
+  let locationOptionsSpy: { getOptions: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
+    locationOptionsSpy = {
+      getOptions: vi.fn().mockReturnValue(
+        of({
+          countries: ['Canada', 'Iceland'],
+          locations: [{ name: 'Reykjavik', country: 'Iceland' }],
+        }),
+      ),
+    };
     apiServiceSpy = {
       getExtremeWeather: vi.fn().mockReturnValue(
         of({
@@ -72,7 +95,19 @@ describe('Analytics', () => {
           },
         ]),
       ),
-      getMonthlyTrend: vi.fn().mockReturnValue(of({ monthly_trend: [] })),
+      getMonthlyTrend: vi.fn().mockReturnValue(
+        of({
+          monthly_trend: [
+            {
+              year: 2026,
+              month: 11,
+              avg_temperature: 8,
+              total_precipitation_mm: 12,
+              avg_humidity: 70,
+            },
+          ],
+        }),
+      ),
       getPollutantAverages: vi.fn().mockReturnValue(of({ pollutants: [] })),
       getMoonPhaseDistribution: vi.fn().mockReturnValue(
         of({
@@ -85,8 +120,15 @@ describe('Analytics', () => {
 
     await TestBed.configureTestingModule({
       imports: [Analytics],
-      providers: [{ provide: ApiService, useValue: apiServiceSpy }],
-    }).compileComponents();
+      providers: [
+        { provide: ApiService, useValue: apiServiceSpy },
+        { provide: LocationOptionsService, useValue: locationOptionsSpy },
+      ],
+    })
+      .overrideComponent(MonthlyTrendChart, {
+        set: { imports: [AgChartsStub] },
+      })
+      .compileComponents();
   });
 
   it('loads global analytics from the API', () => {
@@ -116,7 +158,29 @@ describe('Analytics', () => {
     expect(apiServiceSpy['getPollutantAverages']).toHaveBeenCalledWith('Iceland');
     expect(apiServiceSpy['getMoonPhaseDistribution']).toHaveBeenCalledWith('Iceland');
     expect(fixture.nativeElement.textContent).toContain('Average temperature: 4°C');
+    expect(fixture.nativeElement.querySelector('app-monthly-trend-chart')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Nov 2026');
+    expect(fixture.nativeElement.textContent).toContain('12 mm');
     expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
+  });
+
+  it('loads country suggestions when the analytics search receives focus', () => {
+    const fixture = TestBed.createComponent(Analytics);
+    fixture.detectChanges();
+
+    const country = fixture.nativeElement.querySelector(
+      '#analytics-country',
+    ) as HTMLInputElement;
+    expect(country.getAttribute('list')).toBe('weather-country-options');
+
+    country.dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+
+    const countries = fixture.nativeElement.querySelectorAll(
+      '#weather-country-options option',
+    ) as NodeListOf<HTMLOptionElement>;
+    expect(Array.from(countries, (option) => option.value)).toContain('Iceland');
+    expect(locationOptionsSpy.getOptions).toHaveBeenCalledOnce();
   });
 
   it("shows sunrise and sunset times from each record's astronomical events", () => {

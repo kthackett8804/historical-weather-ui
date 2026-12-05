@@ -3,6 +3,7 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LocationSuggestions } from '../../components/location-suggestions/location-suggestions';
+import { MonthlyTrendChart } from '../../components/monthly-trend-chart/monthly-trend-chart';
 import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type {
   FavouriteWeatherRecord,
@@ -14,7 +15,7 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-home',
-  imports: [FormsModule, LocationSuggestions, TemperatureColor],
+  imports: [FormsModule, LocationSuggestions, MonthlyTrendChart, TemperatureColor],
   template: `
     <section class="dashboard" aria-labelledby="dashboard-title">
       <header class="page-header">
@@ -95,31 +96,12 @@ import { ApiService } from '../../services/api.service';
             <p class="state" role="status">Loading monthly trends…</p>
           } @else if (trendError()) {
             <p class="state state-error" role="alert">{{ trendError() }}</p>
-          } @else if (trends().length) {
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Month</th>
-                    <th scope="col" class="num">Avg. temp</th>
-                    <th scope="col" class="num">Precipitation</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (trend of trends(); track trend.year + '-' + trend.month) {
-                    <tr>
-                      <th scope="row">{{ monthLabel(trend) }}</th>
-                      <td class="num">
-                        <app-temperature-color [temperature]="trend.avg_temperature" />
-                      </td>
-                      <td class="num">{{ trend.total_precipitation_mm }} mm</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
           } @else {
-            <p class="state">No monthly trend data is available.</p>
+            @defer (on immediate) {
+              <app-monthly-trend-chart [trends]="trends()" />
+            } @placeholder {
+              <p class="state" role="status">Preparing monthly trends chart…</p>
+            }
           }
         </section>
 
@@ -366,17 +348,6 @@ export class Home implements OnInit {
   protected clearFilter(): void {
     this.country = '';
     this.loadWeatherSummary();
-  }
-
-  protected monthLabel(trend: MonthlyWeatherTrend): string {
-    const month = Number(trend.month);
-    if (!Number.isInteger(month) || month < 1 || month > 12) {
-      return `${trend.year}-${trend.month}`;
-    }
-    const name = new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(
-      new Date(2000, month - 1, 1)
-    );
-    return `${name} ${trend.year}`;
   }
 
   private loadWeatherSummary(): void {

@@ -1,9 +1,22 @@
+import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
+import type { AgChartModule, AgChartOptions } from 'ag-charts-community';
+import { MonthlyTrendChart } from '../../components/monthly-trend-chart/monthly-trend-chart';
 import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 import { Home } from './home';
+
+@Component({
+  selector: 'ag-charts',
+  standalone: true,
+  template: '',
+})
+class AgChartsStub {
+  options = input.required<AgChartOptions>();
+  modules = input<AgChartModule[]>();
+}
 
 describe('Home', () => {
   let apiServiceSpy: {
@@ -38,7 +51,11 @@ describe('Home', () => {
         { provide: ApiService, useValue: apiServiceSpy },
         { provide: ApiAuthService, useValue: { session$: of({ user_id: 'user-1' }) } },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(MonthlyTrendChart, {
+        set: { imports: [AgChartsStub] },
+      })
+      .compileComponents();
   });
 
   it('loads dashboard summaries, trends, and favourite weather from the API', () => {
@@ -60,7 +77,13 @@ describe('Home', () => {
     expect(text).toContain('Canada');
     expect(text).toContain('Nov 2026');
     expect(text).toContain('12°C');
-    expect(fixture.nativeElement.querySelectorAll('app-temperature-color')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelector('app-monthly-trend-chart')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector(
+        'app-monthly-trend-chart table[aria-label="Monthly weather trends data"]',
+      ),
+    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('app-temperature-color')).toHaveLength(2);
     expect(fixture.nativeElement.querySelector('.temperature-color--cool')).not.toBeNull();
     expect(
       fixture.nativeElement.querySelector('#country')?.getAttribute('list'),

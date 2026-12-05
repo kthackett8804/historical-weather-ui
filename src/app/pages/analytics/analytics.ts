@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { LocationSuggestions } from '../../components/location-suggestions/location-suggestions';
+import { MonthlyTrendChart } from '../../components/monthly-trend-chart/monthly-trend-chart';
 import { TemperatureColor } from '../../components/temperature-color/temperature-color';
 import type {
   AirQualityRankingParams,
@@ -22,7 +24,7 @@ import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-analytics',
-  imports: [FormsModule, TemperatureColor],
+  imports: [FormsModule, LocationSuggestions, MonthlyTrendChart, TemperatureColor],
   template: `
     <section aria-labelledby="analytics-title">
       <header class="page-heading">
@@ -35,14 +37,18 @@ import { ApiService } from '../../services/api.service';
 
         <form (ngSubmit)="loadCountryAnalytics()">
           <label for="analytics-country">Country</label>
+          <app-location-suggestions #locationSuggestions />
           <input
             id="analytics-country"
             name="country"
             type="text"
             required
             maxlength="100"
+            list="weather-country-options"
+            autocomplete="off"
             [ngModel]="country"
             (input)="onCountryInput($event)"
+            (focus)="locationSuggestions.load()"
           />
           <button type="submit" [disabled]="countryLoading()">Load country analytics</button>
         </form>
@@ -62,19 +68,10 @@ import { ApiService } from '../../services/api.service';
           </p>
 
           <h3>Monthly trends</h3>
-
-          @if (monthlyTrend().length) {
-            <ul>
-              @for (month of monthlyTrend(); track month.year + '-' + month.month) {
-                <li>
-                  {{ month.year }}-{{ month.month }}:
-                  <app-temperature-color [temperature]="month.avg_temperature" /> average,
-                  {{ month.total_precipitation_mm }} mm precipitation
-                </li>
-              }
-            </ul>
-          } @else {
-            <p>No monthly trend data available for this country.</p>
+          @defer (on immediate) {
+            <app-monthly-trend-chart [trends]="monthlyTrend()" />
+          } @placeholder {
+            <p role="status">Preparing monthly trends chart…</p>
           }
 
           <h3>Pollutant averages</h3>
