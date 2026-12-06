@@ -59,6 +59,11 @@ import {
 
 const API_BASE_URL = '/api/v1.0';
 
+export interface WeatherRecordsRequestOptions {
+  params?: Record<string, string | number | boolean | null | undefined>;
+  headers?: Record<string, string>;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
@@ -174,9 +179,13 @@ export class ApiService {
     );
   }
 
-  getWeatherRecords(params: GetWeatherRecordsParams = {}): Observable<WeatherRecordsResponse> {
+  getWeatherRecords(
+    params: GetWeatherRecordsParams = {},
+    options: WeatherRecordsRequestOptions = {},
+  ): Observable<WeatherRecordsResponse> {
     return this.http.get<WeatherRecordsResponse>(`${API_BASE_URL}/global-weather-data`, {
-      params: this.toHttpParams(params),
+      params: this.toHttpParams({ ...params, ...options.params }),
+      headers: options.headers,
     });
   }
 

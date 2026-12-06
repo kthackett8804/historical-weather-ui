@@ -35,6 +35,27 @@ describe('ApiService', () => {
     request.flush({ data: [], page: 2, per_page: 10, total_pages: 0, total_count: 0 });
   });
 
+  it('supports additional query parameters and custom headers on weather-record requests', () => {
+    service
+      .getWeatherRecords(
+        { country: 'Iceland' },
+        {
+          params: { include: 'summary', archived: false },
+          headers: { 'X-Request-Source': 'dashboard' },
+        },
+      )
+      .subscribe();
+
+    const request = httpTestingController.expectOne(
+      (req) => req.url === '/api/v1.0/global-weather-data',
+    );
+    expect(request.request.params.get('country')).toBe('Iceland');
+    expect(request.request.params.get('include')).toBe('summary');
+    expect(request.request.params.get('archived')).toBe('false');
+    expect(request.request.headers.get('X-Request-Source')).toBe('dashboard');
+    request.flush({ data: [], page: 1, per_page: 20, total_pages: 0, total_count: 0 });
+  });
+
   it('keeps date and zero-temperature filters when requesting weather records', () => {
     service
       .getWeatherRecords({
