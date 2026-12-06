@@ -1,1 +1,161 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Application-wide accessibility preferences.
+ * NOTE: @import rules must come first in the file. Lexend and Atkinson
+ * Hyperlegible load from Google Fonts. OpenDyslexic is not on Google Fonts:
+ * self-host it with @font-face (or load it elsewhere) if you want it used.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap');
+
+:root {
+  color-scheme: light;
+  --readable-font: 'OpenDyslexic', 'Lexend', 'Atkinson Hyperlegible', 'Trebuchet MS', Verdana,
+    sans-serif;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* ───────────── Dyslexia-friendly text ───────────── */
+html[data-readable-font='dyslexia'] body {
+  line-height: 1.65;
+  letter-spacing: 0.025em;
+  word-spacing: 0.08em;
+}
+
+/*
+ * Apply the font to every element, not just <body>. If app-shell, a component
+ * or a global stylesheet sets its own font-family further down the tree, a
+ * body-only rule is overridden and the font never changes.
+ */
+html[data-readable-font='dyslexia'] body,
+html[data-readable-font='dyslexia'] body :where(*:not(code, pre, kbd, samp)) {
+  font-family: var(--readable-font);
+}
+
+/*
+ * Browsers give form controls their own font, line-height, letter-spacing and
+ * word-spacing, so they ignore the body settings above. Make them inherit.
+ */
+html[data-readable-font='dyslexia'] :is(input, select, textarea, button, option) {
+  font-family: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+}
+
+/* Italics are harder to read with dyslexia. */
+html[data-readable-font='dyslexia'] :is(em, i, cite, address) {
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* ───────────── Dark theme ───────────── */
+html[data-theme='dark'] body {
+  background: #0f1720;
+  color: #e8eef7;
+}
+
+html[data-theme='dark'] app-shell main {
+  background: #0f1720;
+}
+
+/* Surfaces (component styles use white / light blue backgrounds) */
+html[data-theme='dark'] app-shell main :is(
+    [class*='panel'],
+    [class*='card'],
+    [class*='summary'],
+    [class*='form'],
+    li,
+    table,
+    tbody,
+    tr
+  ) {
+  border-color: #3a4a60;
+  background-color: #172231;
+  color: #e8eef7;
+}
+
+html[data-theme='dark'] app-shell main .notice {
+  border-left-color: #8eb9ff;
+  background-color: #1b2b44;
+  color: #e8eef7;
+}
+
+html[data-theme='dark'] app-shell main .badge {
+  background-color: #26364d;
+  color: #cfe0ff;
+}
+
+html[data-theme='dark'] app-shell main .details {
+  border-top-color: #3a4a60;
+}
+
+/* Secondary text */
+html[data-theme='dark'] app-shell main :is(.value, .hint, .rating-value, .details dt) {
+  color: #aab8cc;
+}
+
+/* Tabs */
+html[data-theme='dark'] app-shell main .tabs {
+  border-bottom-color: #3a4a60;
+}
+
+html[data-theme='dark'] app-shell main .tab {
+  color: #aab8cc;
+}
+
+html[data-theme='dark'] app-shell main .tab:hover {
+  background-color: #1f2d40;
+  color: #e8eef7;
+}
+
+html[data-theme='dark'] app-shell main .tab[aria-selected='true'] {
+  border-bottom-color: #8eb9ff;
+  color: #e8eef7;
+}
+
+/* Form controls */
+html[data-theme='dark'] app-shell main :is(input, textarea, select) {
+  border-color: #66778d;
+  background: #111c29;
+  color: #f5f8fc;
+}
+
+html[data-theme='dark'] app-shell main :is(input, textarea)::placeholder {
+  color: #8d9bb0;
+}
+
+/* Buttons */
+html[data-theme='dark'] app-shell main button:not(.primary):not(.danger):not(.tab) {
+  border: 1px solid #66778d;
+  background-color: #1f2d40;
+  color: #e8eef7;
+}
+
+html[data-theme='dark'] app-shell main .primary {
+  border-color: #5b8def;
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] app-shell main .danger {
+  border-color: #f08a8a;
+  background-color: transparent;
+  color: #ffb4b4;
+}
+
+/* Links (including the .back link, whose component style would otherwise win) */
+html[data-theme='dark'] app-shell main :is(a, .back) {
+  color: #8eb9ff;
+}
+
+/* Keyboard focus needs to stay visible on dark surfaces */
+html[data-theme='dark'] app-shell main :is(a, button, input, select, textarea, .tab, .panel):focus-visible {
+  outline-color: #8eb9ff;
+}
+
+/* Text */
+html[data-theme='dark'] app-shell main :is(h1, h2, h3, p, label, th, td, dd, strong) {
+  color: #e8eef7;
+}

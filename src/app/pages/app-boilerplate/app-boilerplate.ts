@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TokenExpiration } from '../../components/token-expiration/token-expiration';
 import { ApiAuthService } from '../../services/api-auth.service';
@@ -15,6 +15,38 @@ import { ApiAuthService } from '../../services/api-auth.service';
         <a routerLink="/analytics">Analyse</a>
         <a routerLink="/comparison">Compare</a>
       </nav>
+      <div class="accessibility-menu" (keydown.escape)="accessibilityOpen.set(false)">
+        <button
+          type="button"
+          class="accessibility-toggle"
+          aria-controls="accessibility-options"
+          [attr.aria-expanded]="accessibilityOpen()"
+          (click)="accessibilityOpen.set(!accessibilityOpen())"
+        >
+          <span aria-hidden="true">Aa</span>
+          <span class="accessibility-label">Accessibility</span>
+        </button>
+        @if (accessibilityOpen()) {
+          <div id="accessibility-options" class="accessibility-options" role="group" aria-label="Accessibility options">
+            <label>
+              <input
+                type="checkbox"
+                [checked]="darkMode()"
+                (change)="toggleDarkMode($event)"
+              />
+              <span>Dark mode</span>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                [checked]="dyslexiaFont()"
+                (change)="toggleDyslexiaFont($event)"
+              />
+              <span>Dyslexia-friendly font</span>
+            </label>
+          </div>
+        }
+      </div>
       @if (!(auth.isLoading$ | async)) {
         @if (auth.isAuthenticated$ | async) {
           <button type="button" class="auth-button" (click)="logout()">Log out</button>
@@ -63,6 +95,24 @@ import { ApiAuthService } from '../../services/api-auth.service';
       background: #f3f6fb;
       font-family: Arial, sans-serif;
     }
+    :host-context(html[data-theme='dark']) {
+      color: #e8eef7;
+      background: #0f1720;
+    }
+    :host-context(html[data-readable-font='dyslexia']) {
+      font-family: var(
+        --readable-font,
+        'OpenDyslexic',
+        'Lexend',
+        'Atkinson Hyperlegible',
+        'Trebuchet MS',
+        Verdana,
+        sans-serif
+      );
+      line-height: 1.65;
+      letter-spacing: 0.025em;
+      word-spacing: 0.08em;
+    }
     header {
       display: flex;
       min-height: 3.75rem;
@@ -84,6 +134,56 @@ import { ApiAuthService } from '../../services/api-auth.service';
       display: flex;
       gap: 1.25rem;
       margin-left: auto;
+    }
+    .accessibility-menu {
+      position: relative;
+    }
+    .accessibility-toggle {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.25rem;
+      color: white;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .accessibility-options {
+      position: absolute;
+      z-index: 10;
+      top: calc(100% + 0.5rem);
+      right: 0;
+      display: grid;
+      width: 14.5rem;
+      gap: 0.25rem;
+      padding: 0.5rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.375rem;
+      color: #172b46;
+      background: white;
+      box-shadow: 0 0.5rem 1.5rem rgb(15 35 60 / 20%);
+    }
+    .accessibility-options label {
+      display: flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+    .accessibility-options label:hover {
+      background: #edf3fa;
+    }
+    .accessibility-options input {
+      width: 1.125rem;
+      height: 1.125rem;
+      margin: 0;
+      accent-color: #1d67c8;
     }
     .menu-toggle {
       display: none;
@@ -168,6 +268,17 @@ import { ApiAuthService } from '../../services/api-auth.service';
       .quick-links {
         display: none;
       }
+      .accessibility-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      .accessibility-options {
+        right: -3.25rem;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       aside {
@@ -178,7 +289,11 @@ import { ApiAuthService } from '../../services/api-auth.service';
 })
 export class AppShell {
   protected readonly auth = inject(ApiAuthService);
+  private readonly document = inject(DOCUMENT);
   protected menuOpen = false;
+  protected readonly accessibilityOpen = signal(false);
+  protected readonly darkMode = signal(false);
+  protected readonly dyslexiaFont = signal(false);
   private readonly allNavLinks = [
     { label: 'Dashboard', path: '/', exact: true },
     { label: 'Weather', path: '/weather', exact: false },
@@ -191,6 +306,42 @@ export class AppShell {
 
   protected get navLinks(): typeof this.allNavLinks {
     return this.allNavLinks;
+  }
+
+  constructor() {
+    const storage = this.document.defaultView?.localStorage;
+    const savedTheme = storage?.getItem('weather-atlas-theme');
+    const savedFont = storage?.getItem('weather-atlas-font');
+
+    this.darkMode.set(savedTheme === 'dark');
+    this.dyslexiaFont.set(savedFont === 'dyslexia');
+    this.applyPreferences();
+  }
+
+  protected toggleDarkMode(event: Event): void {
+    const enabled = (event.target as HTMLInputElement).checked;
+    this.darkMode.set(enabled);
+    this.applyPreferences();
+    this.document.defaultView?.localStorage.setItem(
+      'weather-atlas-theme',
+      enabled ? 'dark' : 'light',
+    );
+  }
+
+  protected toggleDyslexiaFont(event: Event): void {
+    const enabled = (event.target as HTMLInputElement).checked;
+    this.dyslexiaFont.set(enabled);
+    this.applyPreferences();
+    this.document.defaultView?.localStorage.setItem(
+      'weather-atlas-font',
+      enabled ? 'dyslexia' : 'standard',
+    );
+  }
+
+  private applyPreferences(): void {
+    const root = this.document.documentElement;
+    root.dataset['theme'] = this.darkMode() ? 'dark' : 'light';
+    root.dataset['readableFont'] = this.dyslexiaFont() ? 'dyslexia' : 'standard';
   }
 
   protected logout(): void {

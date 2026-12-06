@@ -13,6 +13,9 @@ class TestRoute {}
 
 describe('AppShell', () => {
   beforeEach(async () => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-readable-font');
     await TestBed.configureTestingModule({
       imports: [AppShell],
       providers: [
@@ -77,6 +80,29 @@ describe('AppShell', () => {
     fixture.detectChanges();
     expect(menuButton.getAttribute('aria-expanded')).toBe('false');
     expect(navigation.classList.contains('open')).toBe(false);
+  });
+
+  it('offers persisted dark mode and dyslexia-friendly font preferences', () => {
+    const fixture = TestBed.createComponent(AppShell);
+    fixture.detectChanges();
+
+    const toggle = fixture.nativeElement.querySelector(
+      'button[aria-controls="accessibility-options"]',
+    ) as HTMLButtonElement;
+    toggle.click();
+    fixture.detectChanges();
+
+    const options = Array.from(
+      fixture.nativeElement.querySelectorAll('#accessibility-options input'),
+    ) as HTMLInputElement[];
+    options[0].click();
+    options[1].click();
+    fixture.detectChanges();
+
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(document.documentElement.dataset['readableFont']).toBe('dyslexia');
+    expect(localStorage.getItem('weather-atlas-theme')).toBe('dark');
+    expect(localStorage.getItem('weather-atlas-font')).toBe('dyslexia');
   });
 
   it('marks the active route in the primary navigation', async () => {
