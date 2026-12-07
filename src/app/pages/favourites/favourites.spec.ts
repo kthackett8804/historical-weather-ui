@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 import { Favourites } from './favourites';
@@ -67,6 +67,8 @@ describe('Favourites', () => {
     }).compileComponents();
   });
 
+  afterEach(() => vi.unstubAllGlobals());
+
   it('loads and displays the authenticated user’s favourite locations', () => {
     apiServiceSpy.getFavourites.mockReturnValue(of({ favourites: [savedFavourite] }));
     const fixture = TestBed.createComponent(Favourites);
@@ -78,6 +80,7 @@ describe('Favourites', () => {
     expect(fixture.nativeElement.textContent).toContain('Canada');
     expect(fixture.nativeElement.querySelector('#favourite-country')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#favourite-location')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#favourite-details-title')).toBeNull();
   });
 
   it('validates required fields and saves a favourite through the API', () => {
@@ -119,17 +122,10 @@ describe('Favourites', () => {
     expect(fixture.nativeElement.textContent).toContain('Canada');
   });
 
-  it('edits and deletes a favourite location without a redundant detail view', () => {
-    vi.stubGlobal('confirm', vi.fn(() => true));
+  it('edits a favourite location through its form', () => {
     apiServiceSpy.getFavourites.mockReturnValue(of({ favourites: [savedFavourite] }));
     const fixture = TestBed.createComponent(Favourites);
     fixture.detectChanges();
-
-    expect(
-      Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
-        .some((button) => button.textContent?.trim() === 'View details'),
-    ).toBe(false);
-    expect(fixture.nativeElement.querySelector('#favourite-details-title')).toBeNull();
 
     const editButton = Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
@@ -137,17 +133,27 @@ describe('Favourites', () => {
     editButton?.click();
     fixture.detectChanges();
 
-    const component = fixture.componentInstance as unknown as {
-      editCountry: { set(value: string): void };
-      editLocationName: { set(value: string): void };
-      editPreferred: { set(value: boolean): void };
-    };
-    component.editCountry.set('Iceland');
-    component.editLocationName.set('Reykjavik');
-    component.editPreferred.set(true);
-    fixture.detectChanges();
-    (fixture.nativeElement.querySelector('li form') as HTMLFormElement)
-      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    const country = fixture.nativeElement.querySelector(
+      '#edit-country-favourite-1',
+    ) as HTMLInputElement;
+    country.value = 'Iceland';
+    country.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const location = fixture.nativeElement.querySelector(
+      '#edit-location-favourite-1',
+    ) as HTMLInputElement;
+    location.value = 'Reykjavik';
+    location.dispatchEvent(new Event('input', { bubbles: true }));
+
+    const preferred = fixture.nativeElement.querySelector(
+      'input[name="editPreferred"]',
+    ) as HTMLInputElement;
+    preferred.checked = true;
+    preferred.dispatchEvent(new Event('change', { bubbles: true }));
+
+    (fixture.nativeElement.querySelector('.edit-form') as HTMLFormElement).dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
     fixture.detectChanges();
 
     expect(apiServiceSpy.updateFavourite).toHaveBeenCalledWith(
@@ -156,12 +162,18 @@ describe('Favourites', () => {
       { country: 'Iceland', location_name: 'Reykjavik', preferred: true },
     );
     expect(fixture.nativeElement.textContent).toContain('Favourite updated successfully.');
+  });
 
-    const deleteButton = Array.from(
-      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
-    ).find((button) => button.textContent?.trim() === 'Delete');
-    deleteButton?.click();
+  it('deletes a favourite location after confirmation', () => {
+    vi.stubGlobal('confirm', vi.fn(() => true));
+    apiServiceSpy.getFavourites.mockReturnValue(of({ favourites: [savedFavourite] }));
+    const fixture = TestBed.createComponent(Favourites);
     fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('.danger-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
     expect(apiServiceSpy.deleteFavourite).toHaveBeenCalledWith('user-1', 'favourite-1');
+    expect(fixture.nativeElement.textContent).not.toContain('Vancouver');
   });
 });

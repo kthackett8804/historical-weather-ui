@@ -25,7 +25,7 @@ describe('authGuard', () => {
     expect(await firstValueFrom(result as Observable<boolean>)).toBe(true);
   });
 
-  it('keeps favourites available with an authentication warning', () => {
+  it('keeps favourites available with an authentication warning', async () => {
     const auth = { loading$: of(false), isAuthenticated: false } as ApiAuthService;
     const warningRoute = {};
     const createUrlTree = vi.fn(() => warningRoute);
@@ -36,23 +36,17 @@ describe('authGuard', () => {
       ],
     });
 
-    let result: unknown;
-    TestBed.runInInjectionContext(() => {
-      const guardResult = authGuard(
+    const result = TestBed.runInInjectionContext(() =>
+      authGuard(
         { queryParams: {} } as unknown as ActivatedRouteSnapshot,
         { url: '/favourites' } as RouterStateSnapshot,
-      );
-      if (typeof guardResult === 'object' && 'subscribe' in guardResult) {
-        guardResult.subscribe((value) => {
-          result = value;
-        });
-      }
-    });
+      ),
+    );
 
+    await expect(firstValueFrom(result as Observable<unknown>)).resolves.toBe(warningRoute);
     expect(createUrlTree).toHaveBeenCalledWith(['/favourites'], {
       queryParams: { authRequired: 'true' },
     });
-    expect(result).toBe(warningRoute);
   });
 
   it('redirects an unauthenticated user to login', async () => {

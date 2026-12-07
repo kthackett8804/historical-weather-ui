@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, ActivatedRoute } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 import { Comparison } from './comparison';
@@ -65,6 +66,8 @@ describe('Comparison', () => {
     }).compileComponents();
   });
 
+  afterEach(() => vi.unstubAllGlobals());
+
   it('loads the user’s comparison areas and retrieves comparison results', () => {
     const fixture = TestBed.createComponent(Comparison);
     fixture.detectChanges();
@@ -72,6 +75,7 @@ describe('Comparison', () => {
     expect(apiServiceSpy.getComparisonAreas).toHaveBeenCalledWith('user-1');
     expect(fixture.nativeElement.textContent).toContain('Vancouver');
     expect(fixture.nativeElement.textContent).toContain('Canada');
+    expect(fixture.nativeElement.querySelector('#area-details-title')).toBeNull();
     expect(fixture.nativeElement.querySelector('button').disabled).toBe(false);
 
     (fixture.nativeElement.querySelector('[data-compare]') as HTMLButtonElement).click();
@@ -203,16 +207,9 @@ describe('Comparison', () => {
     expect(fixture.nativeElement.textContent).toContain('Japan');
   });
 
-  it('edits and deletes a comparison area without a redundant detail view', () => {
-    vi.stubGlobal('confirm', vi.fn(() => true));
+  it('edits a comparison area through its form', async () => {
     const fixture = TestBed.createComponent(Comparison);
     fixture.detectChanges();
-
-    expect(
-      Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
-        .some((button) => button.textContent?.trim() === 'View details'),
-    ).toBe(false);
-    expect(fixture.nativeElement.querySelector('#area-details-title')).toBeNull();
 
     const editButton = Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
@@ -220,15 +217,22 @@ describe('Comparison', () => {
     editButton?.click();
     fixture.detectChanges();
 
-    const component = fixture.componentInstance as unknown as {
-      editLabel: { set(value: string): void };
-      editLocationName: { set(value: string): void };
-      editCountry: { set(value: string): void };
-    };
-    component.editLabel.set('Primary');
-    component.editLocationName.set('Victoria');
-    component.editCountry.set('Canada');
+    fixture.debugElement
+      .query(By.css('#edit-label'))
+      .triggerEventHandler('ngModelChange', 'Primary');
     fixture.detectChanges();
+
+    fixture.debugElement
+      .query(By.css('#edit-location'))
+      .triggerEventHandler('ngModelChange', 'Victoria');
+    fixture.detectChanges();
+
+    fixture.debugElement
+      .query(By.css('#edit-country'))
+      .triggerEventHandler('ngModelChange', 'Canada');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
     (fixture.nativeElement.querySelector('[aria-labelledby="edit-area-title"] form') as HTMLFormElement)
       .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     fixture.detectChanges();
@@ -238,12 +242,20 @@ describe('Comparison', () => {
       'area-1',
       { label: 'Primary', location_name: 'Victoria', country: 'Canada' },
     );
+  });
+
+  it('deletes a comparison area after confirmation', () => {
+    vi.stubGlobal('confirm', vi.fn(() => true));
+    const fixture = TestBed.createComponent(Comparison);
+    fixture.detectChanges();
 
     const deleteButton = Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,
     ).find((button) => button.textContent?.trim() === 'Delete');
     deleteButton?.click();
     fixture.detectChanges();
+
     expect(apiServiceSpy.deleteComparisonArea).toHaveBeenCalledWith('user-1', 'area-1');
+    expect(fixture.nativeElement.textContent).not.toContain('Vancouver');
   });
 });

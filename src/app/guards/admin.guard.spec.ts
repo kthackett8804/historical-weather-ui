@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { of } from 'rxjs';
+import { firstValueFrom, Observable, of } from 'rxjs';
+import { vi } from 'vitest';
 import { ApiAuthService } from '../services/api-auth.service';
 import { adminGuard } from './admin.guard';
 
 describe('adminGuard', () => {
-  it('allows an authenticated admin', () => {
+  it('allows an authenticated admin', async () => {
     const auth = {
       loading$: of(false),
       isAuthenticated: true,
-      user: { role: 'admin' },
-    } as unknown as ApiAuthService;
+      isAdmin: true,
+    };
     TestBed.configureTestingModule({
       providers: [
         { provide: ApiAuthService, useValue: auth },
@@ -18,21 +19,20 @@ describe('adminGuard', () => {
       ],
     });
 
-    let result: unknown;
-    TestBed.runInInjectionContext(() => {
-      result = adminGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
-    });
+    const result = TestBed.runInInjectionContext(() =>
+      adminGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    );
 
-    expect(result).not.toBe(false);
+    await expect(firstValueFrom(result as Observable<boolean>)).resolves.toBe(true);
   });
 
-  it('redirects a non-admin user home', () => {
+  it('denies a non-admin user and redirects them home', async () => {
     const navigate = vi.fn(() => Promise.resolve(true));
     const auth = {
       loading$: of(false),
       isAuthenticated: true,
-      user: { role: 'user' },
-    } as unknown as ApiAuthService;
+      isAdmin: false,
+    };
     TestBed.configureTestingModule({
       providers: [
         { provide: ApiAuthService, useValue: auth },
@@ -40,13 +40,11 @@ describe('adminGuard', () => {
       ],
     });
 
-    TestBed.runInInjectionContext(() => {
-      const result = adminGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
-      if (typeof result === 'object' && 'subscribe' in result) {
-        result.subscribe();
-      }
-    });
+    const result = TestBed.runInInjectionContext(() =>
+      adminGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+    );
 
+    await expect(firstValueFrom(result as Observable<boolean>)).resolves.toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/']);
   });
 });
