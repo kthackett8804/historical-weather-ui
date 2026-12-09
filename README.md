@@ -24,6 +24,16 @@ bytes. `CORS_ALLOWED_ORIGINS` can override the default local origins
 (`http://localhost:4200,http://127.0.0.1:4200`). Never commit the JWT signing
 key.
 
+## External endpoints and services
+
+| Endpoint / service | Owner | Purpose |
+|---|---|---|
+| `/api/v1.0/*` (development: `http://127.0.0.1:8080`) | Historical Weather project team | Flask backend for weather data and account, favourites, reviews, air-quality, and astronomical-event operations. |
+| Google Maps JavaScript API (`maps.googleapis.com/maps/api/js`) | Google | Nearby-weather map and coordinate selection. The browser API key is configured in `src/index.html`. |
+| Auth0 tenant (`dev-soxcasvvmapz284l.us.auth0.com`) | Project/Auth0 | Social or redirect-based login, ID tokens, logout, and session renewal. |
+| Google Fonts (`fonts.googleapis.com`) | Google | Loads Lexend and Atkinson Hyperlegible fonts; OpenDyslexic is referenced locally as a fallback. |
+| AG Charts (`ag-charts-angular` and `ag-charts-community`) | AG Grid | Renders the monthly weather trend chart in the UI. This is an npm library, not a separate runtime endpoint. |
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
