@@ -22,8 +22,10 @@ import type {
 } from '../../models';
 import { ApiService } from '../../services/api.service';
 
+/** Type alias for tab Id values. */
 type TabId = 'country' | 'extremes' | 'air' | 'reviews' | 'daylight';
 
+/** Angular class that implements analytics behavior. */
 @Component({
   selector: 'app-analytics',
   imports: [FormsModule, LocationSuggestions, MonthlyTrendChart, TemperatureColor],
@@ -647,8 +649,11 @@ type TabId = 'country' | 'extremes' | 'air' | 'reviews' | 'daylight';
   `,
 })
 export class Analytics implements OnInit {
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
 
+  /** tabs used by this component or service; */
+  /** Analytics tab definitions for the available dashboard views. */
   protected readonly tabs: { id: TabId; label: string }[] = [
     { id: 'country', label: 'Country' },
     { id: 'extremes', label: 'Extreme weather' },
@@ -657,56 +662,93 @@ export class Analytics implements OnInit {
     { id: 'daylight', label: 'Daylight' },
   ];
 
+  /** active Tab used by this component or service; */
   protected activeTab = signal<TabId>('country');
 
   /** Tabs whose data has already been requested, so each loads only once. */
   private readonly loadedTabs = new Set<TabId>(['country']);
 
+  /** country used by this component or service; */
   protected country = '';
+  /** extreme Limit used by this component or service; */
   protected extremeLimit = 10;
+  /** min Reviews used by this component or service; */
   protected minReviews = 0;
 
+  /** ranking Index used by this component or service; */
   protected rankingIndex = '';
+  /** ranking Order used by this component or service; */
   protected rankingOrder: SortOrder = 'desc';
 
+  /** daylight Group used by this component or service; */
   protected daylightGroup: 'country' | 'month' = 'country';
 
+  /** anomaly Page used by this component or service; */
   protected anomalyPage = 1;
+  /** anomaly Per Page used by this component or service; */
   protected anomalyPerPage = 10;
 
+  /** country Loading used by this component or service; */
   protected countryLoading = signal(false);
+  /** country Error used by this component or service; */
   protected countryError = signal('');
 
+  /** extreme Loading used by this component or service; */
   protected extremeLoading = signal(false);
+  /** extreme Error used by this component or service; */
   protected extremeError = signal('');
 
+  /** ranking Loading used by this component or service; */
   protected rankingLoading = signal(false);
+  /** ranking Error used by this component or service; */
   protected rankingError = signal('');
 
+  /** review Loading used by this component or service; */
   protected reviewLoading = signal(false);
+  /** review Error used by this component or service; */
   protected reviewError = signal('');
 
+  /** daylight Loading used by this component or service; */
   protected daylightLoading = signal(false);
+  /** daylight Error used by this component or service; */
   protected daylightError = signal('');
 
+  /** anomaly Loading used by this component or service; */
   protected anomalyLoading = signal(false);
+  /** anomaly Error used by this component or service; */
   protected anomalyError = signal('');
 
+  /** summary used by this component or service; */
   protected summary = signal<CountrySummary | null>(null);
+  /** monthly Trend used by this component or service; */
   protected monthlyTrend = signal<MonthlyWeatherTrend[]>([]);
+  /** pollutants used by this component or service; */
   protected pollutants = signal<PollutantAverage[]>([]);
+  /** moon Phases used by this component or service; */
   protected moonPhases = signal<MoonPhaseDistributionResponse | null>(null);
 
+  /** extremes used by this component or service; */
   protected extremes = signal<ExtremeWeatherResponse | null>(null);
+  /** ranking used by this component or service; */
   protected ranking = signal<AirQualityRankingResponse | null>(null);
+  /** review Stats used by this component or service; */
   protected reviewStats = signal<ReviewStatsResponse | null>(null);
+  /** daylight used by this component or service; */
   protected daylight = signal<DaylightHoursEntry[]>([]);
+  /** daylight Anomalies used by this component or service; */
   protected daylightAnomalies = signal<DaylightAnomaliesResponse | null>(null);
 
+  /**
+   * Runs ng on init data or state.
+   */
   ngOnInit(): void {
     // The Country tab is user-driven (needs a country), so nothing to preload.
   }
 
+  /**
+   * Updates select tab data or state.
+   * @param id The resource identifier.
+   */
   protected selectTab(id: TabId): void {
     this.activeTab.set(id);
 
@@ -732,9 +774,16 @@ export class Analytics implements OnInit {
     }
   }
 
+  /**
+   * Handles on tab keydown data or state.
+   * @param event The UI event containing the updated value.
+   * @param index The index value.
+   */
   protected onTabKeydown(event: KeyboardEvent, index: number): void {
-    const last = this.tabs.length - 1;
-    let next: number;
+    /** Defines last for application use. */
+const last = this.tabs.length - 1;
+        /** Defines next for application use. */
+let next: number;
 
     switch (event.key) {
       case 'ArrowRight':
@@ -754,22 +803,37 @@ export class Analytics implements OnInit {
     }
 
     event.preventDefault();
-    const tab = this.tabs[next];
+    /** Defines tab for application use. */
+const tab = this.tabs[next];
     this.selectTab(tab.id);
     queueMicrotask(() => document.getElementById('tab-' + tab.id)?.focus());
   }
 
+  /**
+   * Runs star indexes data or state.
+   * @param rating The review rating.
+   * @returns The result of the operation.
+   */
   protected starIndexes(rating: number): number[] {
-    const safeRating = Math.max(0, Math.min(5, Math.round(rating)));
+    /** Defines safe Rating for application use. */
+const safeRating = Math.max(0, Math.min(5, Math.round(rating)));
     return Array.from({ length: safeRating }, (_, index) => index);
   }
 
+  /**
+   * Handles on country input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onCountryInput(event: Event): void {
     this.country = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Retrieves load country analytics data or state.
+   */
   protected loadCountryAnalytics(): void {
-    const country = this.country.trim();
+    /** Defines country for application use. */
+const country = this.country.trim();
 
     if (!country) {
       this.countryError.set('Enter a country to load its analytics.');
@@ -799,6 +863,9 @@ export class Analytics implements OnInit {
     });
   }
 
+  /**
+   * Retrieves load extreme weather data or state.
+   */
   protected loadExtremeWeather(): void {
     if (!Number.isInteger(this.extremeLimit) || Number(this.extremeLimit) < 1) {
       this.extremeError.set('Enter a positive whole number for the result limit.');
@@ -820,8 +887,12 @@ export class Analytics implements OnInit {
     });
   }
 
+  /**
+   * Retrieves load air quality ranking data or state.
+   */
   protected loadAirQualityRanking(): void {
-    const params: AirQualityRankingParams = {
+    /** Defines params for application use. */
+const params: AirQualityRankingParams = {
       index: this.rankingIndex.trim() || undefined,
       order: this.rankingOrder,
     };
@@ -841,6 +912,9 @@ export class Analytics implements OnInit {
     });
   }
 
+  /**
+   * Retrieves load review stats data or state.
+   */
   protected loadReviewStats(): void {
     if (!Number.isInteger(this.minReviews) || this.minReviews < 0) {
       this.reviewError.set('Enter a valid non-negative whole number for minimum reviews.');
@@ -862,6 +936,9 @@ export class Analytics implements OnInit {
     });
   }
 
+  /**
+   * Retrieves load daylight hours data or state.
+   */
   protected loadDaylightHours(): void {
     this.daylightLoading.set(true);
     this.daylightError.set('');
@@ -878,6 +955,9 @@ export class Analytics implements OnInit {
     });
   }
 
+  /**
+   * Retrieves load daylight anomalies data or state.
+   */
   protected loadDaylightAnomalies(): void {
     if (
       !Number.isInteger(this.anomalyPage) ||
@@ -889,7 +969,8 @@ export class Analytics implements OnInit {
       return;
     }
 
-    const params: DaylightAnomaliesParams = {
+    /** Defines params for application use. */
+const params: DaylightAnomaliesParams = {
       page: this.anomalyPage,
       per_page: this.anomalyPerPage,
     };
@@ -909,6 +990,9 @@ export class Analytics implements OnInit {
     });
   }
 
+  /**
+   * Handles previous anomaly page data or state.
+   */
   protected previousAnomalyPage(): void {
     if (this.anomalyPage > 1) {
       this.anomalyPage--;
@@ -916,8 +1000,12 @@ export class Analytics implements OnInit {
     }
   }
 
+  /**
+   * Handles next anomaly page data or state.
+   */
   protected nextAnomalyPage(): void {
-    const anomalies = this.daylightAnomalies();
+    /** Defines anomalies for application use. */
+const anomalies = this.daylightAnomalies();
 
     if (anomalies && this.anomalyPage < anomalies.total_pages) {
       this.anomalyPage++;
@@ -925,6 +1013,12 @@ export class Analytics implements OnInit {
     }
   }
 
+  /**
+   * Runs astronomical event time data or state.
+   * @param record The record value.
+   * @param eventName The event name value.
+   * @returns The result of the operation.
+   */
   protected astronomicalEventTime(record: WeatherRecord, eventName: 'sunrise' | 'sunset'): string {
     return (
       record.astronomical_events?.find((event) => event.event.toLowerCase() === eventName)?.time ??
@@ -932,6 +1026,12 @@ export class Analytics implements OnInit {
     );
   }
 
+  /**
+   * Runs error message data or state.
+   * @param error The error value.
+   * @param fallback The fallback value.
+   * @returns The result of the operation.
+   */
   private errorMessage(error: unknown, fallback: string): string {
     return error instanceof HttpErrorResponse ? (error.error?.message ?? fallback) : fallback;
   }

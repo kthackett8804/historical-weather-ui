@@ -6,6 +6,7 @@ import { AdminOnlyDirective } from '../../components/admin-only/admin-only.direc
 import type { AirQualityReading, UpdateAirQualityReadingRequest } from '../../models';
 import { ApiService } from '../../services/api.service';
 
+/** Angular class that implements air Quality behavior. */
 @Component({
   selector: 'app-air-quality',
   imports: [AdminOnlyDirective, FormsModule, RouterLink],
@@ -385,37 +386,62 @@ import { ApiService } from '../../services/api.service';
   `,
 })
 export class AirQuality implements OnInit {
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
 
+  /** weather Id used by this component or service; */
   protected readonly weatherId = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
+  /** readings used by this component or service; */
   protected readings = signal<AirQualityReading[]>([]);
+  /** selected Reading used by this component or service; */
   protected selectedReading = signal<AirQualityReading | null>(null);
 
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** saving used by this component or service; */
   protected saving = signal(false);
+  /** updating used by this component or service; */
   protected updating = signal(false);
+  /** show Add Form used by this component or service; */
   protected showAddForm = signal(false);
 
+  /** loading Reading Id used by this component or service; */
   protected loadingReadingId = signal<string | null>(null);
+  /** deleting Reading Id used by this component or service; */
   protected deletingReadingId = signal<string | null>(null);
 
+  /** reading Details Loading used by this component or service; */
   protected readingDetailsLoading = signal(false);
+  /** reading Details Error used by this component or service; */
   protected readingDetailsError = signal('');
 
+  /** error used by this component or service; */
   protected error = signal('');
 
+  /** type used by this component or service; */
   protected type: '' | 'pollutant' | 'index' = '';
+  /** name used by this component or service; */
   protected name = '';
+  /** value used by this component or service; */
   protected value = '';
+  /** feedback used by this component or service; */
   protected feedback = signal('');
 
+  /** editing Reading Id used by this component or service; */
   protected editingReadingId = signal<string | null>(null);
+  /** edit Type used by this component or service; */
   protected editType: 'pollutant' | 'index' = 'pollutant';
+  /** edit Name used by this component or service; */
   protected editName = '';
+  /** edit Value used by this component or service; */
   protected editValue = '';
+  /** edit Feedback used by this component or service; */
   protected editFeedback = signal('');
 
+  /**
+   * Runs ng on init data or state.
+   */
   ngOnInit(): void {
     if (!this.weatherId) {
       this.error.set('Select a weather record to see its air-quality readings.');
@@ -425,12 +451,18 @@ export class AirQuality implements OnInit {
     this.loadReadings();
   }
 
+  /**
+   * Updates toggle add form data or state.
+   */
   protected toggleAddForm(): void {
     this.showAddForm.update((open) => !open);
     this.feedback.set('');
   }
 
   // GET all air-quality readings
+  /**
+   * Retrieves load readings data or state.
+   */
   private loadReadings(): void {
     if (!this.weatherId) return;
 
@@ -450,6 +482,10 @@ export class AirQuality implements OnInit {
   }
 
   // GET individual air-quality reading
+  /**
+   * Handles view reading data or state.
+   * @param readingId The air-quality reading identifier.
+   */
   protected viewReading(readingId: string): void {
     if (!this.weatherId) return;
 
@@ -472,12 +508,19 @@ export class AirQuality implements OnInit {
     });
   }
 
+  /**
+   * Handles close details data or state.
+   */
   protected closeDetails(): void {
     this.selectedReading.set(null);
     this.readingDetailsError.set('');
   }
 
   // Start editing
+  /**
+   * Handles start edit data or state.
+   * @param reading The reading value.
+   */
   protected startEdit(reading: AirQualityReading): void {
     this.editingReadingId.set(reading._id);
     this.editType = reading.type;
@@ -487,6 +530,9 @@ export class AirQuality implements OnInit {
     this.feedback.set('');
   }
 
+  /**
+   * Handles cancel edit data or state.
+   */
   protected cancelEdit(): void {
     this.editingReadingId.set(null);
     this.editType = 'pollutant';
@@ -496,9 +542,14 @@ export class AirQuality implements OnInit {
   }
 
   // PATCH update air-quality reading
+  /**
+   * Updates update reading data or state.
+   */
   protected updateReading(): void {
-    const readingId = this.editingReadingId();
-    const readingValue = Number(this.editValue);
+    /** Defines reading Id for application use. */
+const readingId = this.editingReadingId();
+    /** Defines reading Value for application use. */
+const readingValue = Number(this.editValue);
 
     if (
       !this.weatherId ||
@@ -512,11 +563,15 @@ export class AirQuality implements OnInit {
       return;
     }
 
-    const updatedType = this.editType;
-    const updatedName = this.editName.trim();
-    const updatedValue = readingValue;
+    /** Defines updated Type for application use. */
+const updatedType = this.editType;
+    /** Defines updated Name for application use. */
+const updatedName = this.editName.trim();
+    /** Defines updated Value for application use. */
+const updatedValue = readingValue;
 
-    const request: UpdateAirQualityReadingRequest = {
+    /** Defines request for application use. */
+const request: UpdateAirQualityReadingRequest = {
       type: updatedType,
       name: updatedName,
       value: updatedValue,
@@ -540,7 +595,8 @@ export class AirQuality implements OnInit {
           ),
         );
 
-        const currentSelected = this.selectedReading();
+              /** Defines current Selected for application use. */
+  const currentSelected = this.selectedReading();
 
         if (currentSelected?._id === readingId) {
           this.selectedReading.set({
@@ -563,10 +619,15 @@ export class AirQuality implements OnInit {
   }
 
   // DELETE air-quality reading
+  /**
+   * Deletes delete reading data or state.
+   * @param reading The reading value.
+   */
   protected deleteReading(reading: AirQualityReading): void {
     if (!this.weatherId) return;
 
-    const confirmed = confirm('Are you sure you want to delete this air-quality reading?');
+    /** Defines confirmed for application use. */
+const confirmed = confirm('Are you sure you want to delete this air-quality reading?');
 
     if (!confirmed) return;
 
@@ -595,22 +656,39 @@ export class AirQuality implements OnInit {
     });
   }
 
+  /**
+   * Handles on type change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onTypeChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value;
+    /** Defines value for application use. */
+const value = (event.target as HTMLSelectElement).value;
     this.type = value === 'pollutant' || value === 'index' ? value : '';
   }
 
+  /**
+   * Handles on name input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onNameInput(event: Event): void {
     this.name = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on value input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onValueInput(event: Event): void {
     this.value = (event.target as HTMLInputElement).value;
   }
 
   // POST create air-quality reading
+  /**
+   * Creates submit reading data or state.
+   */
   protected submitReading(): void {
-    const readingValue = Number(this.value);
+    /** Defines reading Value for application use. */
+const readingValue = Number(this.value);
 
     if (
       !this.weatherId ||
@@ -652,6 +730,12 @@ export class AirQuality implements OnInit {
       });
   }
 
+  /**
+   * Runs error message data or state.
+   * @param error The error value.
+   * @param fallback The fallback value.
+   * @returns The result of the operation.
+   */
   private errorMessage(error: unknown, fallback: string): string {
     return error instanceof HttpErrorResponse ? (error.error?.message ?? fallback) : fallback;
   }

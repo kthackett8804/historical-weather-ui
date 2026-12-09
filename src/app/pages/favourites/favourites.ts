@@ -8,6 +8,7 @@ import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
 
+/** Angular class that implements favourites behavior. */
 @Component({
   selector: 'app-favourites',
   imports: [AsyncPipe, FormsModule, RouterLink],
@@ -517,36 +518,57 @@ import type { FavouriteLocation, UpdateFavouriteRequest } from '../../models';
   `,
 })
 export class Favourites implements OnInit {
+  /** auth used by this component or service; */
   protected readonly auth = inject(ApiAuthService);
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
 
+  /** show Warning used by this component or service; */
   protected showWarning =
     inject(ActivatedRoute).snapshot.queryParamMap.get('authRequired') === 'true';
 
+  /** favourites used by this component or service; */
   protected favourites = signal<FavouriteLocation[]>([]);
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** error used by this component or service; */
   protected error = signal('');
 
+  /** country used by this component or service; */
   protected country = '';
+  /** location Name used by this component or service; */
   protected locationName = '';
+  /** preferred used by this component or service; */
   protected preferred = false;
+  /** feedback used by this component or service; */
   protected feedback = signal('');
 
   // Edit favourite state
+  /** editing Favourite Id used by this component or service; */
   protected editingFavouriteId = signal<string | null>(null);
+  /** edit Country used by this component or service; */
   protected editCountry = signal('');
+  /** edit Location Name used by this component or service; */
   protected editLocationName = signal('');
+  /** edit Preferred used by this component or service; */
   protected editPreferred = signal(false);
+  /** saving Favourite Id used by this component or service; */
   protected savingFavouriteId = signal<string | null>(null);
 
   // Delete favourite state
+  /** deleting Favourite Id used by this component or service; */
   protected deletingFavouriteId = signal<string | null>(null);
 
   // Feedback for editing and deleting
+  /** favourite Action Feedback used by this component or service; */
   protected favouriteActionFeedback = signal('');
 
+  /**
+   * Runs ng on init data or state.
+   */
   ngOnInit(): void {
-    const userId = this.auth.currentSession?.user_id;
+    /** Defines user Id for application use. */
+const userId = this.auth.currentSession?.user_id;
 
     if (!userId) return;
 
@@ -567,6 +589,10 @@ export class Favourites implements OnInit {
   }
 
   // Start editing a favourite
+  /**
+   * Handles start edit data or state.
+   * @param favourite The favourite value.
+   */
   protected startEdit(favourite: FavouriteLocation): void {
     this.editingFavouriteId.set(favourite._id);
     this.editCountry.set(favourite.country);
@@ -575,6 +601,9 @@ export class Favourites implements OnInit {
     this.favouriteActionFeedback.set('');
   }
 
+  /**
+   * Handles cancel edit data or state.
+   */
   protected cancelEdit(): void {
     this.editingFavouriteId.set(null);
     this.editCountry.set('');
@@ -582,19 +611,35 @@ export class Favourites implements OnInit {
     this.editPreferred.set(false);
   }
 
+  /**
+   * Handles on edit country input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onEditCountryInput(event: Event): void {
     this.editCountry.set((event.target as HTMLInputElement).value);
   }
 
+  /**
+   * Handles on edit location input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onEditLocationInput(event: Event): void {
     this.editLocationName.set((event.target as HTMLInputElement).value);
   }
 
+  /**
+   * Handles on edit preferred change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onEditPreferredChange(event: Event): void {
     this.editPreferred.set((event.target as HTMLInputElement).checked);
   }
 
   // Save the edited favourite using PATCH
+  /**
+   * Updates save favourite data or state.
+   * @param favouriteId The favourite identifier.
+   */
   protected saveFavourite(favouriteId: string): void {
     if (!this.editCountry().trim() || !this.editLocationName().trim()) {
       this.favouriteActionFeedback.set(
@@ -603,7 +648,8 @@ export class Favourites implements OnInit {
       return;
     }
 
-    const userId = this.auth.currentSession?.user_id;
+    /** Defines user Id for application use. */
+const userId = this.auth.currentSession?.user_id;
 
     if (!userId) {
       this.favouriteActionFeedback.set(
@@ -612,7 +658,8 @@ export class Favourites implements OnInit {
       return;
     }
 
-    const request: UpdateFavouriteRequest = {
+    /** Defines request for application use. */
+const request: UpdateFavouriteRequest = {
       country: this.editCountry().trim(),
       location_name: this.editLocationName().trim(),
       preferred: this.editPreferred(),
@@ -646,14 +693,20 @@ export class Favourites implements OnInit {
   }
 
   // Delete a favourite using DELETE
+  /**
+   * Deletes delete favourite data or state.
+   * @param favouriteId The favourite identifier.
+   */
   protected deleteFavourite(favouriteId: string): void {
-    const confirmed = window.confirm(
+    /** Defines confirmed for application use. */
+const confirmed = window.confirm(
       'Are you sure you want to delete this favourite location?'
     );
 
     if (!confirmed) return;
 
-    const userId = this.auth.currentSession?.user_id;
+    /** Defines user Id for application use. */
+const userId = this.auth.currentSession?.user_id;
 
     if (!userId) {
       this.favouriteActionFeedback.set(
@@ -690,25 +743,41 @@ export class Favourites implements OnInit {
   }
 
   // Existing create favourite functionality
+  /**
+   * Handles on country input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onCountryInput(event: Event): void {
     this.country = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on location input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onLocationInput(event: Event): void {
     this.locationName = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on preferred change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onPreferredChange(event: Event): void {
     this.preferred = (event.target as HTMLInputElement).checked;
   }
 
+  /**
+   * Creates submit favourite data or state.
+   */
   protected submitFavourite(): void {
     if (!this.country.trim() || !this.locationName.trim()) {
       this.feedback.set('Enter a country and location name to continue.');
       return;
     }
 
-    const userId = this.auth.currentSession?.user_id;
+    /** Defines user Id for application use. */
+const userId = this.auth.currentSession?.user_id;
 
     if (!userId) {
       this.feedback.set('Sign in again before saving a favourite location.');
@@ -737,6 +806,12 @@ export class Favourites implements OnInit {
     });
   }
 
+  /**
+   * Runs error message data or state.
+   * @param error The error value.
+   * @param fallback The fallback value.
+   * @returns The result of the operation.
+   */
   private errorMessage(error: unknown, fallback: string): string {
     return error instanceof HttpErrorResponse
       ? error.error?.message ?? fallback

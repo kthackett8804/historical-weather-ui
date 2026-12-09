@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiAuthService } from '../../services/api-auth.service';
 
+/** Angular class that implements account behavior. */
 @Component({
   selector: 'app-account',
   imports: [AsyncPipe, RouterLink],
@@ -182,9 +183,14 @@ import { ApiAuthService } from '../../services/api-auth.service';
   `,
 })
 export class Account {
+  /** auth used by this component or service; */
   protected readonly auth = inject(ApiAuthService);
+  /** logout Error used by this component or service; */
   protected readonly logoutError = signal('');
 
+  /**
+   * Handles logout data or state.
+   */
   protected logout(): void {
     this.logoutError.set('');
     this.auth.logout().subscribe({

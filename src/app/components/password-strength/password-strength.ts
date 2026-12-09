@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
+/** Angular class that implements password Strength behavior. */
 @Component({
   selector: 'app-password-strength',
   template: `
@@ -103,9 +104,12 @@ import { Component, computed, input } from '@angular/core';
   `,
 })
 export class PasswordStrength {
+  /** password used by this component or service; */
   readonly password = input('');
 
+  /** steps used by this component or service; */
   protected readonly steps = [1, 2, 3, 4, 5];
+  /** requirements used by this component or service; */
   protected readonly requirements = computed(() => [
     { label: 'At least 8 characters', met: this.password().length >= 8 },
     { label: 'A lowercase letter', met: /[a-z]/.test(this.password()) },
@@ -113,9 +117,11 @@ export class PasswordStrength {
     { label: 'A number', met: /\d/.test(this.password()) },
     { label: 'A special character', met: /[^A-Za-z0-9]/.test(this.password()) },
   ]);
+  /** score used by this component or service; */
   protected readonly score = computed(
     () => this.requirements().filter((requirement) => requirement.met).length,
   );
+  /** strength Label used by this component or service; */
   protected readonly strengthLabel = computed(() => {
     if (!this.password()) return 'Not entered';
     if (this.score() <= 2) return 'Weak';
@@ -123,6 +129,7 @@ export class PasswordStrength {
     if (this.score() === 4) return 'Good';
     return 'Strong';
   });
+  /** strength Class used by this component or service; */
   protected readonly strengthClass = computed(() => {
     if (!this.password()) return '';
     if (this.score() <= 2) return 'weak';

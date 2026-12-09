@@ -7,6 +7,7 @@ import { TemperatureColor } from '../../components/temperature-color/temperature
 import type { UpdateWeatherReviewRequest, WeatherRecord, WeatherReview } from '../../models';
 import { ApiService } from '../../services/api.service';
 
+/** Angular class that implements weather Details behavior. */
 @Component({
   selector: 'app-weather-details',
   imports: [AdminOnlyDirective, FormsModule, RouterLink, TemperatureColor],
@@ -485,28 +486,53 @@ import { ApiService } from '../../services/api.service';
   `,
 })
 export class WeatherDetails implements OnInit {
+  /** route used by this component or service; */
   private readonly route = inject(ActivatedRoute);
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
+  /** weather Id used by this component or service; */
   protected weatherId: string | null = null;
+  /** weather used by this component or service; */
   protected weather = signal<WeatherRecord | null>(null);
+  /** reviews used by this component or service; */
   protected reviews = signal<WeatherReview[]>([]);
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** error used by this component or service; */
   protected error = signal('');
+  /** rating used by this component or service; */
   protected rating = '';
+  /** review Text used by this component or service; */
   protected reviewText = '';
+  /** feedback used by this component or service; */
   protected feedback = signal('');
+  /** updating used by this component or service; */
   protected updating = signal(false);
+  /** deleting Review Id used by this component or service; */
   protected deletingReviewId = signal<string | null>(null);
+  /** editing Review Id used by this component or service; */
   protected editingReviewId = signal<string | null>(null);
+  /** edit Rating used by this component or service; */
   protected editRating = '';
+  /** edit Comment used by this component or service; */
   protected editComment = '';
+  /** edit Feedback used by this component or service; */
   protected editFeedback = signal('');
 
+  /**
+   * Runs star indexes data or state.
+   * @param rating The review rating.
+   * @returns The result of the operation.
+   */
   protected starIndexes(rating: number): number[] {
-    const safeRating = Math.max(0, Math.min(5, Math.round(rating)));
+    /** Defines safe Rating for application use. */
+const safeRating = Math.max(0, Math.min(5, Math.round(rating)));
     return Array.from({ length: safeRating }, (_, index) => index);
   }
 
+  /**
+   * Runs ng on init data or state.
+   */
   ngOnInit(): void {
     this.weatherId = this.route.snapshot.paramMap.get('id');
     if (!this.weatherId) return;
@@ -538,14 +564,26 @@ export class WeatherDetails implements OnInit {
     });
   }
 
+  /**
+   * Handles on rating change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onRatingChange(event: Event): void {
     this.rating = (event.target as HTMLSelectElement).value;
   }
 
+  /**
+   * Handles on review input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onReviewInput(event: Event): void {
     this.reviewText = (event.target as HTMLTextAreaElement).value;
   }
 
+  /**
+   * Creates submit review data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected submitReview(event: Event): void {
     event.preventDefault();
 
@@ -581,6 +619,10 @@ export class WeatherDetails implements OnInit {
       });
   }
 
+  /**
+   * Handles start edit data or state.
+   * @param review The review value.
+   */
   protected startEdit(review: WeatherReview): void {
     this.editingReviewId.set(review._id);
     this.editRating = String(review.rating);
@@ -588,6 +630,9 @@ export class WeatherDetails implements OnInit {
     this.editFeedback.set('');
   }
 
+  /**
+   * Handles cancel edit data or state.
+   */
   protected cancelEdit(): void {
     this.editingReviewId.set(null);
     this.editRating = '';
@@ -595,9 +640,14 @@ export class WeatherDetails implements OnInit {
     this.editFeedback.set('');
   }
 
+  /**
+   * Updates update review data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected updateReview(event: Event): void {
     event.preventDefault();
-    const reviewId = this.editingReviewId();
+    /** Defines review Id for application use. */
+const reviewId = this.editingReviewId();
 
     if (
       !this.weatherId ||
@@ -610,7 +660,8 @@ export class WeatherDetails implements OnInit {
       return;
     }
 
-    const request: UpdateWeatherReviewRequest = {
+    /** Defines request for application use. */
+const request: UpdateWeatherReviewRequest = {
       rating: Number(this.editRating),
       comment: this.editComment.trim(),
     };
@@ -636,6 +687,10 @@ export class WeatherDetails implements OnInit {
     });
   }
 
+  /**
+   * Deletes delete review data or state.
+   * @param review The review value.
+   */
   protected deleteReview(review: WeatherReview): void {
     if (!this.weatherId || !confirm('Are you sure you want to delete this review?')) {
       return;

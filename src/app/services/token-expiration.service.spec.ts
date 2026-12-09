@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { TokenExpirationService } from './token-expiration.service';
 
+/**
+ * Creates create token data or state.
+ * @param expirationSeconds The expiration seconds value.
+ * @returns The result of the operation.
+ */
 const createToken = (expirationSeconds: number): string => {
   const payload = btoa(JSON.stringify({ exp: expirationSeconds }));
   return `header.${payload}.signature`;

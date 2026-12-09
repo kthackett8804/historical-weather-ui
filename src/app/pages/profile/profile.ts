@@ -7,6 +7,7 @@ import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 import { ValidationService } from '../../services/validation.service';
 
+/** Angular class that implements profile behavior. */
 @Component({
   selector: 'app-profile',
   imports: [FormsModule],
@@ -42,21 +43,37 @@ import { ValidationService } from '../../services/validation.service';
   `,
 })
 export class Profile implements OnInit {
+  /** route used by this component or service; */
   private readonly route = inject(ActivatedRoute);
+  /** auth used by this component or service; */
   private readonly auth = inject(ApiAuthService);
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
+  /** validation used by this component or service; */
   private readonly validation = inject(ValidationService);
+  /** user used by this component or service; */
   protected user = signal<User | null>(null);
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** saving used by this component or service; */
   protected saving = signal(false);
+  /** error used by this component or service; */
   protected error = signal('');
+  /** feedback used by this component or service; */
   protected feedback = signal('');
+  /** username used by this component or service; */
   protected username = '';
+  /** email used by this component or service; */
   protected email = '';
+  /** user Id used by this component or service; */
   private userId: string | null = null;
 
+  /**
+   * Runs ng on init data or state.
+   */
   ngOnInit(): void {
-    const routeUserId = this.route.snapshot.paramMap.get('userId');
+    /** Defines route User Id for application use. */
+const routeUserId = this.route.snapshot.paramMap.get('userId');
     this.userId = routeUserId === 'me' ? this.auth.currentSession?.user_id ?? null : routeUserId;
     if (!this.userId) {
       this.error.set('Sign in again to load your profile.');
@@ -78,26 +95,41 @@ export class Profile implements OnInit {
     });
   }
 
+  /**
+   * Handles on username input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onUsernameInput(event: Event): void {
     this.username = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on email input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onEmailInput(event: Event): void {
     this.email = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Updates save profile data or state.
+   */
   protected saveProfile(): void {
-    const profile = this.user();
+    /** Defines profile for application use. */
+const profile = this.user();
     if (!this.userId || !profile) return;
 
-    const username = this.validation.validateUsername(this.username);
-    const email = this.validation.validateEmail(this.email);
+    /** Defines username for application use. */
+const username = this.validation.validateUsername(this.username);
+    /** Defines email for application use. */
+const email = this.validation.validateEmail(this.email);
     if (!username.valid || !email.valid) {
       this.feedback.set(username.error ?? email.error ?? 'Check your profile details.');
       return;
     }
 
-    const request: UpdateUserRequest = {};
+    /** Defines request for application use. */
+const request: UpdateUserRequest = {};
     if (this.username.trim() !== profile.username) request.username = this.username.trim();
     if (this.email.trim() !== profile.email) request.email = this.email.trim();
     if (!Object.keys(request).length) {
@@ -124,6 +156,12 @@ export class Profile implements OnInit {
     });
   }
 
+  /**
+   * Runs error message data or state.
+   * @param error The error value.
+   * @param fallback The fallback value.
+   * @returns The result of the operation.
+   */
   private errorMessage(error: unknown, fallback: string): string {
     return error instanceof HttpErrorResponse ? error.error?.message ?? fallback : fallback;
   }

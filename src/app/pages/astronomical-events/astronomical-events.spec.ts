@@ -16,6 +16,11 @@ describe('AstronomicalEvents', () => {
     deleteAstronomicalEvent: ReturnType<typeof vi.fn>;
   };
 
+  /**
+   * Retrieves find button data or state.
+   * @param fixture The Angular test fixture.
+   * @param label The text used to find the element.
+   */
   function findButton(
     fixture: ReturnType<typeof TestBed.createComponent<AstronomicalEvents>>,
     label: string,

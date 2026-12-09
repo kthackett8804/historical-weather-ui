@@ -63,6 +63,9 @@ describe('Home', () => {
       .compileComponents();
   });
 
+  /**
+   * Creates create fixture data or state.
+   */
   async function createFixture() {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();

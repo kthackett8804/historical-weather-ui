@@ -18,6 +18,7 @@ import { Weather } from './pages/weather/weather';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 
+/** Defines application routes for routing and navigation. */
 export const routes: Routes = [
   {
     path: '',

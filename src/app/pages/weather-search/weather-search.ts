@@ -10,6 +10,7 @@ import type {
 } from '../../models';
 import { ApiService } from '../../services/api.service';
 
+/** Angular class that implements weather Search behavior. */
 @Component({
   selector: 'app-weather-search',
   imports: [RouterLink, LocationSuggestions, TemperatureColor],
@@ -505,29 +506,47 @@ import { ApiService } from '../../services/api.service';
   `,
 })
 export class WeatherSearch implements OnInit {
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
+  /** page Storage Key used by this component or service; */
   private readonly pageStorageKey = 'weather-search-page';
+  /** filters Storage Key used by this component or service; */
   private readonly filtersStorageKey = 'weather-search-filters';
 
+  /** countries used by this component or service; */
   protected countries = '';
+  /** condition used by this component or service; */
   protected condition = '';
 
+  /** sort By used by this component or service; */
   protected sortBy: SearchWeatherParams['sort_by'] = 'date';
+  /** sort Order used by this component or service; */
   protected sortOrder: SearchWeatherParams['order'] = 'desc';
 
+  /** records used by this component or service; */
   protected records = signal<WeatherRecord[]>([]);
+  /** total Count used by this component or service; */
   protected totalCount = signal(0);
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** error used by this component or service; */
   protected error = signal('');
 
+  /** current Page used by this component or service; */
   protected currentPage = signal(1);
+  /** per Page used by this component or service; */
   protected perPage = signal(10);
 
+  /** total Pages used by this component or service; */
   protected totalPages = () =>
     Math.max(1, Math.ceil(this.totalCount() / this.perPage()));
 
+  /**
+   * Runs ng on init data or state.
+   */
   ngOnInit(): void {
-    const storedPage = Number(sessionStorage.getItem(this.pageStorageKey));
+    /** Defines stored Page for application use. */
+const storedPage = Number(sessionStorage.getItem(this.pageStorageKey));
     if (Number.isSafeInteger(storedPage) && storedPage > 0) {
       this.currentPage.set(storedPage);
     }
@@ -537,14 +556,26 @@ export class WeatherSearch implements OnInit {
     }
   }
 
+  /**
+   * Handles on countries input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onCountriesInput(event: Event): void {
     this.countries = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on condition input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onConditionInput(event: Event): void {
     this.condition = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on sort by change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onSortByChange(event: Event): void {
     this.sortBy = (event.target as HTMLSelectElement).value as
       SearchWeatherParams['sort_by'];
@@ -553,6 +584,10 @@ export class WeatherSearch implements OnInit {
     this.saveState();
   }
 
+  /**
+   * Handles on sort order change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onSortOrderChange(event: Event): void {
     this.sortOrder = (event.target as HTMLSelectElement).value as
       SearchWeatherParams['order'];
@@ -561,8 +596,13 @@ export class WeatherSearch implements OnInit {
     this.saveState();
   }
 
+  /**
+   * Updates change per page data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected changePerPage(event: Event): void {
-    const value = Number((event.target as HTMLInputElement).value);
+    /** Defines value for application use. */
+const value = Number((event.target as HTMLInputElement).value);
     if (!Number.isInteger(value) || value < 1) return;
 
     this.perPage.set(Math.min(value, 1000));
@@ -571,8 +611,13 @@ export class WeatherSearch implements OnInit {
     this.loadRecords();
   }
 
+  /**
+   * Runs go to page data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected goToPage(event: Event): void {
-    const value = Number((event.target as HTMLInputElement).value);
+    /** Defines value for application use. */
+const value = Number((event.target as HTMLInputElement).value);
     if (!Number.isInteger(value) || value < 1) return;
 
     this.currentPage.set(Math.min(value, this.totalPages()));
@@ -580,6 +625,10 @@ export class WeatherSearch implements OnInit {
     this.loadRecords();
   }
 
+  /**
+   * Retrieves search records data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected searchRecords(event: Event): void {
     event.preventDefault();
 
@@ -588,6 +637,9 @@ export class WeatherSearch implements OnInit {
     this.loadRecords();
   }
 
+  /**
+   * Handles previous page data or state.
+   */
   protected previousPage(): void {
     if (this.currentPage() > 1) {
       this.currentPage.update(page => page - 1);
@@ -596,6 +648,9 @@ export class WeatherSearch implements OnInit {
     }
   }
 
+  /**
+   * Handles next page data or state.
+   */
   protected nextPage(): void {
     if (this.currentPage() < this.totalPages()) {
       this.currentPage.update(page => page + 1);
@@ -604,6 +659,9 @@ export class WeatherSearch implements OnInit {
     }
   }
 
+  /**
+   * Deletes clear search data or state.
+   */
   protected clearSearch(): void {
     this.countries = '';
     this.condition = '';
@@ -616,11 +674,17 @@ export class WeatherSearch implements OnInit {
     this.loadRecords();
   }
 
+  /**
+   * Runs restore filters data or state.
+   * @returns The result of the operation.
+   */
   private restoreFilters(): boolean {
-    const storedFilters = sessionStorage.getItem(this.filtersStorageKey);
+    /** Defines stored Filters for application use. */
+const storedFilters = sessionStorage.getItem(this.filtersStorageKey);
     if (!storedFilters) return false;
 
-    let parsed: unknown;
+        /** Defines parsed for application use. */
+let parsed: unknown;
     try {
       parsed = JSON.parse(storedFilters);
     } catch (error) {
@@ -632,13 +696,15 @@ export class WeatherSearch implements OnInit {
       return false;
     }
 
-    const filters = parsed as Record<string, unknown>;
+    /** Defines filters for application use. */
+const filters = parsed as Record<string, unknown>;
     this.countries =
       typeof filters['countries'] === 'string' ? filters['countries'].slice(0, 100) : '';
     this.condition =
       typeof filters['condition'] === 'string' ? filters['condition'].slice(0, 100) : '';
 
-    const perPage = filters['perPage'];
+    /** Defines per Page for application use. */
+const perPage = filters['perPage'];
     if (
       typeof perPage === 'number' &&
       Number.isInteger(perPage) &&
@@ -656,6 +722,9 @@ export class WeatherSearch implements OnInit {
     return true;
   }
 
+  /**
+   * Updates save state data or state.
+   */
   private saveState(): void {
     sessionStorage.setItem(this.pageStorageKey, String(this.currentPage()));
     sessionStorage.setItem(
@@ -670,11 +739,15 @@ export class WeatherSearch implements OnInit {
     );
   }
 
+  /**
+   * Retrieves load records data or state.
+   */
   private loadRecords(): void {
     this.loading.set(true);
     this.error.set('');
 
-    const params: SearchWeatherParams = {
+    /** Defines params for application use. */
+const params: SearchWeatherParams = {
       countries: this.countries.trim() || undefined,
       condition_text: this.condition.trim() || undefined,
       page: this.currentPage(),
@@ -689,7 +762,8 @@ export class WeatherSearch implements OnInit {
         this.totalCount.set(response.total_count);
         this.loading.set(false);
 
-        const lastPage = this.totalPages();
+              /** Defines last Page for application use. */
+  const lastPage = this.totalPages();
         if (this.currentPage() > lastPage) {
           this.currentPage.set(lastPage);
           this.saveState();

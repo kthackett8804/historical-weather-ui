@@ -35,6 +35,11 @@ describe('WeatherDetails', () => {
     deleteWeatherReview: ReturnType<typeof vi.fn>;
   };
 
+  /**
+   * Runs configure data or state.
+   * @param weatherId The weather-record identifier.
+   * @returns The result of the operation.
+   */
   async function configure(weatherId: string | null): Promise<void> {
     isAdminSubject = new BehaviorSubject(true);
     apiServiceSpy = {

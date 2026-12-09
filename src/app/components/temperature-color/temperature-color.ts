@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 
+/** Angular class that implements temperature Color behavior. */
 @Component({
   selector: 'app-temperature-color',
   template: `
@@ -31,10 +32,16 @@ import { Component, input } from '@angular/core';
   `,
 })
 export class TemperatureColor {
+  /** temperature used by this component or service; */
   readonly temperature = input.required<number>();
 
+  /**
+   * Runs color class data or state.
+   * @returns The result of the operation.
+   */
   protected colorClass(): string {
-    const temperature = this.temperature();
+    /** Defines temperature for application use. */
+const temperature = this.temperature();
     if (temperature > 30) return 'temperature-color--hot';
     if (temperature >= 20) return 'temperature-color--mild';
     return 'temperature-color--cool';

@@ -13,6 +13,7 @@ import type {
 import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 
+/** Angular class that implements home behavior. */
 @Component({
   selector: 'app-home',
   imports: [FormsModule, LocationSuggestions, MonthlyTrendChart, TemperatureColor],
@@ -301,28 +302,48 @@ import { ApiService } from '../../services/api.service';
   `,
 })
 export class Home implements OnInit {
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
+  /** auth used by this component or service; */
   private readonly auth = inject(ApiAuthService);
+  /** destroy Ref used by this component or service; */
   private readonly destroyRef = inject(DestroyRef);
 
+  /** country used by this component or service; */
   protected country = '';
 
+  /** latest Record used by this component or service; */
   protected latestRecord = signal<WeatherRecord | null>(null);
+  /** total Count used by this component or service; */
   protected totalCount = signal(0);
+  /** active Filter used by this component or service; */
   protected activeFilter = signal('');
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** error used by this component or service; */
   protected error = signal('');
 
+  /** trends used by this component or service; */
   protected trends = signal<MonthlyWeatherTrend[]>([]);
+  /** trend Country used by this component or service; */
   protected trendCountry = signal('');
+  /** trend Loading used by this component or service; */
   protected trendLoading = signal(false);
+  /** trend Error used by this component or service; */
   protected trendError = signal('');
 
+  /** favourites used by this component or service; */
   protected favourites = signal<FavouriteWeatherRecord[]>([]);
+  /** favourites Loading used by this component or service; */
   protected favouritesLoading = signal(false);
+  /** favourites Error used by this component or service; */
   protected favouritesError = signal('');
+  /** has Session used by this component or service; */
   protected hasSession = signal(false);
 
+  /**
+   * Runs ng on init data or state.
+   */
   ngOnInit(): void {
     this.loadWeatherSummary();
 
@@ -341,22 +362,32 @@ export class Home implements OnInit {
       });
   }
 
+  /**
+   * Runs apply country filter data or state.
+   */
   protected applyCountryFilter(): void {
     this.loadWeatherSummary();
   }
 
+  /**
+   * Deletes clear filter data or state.
+   */
   protected clearFilter(): void {
     this.country = '';
     this.loadWeatherSummary();
   }
 
+  /**
+   * Retrieves load weather summary data or state.
+   */
   private loadWeatherSummary(): void {
     this.loading.set(true);
     this.error.set('');
     this.trendError.set('');
     this.trends.set([]);
 
-    const selectedCountry = this.country.trim();
+    /** Defines selected Country for application use. */
+const selectedCountry = this.country.trim();
 
     // Only the newest record and the total count are needed for the summary,
     // so request a single record instead of paging through the data.
@@ -368,7 +399,8 @@ export class Home implements OnInit {
       order: 'desc',
     }).subscribe({
       next: (response) => {
-        const latest = response.data[0] ?? null;
+              /** Defines latest for application use. */
+  const latest = response.data[0] ?? null;
 
         this.latestRecord.set(latest);
         this.totalCount.set(response.total_count);
@@ -395,6 +427,10 @@ export class Home implements OnInit {
     });
   }
 
+  /**
+   * Retrieves load monthly trend data or state.
+   * @param country The country name.
+   */
   private loadMonthlyTrend(country: string): void {
     this.trendLoading.set(true);
     this.trendError.set('');
@@ -414,6 +450,9 @@ export class Home implements OnInit {
     });
   }
 
+  /**
+   * Retrieves load favourite weather data or state.
+   */
   private loadFavouriteWeather(): void {
     this.favouritesLoading.set(true);
     this.favouritesError.set('');
@@ -432,6 +471,12 @@ export class Home implements OnInit {
     });
   }
 
+  /**
+   * Runs error message data or state.
+   * @param error The error value.
+   * @param fallback The fallback value.
+   * @returns The result of the operation.
+   */
   private errorMessage(error: unknown, fallback: string): string {
     return error instanceof HttpErrorResponse
       ? error.error?.message ?? fallback

@@ -4,6 +4,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TokenExpiration } from '../../components/token-expiration/token-expiration';
 import { ApiAuthService } from '../../services/api-auth.service';
 
+/** Angular class that implements app Shell behavior. */
 @Component({
   selector: 'app-shell',
   imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, TokenExpiration],
@@ -288,12 +289,19 @@ import { ApiAuthService } from '../../services/api-auth.service';
   `,
 })
 export class AppShell {
+  /** auth used by this component or service; */
   protected readonly auth = inject(ApiAuthService);
+  /** document used by this component or service; */
   private readonly document = inject(DOCUMENT);
+  /** menu Open used by this component or service; */
   protected menuOpen = false;
+  /** accessibility Open used by this component or service; */
   protected readonly accessibilityOpen = signal(false);
+  /** dark Mode used by this component or service; */
   protected readonly darkMode = signal(false);
+  /** dyslexia Font used by this component or service; */
   protected readonly dyslexiaFont = signal(false);
+  /** all Nav Links used by this component or service; */
   private readonly allNavLinks = [
     { label: 'Dashboard', path: '/', exact: true },
     { label: 'Weather', path: '/weather', exact: false },
@@ -304,22 +312,37 @@ export class AppShell {
     { label: 'Admin', path: '/admin/users', exact: false },
   ];
 
+  /**
+   * Runs nav links data or state.
+   * @returns The result of the operation.
+   */
   protected get navLinks(): typeof this.allNavLinks {
     return this.allNavLinks;
   }
 
+  /**
+   * Initializes the component or service.
+   */
   constructor() {
-    const storage = this.document.defaultView?.localStorage;
-    const savedTheme = storage?.getItem('weather-atlas-theme');
-    const savedFont = storage?.getItem('weather-atlas-font');
+    /** Defines storage for application use. */
+const storage = this.document.defaultView?.localStorage;
+    /** Defines saved Theme for application use. */
+const savedTheme = storage?.getItem('weather-atlas-theme');
+    /** Defines saved Font for application use. */
+const savedFont = storage?.getItem('weather-atlas-font');
 
     this.darkMode.set(savedTheme === 'dark');
     this.dyslexiaFont.set(savedFont === 'dyslexia');
     this.applyPreferences();
   }
 
+  /**
+   * Updates toggle dark mode data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected toggleDarkMode(event: Event): void {
-    const enabled = (event.target as HTMLInputElement).checked;
+    /** Defines enabled for application use. */
+const enabled = (event.target as HTMLInputElement).checked;
     this.darkMode.set(enabled);
     this.applyPreferences();
     this.document.defaultView?.localStorage.setItem(
@@ -328,8 +351,13 @@ export class AppShell {
     );
   }
 
+  /**
+   * Updates toggle dyslexia font data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected toggleDyslexiaFont(event: Event): void {
-    const enabled = (event.target as HTMLInputElement).checked;
+    /** Defines enabled for application use. */
+const enabled = (event.target as HTMLInputElement).checked;
     this.dyslexiaFont.set(enabled);
     this.applyPreferences();
     this.document.defaultView?.localStorage.setItem(
@@ -338,12 +366,19 @@ export class AppShell {
     );
   }
 
+  /**
+   * Runs apply preferences data or state.
+   */
   private applyPreferences(): void {
-    const root = this.document.documentElement;
+    /** Defines root for application use. */
+const root = this.document.documentElement;
     root.dataset['theme'] = this.darkMode() ? 'dark' : 'light';
     root.dataset['readableFont'] = this.dyslexiaFont() ? 'dyslexia' : 'standard';
   }
 
+  /**
+   * Handles logout data or state.
+   */
   protected logout(): void {
     this.auth.logout().subscribe({ error: () => undefined });
   }

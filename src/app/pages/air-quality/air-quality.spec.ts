@@ -16,6 +16,11 @@ describe('AirQuality', () => {
     updateAirQualityReading: ReturnType<typeof vi.fn>;
   };
 
+  /**
+   * Retrieves find button data or state.
+   * @param fixture The Angular test fixture.
+   * @param label The text used to find the element.
+   */
   function findButton(fixture: ReturnType<typeof TestBed.createComponent<AirQuality>>, label: string) {
     return Array.from(
       fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>,

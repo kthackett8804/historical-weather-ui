@@ -13,6 +13,7 @@ import type {
 import { ApiAuthService } from '../../services/api-auth.service';
 import { ApiService } from '../../services/api.service';
 
+/** Angular class that implements comparison behavior. */
 @Component({
   selector: 'app-comparison',
   imports: [AsyncPipe, DecimalPipe, FormsModule, RouterLink, TemperatureColor],
@@ -841,52 +842,86 @@ import { ApiService } from '../../services/api.service';
   `,
 })
 export class Comparison {
+  /** auth used by this component or service; */
   protected readonly auth = inject(ApiAuthService);
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
 
+  /** show Warning used by this component or service; */
   protected showWarning =
     inject(ActivatedRoute).snapshot.queryParamMap.get('authRequired') === 'true';
 
+  /** areas used by this component or service; */
   protected areas = signal<ComparisonArea[]>([]);
+  /** comparison used by this component or service; */
   protected comparison = signal<CountryComparison[]>([]);
+  /** comparison Requested used by this component or service; */
   protected comparisonRequested = signal<string[]>([]);
+  /** available Countries used by this component or service; */
   protected readonly availableCountries = computed(() => {
-    const countries = new Map<string, string>();
+    /** Defines countries for application use. */
+const countries = new Map<string, string>();
     for (const area of this.areas()) {
-      const country = area.country.trim();
-      const key = country.toLowerCase();
+            /** Defines country for application use. */
+const country = area.country.trim();
+            /** Defines key for application use. */
+const key = country.toLowerCase();
       if (country && !countries.has(key)) countries.set(key, country);
     }
     return [...countries.values()];
   });
+  /** selected Country A used by this component or service; */
   protected selectedCountryA = signal('');
+  /** selected Country B used by this component or service; */
   protected selectedCountryB = signal('');
+  /** comparison Loading used by this component or service; */
   protected comparisonLoading = signal(false);
+  /** comparison Error used by this component or service; */
   protected comparisonError = signal('');
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** saving used by this component or service; */
   protected saving = signal(false);
+  /** error used by this component or service; */
   protected error = signal('');
 
+  /** country used by this component or service; */
   protected country = '';
+  /** location Name used by this component or service; */
   protected locationName = '';
+  /** label used by this component or service; */
   protected label = '';
+  /** feedback used by this component or service; */
   protected feedback = signal('');
 
   // State for editing a comparison area
+  /** editing Area Id used by this component or service; */
   protected editingAreaId = signal<string | null>(null);
+  /** edit Label used by this component or service; */
   protected editLabel = signal('');
+  /** edit Location Name used by this component or service; */
   protected editLocationName = signal('');
+  /** edit Country used by this component or service; */
   protected editCountry = signal('');
+  /** updating Area used by this component or service; */
   protected updatingArea = signal(false);
+  /** update Error used by this component or service; */
   protected updateError = signal('');
+  /** update Feedback used by this component or service; */
   protected updateFeedback = signal('');
 
   // State for deleting a comparison area
+  /** deleting Area Id used by this component or service; */
   protected deletingAreaId = signal<string | null>(null);
+  /** delete Error used by this component or service; */
   protected deleteError = signal('');
 
+  /**
+   * Initializes the component or service.
+   */
   constructor() {
-    const userId = this.auth.currentSession?.user_id;
+    /** Defines user Id for application use. */
+const userId = this.auth.currentSession?.user_id;
 
     if (!userId) {
       this.error.set('Sign in again before loading comparison areas.');
@@ -911,6 +946,10 @@ export class Comparison {
   }
 
   // Open the edit form and populate it with the area's current values.
+  /**
+   * Handles edit comparison area data or state.
+   * @param area The area value.
+   */
   protected editComparisonArea(area: ComparisonArea): void {
     this.editingAreaId.set(area._id);
     this.editLabel.set(area.label ?? '');
@@ -922,6 +961,9 @@ export class Comparison {
   }
 
   // Close the edit form
+  /**
+   * Handles cancel edit data or state.
+   */
   protected cancelEdit(): void {
     this.editingAreaId.set(null);
     this.editLabel.set('');
@@ -931,16 +973,22 @@ export class Comparison {
   }
 
   // Update an existing comparison area
+  /**
+   * Updates save comparison area data or state.
+   */
   protected saveComparisonArea(): void {
-    const userId = this.auth.currentSession?.user_id;
-    const locationId = this.editingAreaId();
+    /** Defines user Id for application use. */
+const userId = this.auth.currentSession?.user_id;
+    /** Defines location Id for application use. */
+const locationId = this.editingAreaId();
 
     if (!userId || !locationId) {
       this.updateError.set('Unable to update comparison area.');
       return;
     }
 
-    const request: UpdateComparisonAreaRequest = {
+    /** Defines request for application use. */
+const request: UpdateComparisonAreaRequest = {
       label: this.editLabel().trim(),
       location_name: this.editLocationName().trim(),
       country: this.editCountry().trim(),
@@ -980,8 +1028,13 @@ export class Comparison {
   }
 
   // Delete an existing comparison area
+  /**
+   * Deletes delete comparison area data or state.
+   * @param locationId The comparison-area identifier.
+   */
   protected deleteComparisonArea(locationId: string): void {
-    const userId = this.auth.currentSession?.user_id;
+    /** Defines user Id for application use. */
+const userId = this.auth.currentSession?.user_id;
 
     if (!userId) {
       this.deleteError.set(
@@ -1019,6 +1072,10 @@ export class Comparison {
     });
   }
 
+  /**
+   * Runs can compare data or state.
+   * @returns The result of the operation.
+   */
   protected canCompare(): boolean {
     return (
       this.availableCountries().length >= 2 &&
@@ -1028,22 +1085,34 @@ export class Comparison {
     );
   }
 
+  /**
+   * Updates select country a data or state.
+   * @param country The country name.
+   */
   protected selectCountryA(country: string): void {
     this.selectedCountryA.set(country);
     this.clearComparison();
   }
 
+  /**
+   * Updates select country b data or state.
+   * @param country The country name.
+   */
   protected selectCountryB(country: string): void {
     this.selectedCountryB.set(country);
     this.clearComparison();
   }
 
+  /**
+   * Retrieves compare countries data or state.
+   */
   protected compareCountries(): void {
     if (!this.canCompare()) return;
 
     this.comparisonError.set('');
     this.comparisonLoading.set(true);
-    const selectedCountries = [this.selectedCountryA(), this.selectedCountryB()];
+    /** Defines selected Countries for application use. */
+const selectedCountries = [this.selectedCountryA(), this.selectedCountryB()];
 
     this.api.compareCountries().subscribe({
       next: (response) => {
@@ -1066,21 +1135,37 @@ export class Comparison {
     });
   }
 
+  /**
+   * Handles on country input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onCountryInput(event: Event): void {
     this.country = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on location input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onLocationInput(event: Event): void {
     this.locationName = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on label input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onLabelInput(event: Event): void {
     this.label = (event.target as HTMLInputElement).value;
   }
 
   // Create a new comparison area
+  /**
+   * Creates submit comparison area data or state.
+   */
   protected submitComparisonArea(): void {
-    const userId = this.auth.currentSession?.user_id;
+    /** Defines user Id for application use. */
+const userId = this.auth.currentSession?.user_id;
 
     if (
       !userId ||
@@ -1121,17 +1206,29 @@ export class Comparison {
     });
   }
 
+  /**
+   * Runs error message data or state.
+   * @param error The error value.
+   * @param fallback The fallback value.
+   * @returns The result of the operation.
+   */
   private errorMessage(error: unknown, fallback: string): string {
     return error instanceof HttpErrorResponse
       ? error.error?.message ?? fallback
       : fallback;
   }
 
+  /**
+   * Runs synchronize country selection data or state.
+   */
   private synchronizeCountrySelection(): void {
-    const countries = this.availableCountries();
-    const first =
+    /** Defines countries for application use. */
+const countries = this.availableCountries();
+    /** Defines first for application use. */
+const first =
       countries.find((country) => country === this.selectedCountryA()) ?? countries[0] ?? '';
-    const second =
+    /** Defines second for application use. */
+const second =
       countries.find(
         (country) => country !== first && country === this.selectedCountryB(),
       ) ??
@@ -1143,6 +1240,9 @@ export class Comparison {
     this.clearComparison();
   }
 
+  /**
+   * Deletes clear comparison data or state.
+   */
   private clearComparison(): void {
     this.comparison.set([]);
     this.comparisonRequested.set([]);

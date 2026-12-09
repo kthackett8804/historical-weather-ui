@@ -5,6 +5,7 @@ import { PasswordStrength } from '../../components/password-strength/password-st
 import { ApiAuthService } from '../../services/api-auth.service';
 import { ValidationService } from '../../services/validation.service';
 
+/** Angular class that implements login behavior. */
 @Component({
   selector: 'app-login',
   imports: [CommonModule, PasswordStrength],
@@ -125,42 +126,76 @@ import { ValidationService } from '../../services/validation.service';
   `,
 })
 export class Login {
+  /** auth used by this component or service; */
   protected readonly auth = inject(ApiAuthService);
+  /** validation used by this component or service; */
   private readonly validation = inject(ValidationService);
+  /** router used by this component or service; */
   private readonly router = inject(Router);
+  /** route used by this component or service; */
   private readonly route = inject(ActivatedRoute);
+  /** show Warning used by this component or service; */
   protected readonly showWarning = Boolean(this.route.snapshot.queryParamMap.get('authRequired'));
+  /** username used by this component or service; */
   protected username = '';
+  /** email used by this component or service; */
   protected email = '';
+  /** password used by this component or service; */
   protected password = '';
+  /** feedback used by this component or service; */
   protected feedback = signal('');
+  /** is Submitting used by this component or service; */
   protected isSubmitting = signal(false);
+  /** is Creating Account used by this component or service; */
   protected isCreatingAccount = signal(false);
+  /** registration Complete used by this component or service; */
   protected registrationComplete = signal(false);
 
+  /**
+   * Handles on username input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onUsernameInput(event: Event): void {
     this.username = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on email input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onEmailInput(event: Event): void {
     this.email = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on password input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onPasswordInput(event: Event): void {
     this.password = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Runs show registration data or state.
+   */
   protected showRegistration(): void {
     this.feedback.set('');
     this.registrationComplete.set(false);
     this.isCreatingAccount.set(true);
   }
 
+  /**
+   * Runs show login data or state.
+   */
   protected showLogin(): void {
     this.feedback.set('');
     this.isCreatingAccount.set(false);
   }
 
+  /**
+   * Handles login data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected login(event: Event): void {
     event.preventDefault();
     if (!this.username.trim() || !this.password) {
@@ -179,11 +214,18 @@ export class Login {
     });
   }
 
+  /**
+   * Creates register data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected register(event: Event): void {
     event.preventDefault();
-    const username = this.validation.validateUsername(this.username);
-    const email = this.validation.validateEmail(this.email);
-    const password = this.validation.validatePassword(this.password);
+    /** Defines username for application use. */
+const username = this.validation.validateUsername(this.username);
+    /** Defines email for application use. */
+const email = this.validation.validateEmail(this.email);
+    /** Defines password for application use. */
+const password = this.validation.validatePassword(this.password);
     if (!username.valid || !email.valid || !password.valid) {
       this.feedback.set(
         username.error ?? email.error ?? password.error ?? 'Check your account details.',
@@ -208,10 +250,16 @@ export class Login {
     });
   }
 
+  /**
+   * Handles login with auth0 data or state.
+   */
   protected loginWithAuth0(): void {
     this.auth.startAuth0Login();
   }
 
+  /**
+   * Handles logout data or state.
+   */
   protected logout(): void {
     this.auth.logout().subscribe({ error: () => undefined });
   }

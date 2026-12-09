@@ -25,6 +25,11 @@ describe('Analytics', () => {
   let apiServiceSpy: Record<string, ReturnType<typeof vi.fn>>;
   let locationOptionsSpy: { getOptions: ReturnType<typeof vi.fn> };
 
+  /**
+   * Runs open tab data or state.
+   * @param fixture The Angular test fixture.
+   * @param id The resource identifier.
+   */
   function openTab(fixture: ReturnType<typeof TestBed.createComponent<Analytics>>, id: string) {
     (fixture.nativeElement.querySelector(`#tab-${id}`) as HTMLButtonElement).click();
     fixture.detectChanges();

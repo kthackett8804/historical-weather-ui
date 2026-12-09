@@ -15,10 +15,13 @@ import { TemperatureColor } from '../../components/temperature-color/temperature
 import type { WeatherRecord } from '../../models';
 import { ApiService } from '../../services/api.service';
 
+/** Type alias for map Click Event values. */
 type MapClickEvent = {
+  /** lat Lng used by this API model; */
   latLng?: { lat(): number; lng(): number } | null;
 };
 
+/** Type alias for google Map values. */
 type GoogleMap = {
   addListener(
     eventName: 'click',
@@ -26,8 +29,10 @@ type GoogleMap = {
   ): { remove(): void };
 };
 
+/** Default map center as a comma-separated latitude and longitude. */
 const DEFAULT_MAP_CENTER = '38.7946,-106.5348';
 
+/** Angular class that implements nearby Weather behavior. */
 @Component({
   selector: 'app-nearby-weather',
   imports: [RouterLink, TemperatureColor],
@@ -432,35 +437,61 @@ const DEFAULT_MAP_CENTER = '38.7946,-106.5348';
   `,
 })
 export class NearbyWeather implements AfterViewInit, OnDestroy {
+  /** map Element used by this component or service; */
   @ViewChild('mapElement') private mapElement!: ElementRef<HTMLElement>;
 
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
+  /** zone used by this component or service; */
   private readonly zone = inject(NgZone);
+  /** map Click Listener used by this component or service; */
   private mapClickListener?: { remove(): void };
+  /** map Init Timer used by this component or service; */
   private mapInitTimer?: number;
+  /** destroyed used by this component or service; */
   private destroyed = false;
 
+  /** latitude used by this component or service; */
   protected latitude = signal('');
+  /** longitude used by this component or service; */
   protected longitude = signal('');
+  /** distance used by this component or service; */
   protected distance = '';
-  protected records = signal<Array<WeatherRecord & { distance_km: number }>>([]);
+  /** records used by this component or service; */
+  protected records = signal<Array<WeatherRecord &   /** distance km used by this API model; */
+{ distance_km: number }>>([]);
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** locating used by this component or service; */
   protected locating = signal(false);
+  /** has Searched used by this component or service; */
   protected hasSearched = signal(false);
+  /** error used by this component or service; */
   protected error = signal('');
 
+  /**
+   * Runs ng after view init data or state.
+   */
   ngAfterViewInit(): void {
-    const element = this.mapElement.nativeElement as HTMLElement & {
+    /** Defines element for application use. */
+const element = this.mapElement.nativeElement as HTMLElement & {
+      /** inner Map used by this API model; */
       innerMap?: GoogleMap;
     };
 
     void customElements.whenDefined('gmp-map').then(() => {
-      let attempts = 0;
+          /** Defines attempts for application use. */
+  let attempts = 0;
 
-      const attachClickListener = (): void => {
+      /**
+       * Runs attach click listener data or state.
+       */
+            /** Defines attach Click Listener for application use. */
+const attachClickListener = (): void => {
         if (this.destroyed) return;
 
-        const map = element.innerMap;
+              /** Defines map for application use. */
+  const map = element.innerMap;
         if (map) {
           this.mapClickListener = map.addListener('click', ({ latLng }) => {
             if (!latLng) return;
@@ -486,6 +517,9 @@ export class NearbyWeather implements AfterViewInit, OnDestroy {
     });
   }
 
+  /**
+   * Runs ng on destroy data or state.
+   */
   ngOnDestroy(): void {
     this.destroyed = true;
     if (this.mapInitTimer !== undefined) {
@@ -494,21 +528,39 @@ export class NearbyWeather implements AfterViewInit, OnDestroy {
     this.mapClickListener?.remove();
   }
 
+  /**
+   * Handles on latitude input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onLatitudeInput(event: Event): void {
     this.latitude.set((event.target as HTMLInputElement).value);
   }
 
+  /**
+   * Handles on longitude input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onLongitudeInput(event: Event): void {
     this.longitude.set((event.target as HTMLInputElement).value);
   }
 
+  /**
+   * Handles on distance input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onDistanceInput(event: Event): void {
     this.distance = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Runs map center data or state.
+   * @returns The result of the operation.
+   */
   protected mapCenter(): string {
-    const latitude = Number(this.latitude());
-    const longitude = Number(this.longitude());
+    /** Defines latitude for application use. */
+const latitude = Number(this.latitude());
+    /** Defines longitude for application use. */
+const longitude = Number(this.longitude());
     if (
       !this.latitude() ||
       !this.longitude() ||
@@ -525,6 +577,9 @@ export class NearbyWeather implements AfterViewInit, OnDestroy {
     return `${this.latitude()},${this.longitude()}`;
   }
 
+  /**
+   * Runs use my location data or state.
+   */
   protected useMyLocation(): void {
     if (!navigator.geolocation) {
       this.error.set('Location is not supported by this browser.');
@@ -540,7 +595,8 @@ export class NearbyWeather implements AfterViewInit, OnDestroy {
         this.locating.set(false);
       },
       (locationError) => {
-        const messages: Record<number, string> = {
+              /** Defines messages for application use. */
+  const messages: Record<number, string> = {
           1: 'Location access was denied. Allow location access in your browser settings and try again.',
           2: 'Your location is currently unavailable. Try again.',
           3: 'Finding your location timed out. Try again.',
@@ -554,14 +610,23 @@ export class NearbyWeather implements AfterViewInit, OnDestroy {
     );
   }
 
+  /**
+   * Retrieves find nearby data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected findNearby(event: Event): void {
     event.preventDefault();
 
-    const latitudeValue = this.latitude();
-    const longitudeValue = this.longitude();
-    const latitude = Number(latitudeValue);
-    const longitude = Number(longitudeValue);
-    const maxDistanceKm = Number(this.distance);
+    /** Defines latitude Value for application use. */
+const latitudeValue = this.latitude();
+    /** Defines longitude Value for application use. */
+const longitudeValue = this.longitude();
+    /** Defines latitude for application use. */
+const latitude = Number(latitudeValue);
+    /** Defines longitude for application use. */
+const longitude = Number(longitudeValue);
+    /** Defines max Distance Km for application use. */
+const maxDistanceKm = Number(this.distance);
 
     if (
       !latitudeValue ||

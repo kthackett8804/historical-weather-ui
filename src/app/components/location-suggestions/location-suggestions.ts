@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { LocationOptions } from '../../services/location-options.service';
 import { LocationOptionsService } from '../../services/location-options.service';
 
+/** Angular class that implements location Suggestions behavior. */
 @Component({
   selector: 'app-location-suggestions',
   template: `
@@ -35,12 +36,20 @@ import { LocationOptionsService } from '../../services/location-options.service'
   `,
 })
 export class LocationSuggestions {
+  /** destroy Ref used by this component or service; */
   private readonly destroyRef = inject(DestroyRef);
+  /** location Options used by this component or service; */
   private readonly locationOptions = inject(LocationOptionsService);
+  /** options used by this component or service; */
   protected readonly options = signal<LocationOptions | null>(null);
+  /** loading used by this component or service; */
   protected readonly loading = signal(false);
+  /** error used by this component or service; */
   protected readonly error = signal('');
 
+  /**
+   * Retrieves load data or state.
+   */
   load(): void {
     if (this.options() || this.loading()) return;
 

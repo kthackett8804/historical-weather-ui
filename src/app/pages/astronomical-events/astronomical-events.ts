@@ -11,6 +11,7 @@ import type {
 } from '../../models';
 import { ApiService } from '../../services/api.service';
 
+/** Angular class that implements astronomical Events behavior. */
 @Component({
   selector: 'app-astronomical-events',
   imports: [AdminOnlyDirective, DatePipe, FormsModule, RouterLink],
@@ -363,35 +364,58 @@ import { ApiService } from '../../services/api.service';
   `,
 })
 export class AstronomicalEvents implements OnInit {
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
 
+  /** weather Id used by this component or service; */
   protected readonly weatherId = inject(ActivatedRoute).snapshot.paramMap.get('id');
 
+  /** events used by this component or service; */
   protected events = signal<AstronomicalEvent[]>([]);
+  /** selected Event used by this component or service; */
   protected selectedEvent = signal<AstronomicalEvent | null>(null);
 
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** saving used by this component or service; */
   protected saving = signal(false);
+  /** updating used by this component or service; */
   protected updating = signal(false);
+  /** show Add Form used by this component or service; */
   protected showAddForm = signal(false);
 
+  /** loading Event Id used by this component or service; */
   protected loadingEventId = signal<string | null>(null);
+  /** deleting Event Id used by this component or service; */
   protected deletingEventId = signal<string | null>(null);
 
+  /** details Loading used by this component or service; */
   protected detailsLoading = signal(false);
+  /** details Error used by this component or service; */
   protected detailsError = signal('');
 
+  /** error used by this component or service; */
   protected error = signal('');
 
+  /** event Name used by this component or service; */
   protected eventName = '';
+  /** time used by this component or service; */
   protected time = '';
+  /** feedback used by this component or service; */
   protected feedback = signal('');
 
+  /** editing Event Id used by this component or service; */
   protected editingEventId = signal<string | null>(null);
+  /** edit Event Name used by this component or service; */
   protected editEventName = '';
+  /** edit Time used by this component or service; */
   protected editTime = '';
+  /** edit Feedback used by this component or service; */
   protected editFeedback = signal('');
 
+  /**
+   * Runs ng on init data or state.
+   */
   ngOnInit(): void {
     if (!this.weatherId) {
       this.error.set('Select a weather record to see its astronomical events.');
@@ -401,12 +425,18 @@ export class AstronomicalEvents implements OnInit {
     this.loadEvents();
   }
 
+  /**
+   * Updates toggle add form data or state.
+   */
   protected toggleAddForm(): void {
     this.showAddForm.update((open) => !open);
     this.feedback.set('');
   }
 
   // GET all astronomical events
+  /**
+   * Retrieves load events data or state.
+   */
   private loadEvents(): void {
     if (!this.weatherId) return;
 
@@ -426,6 +456,10 @@ export class AstronomicalEvents implements OnInit {
   }
 
   // GET an individual astronomical event
+  /**
+   * Handles view event data or state.
+   * @param eventId The astronomical-event identifier.
+   */
   protected viewEvent(eventId: string): void {
     if (!this.weatherId) return;
 
@@ -448,12 +482,19 @@ export class AstronomicalEvents implements OnInit {
     });
   }
 
+  /**
+   * Handles close details data or state.
+   */
   protected closeDetails(): void {
     this.selectedEvent.set(null);
     this.detailsError.set('');
   }
 
   // Start editing an event
+  /**
+   * Handles start edit data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected startEdit(event: AstronomicalEvent): void {
     this.editingEventId.set(event._id);
     this.editEventName = event.event;
@@ -462,6 +503,9 @@ export class AstronomicalEvents implements OnInit {
     this.feedback.set('');
   }
 
+  /**
+   * Handles cancel edit data or state.
+   */
   protected cancelEdit(): void {
     this.editingEventId.set(null);
     this.editEventName = '';
@@ -470,18 +514,25 @@ export class AstronomicalEvents implements OnInit {
   }
 
   // PATCH update an astronomical event
+  /**
+   * Updates update event data or state.
+   */
   protected updateEvent(): void {
-    const eventId = this.editingEventId();
+    /** Defines event Id for application use. */
+const eventId = this.editingEventId();
 
     if (!this.weatherId || !eventId || !this.editEventName.trim()) {
       this.editFeedback.set('Enter an event name to continue.');
       return;
     }
 
-    const updatedName = this.editEventName.trim();
-    const updatedTime = this.editTime || null;
+    /** Defines updated Name for application use. */
+const updatedName = this.editEventName.trim();
+    /** Defines updated Time for application use. */
+const updatedTime = this.editTime || null;
 
-    const request: UpdateAstronomicalEventRequest = {
+    /** Defines request for application use. */
+const request: UpdateAstronomicalEventRequest = {
       event: updatedName,
       time: updatedTime,
     };
@@ -497,7 +548,8 @@ export class AstronomicalEvents implements OnInit {
           ),
         );
 
-        const currentSelected = this.selectedEvent();
+              /** Defines current Selected for application use. */
+  const currentSelected = this.selectedEvent();
 
         if (currentSelected?._id === eventId) {
           this.selectedEvent.set({
@@ -519,10 +571,15 @@ export class AstronomicalEvents implements OnInit {
   }
 
   // DELETE an astronomical event
+  /**
+   * Deletes delete event data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected deleteEvent(event: AstronomicalEvent): void {
     if (!this.weatherId) return;
 
-    const confirmed = confirm('Are you sure you want to delete this astronomical event?');
+    /** Defines confirmed for application use. */
+const confirmed = confirm('Are you sure you want to delete this astronomical event?');
 
     if (!confirmed) return;
 
@@ -551,22 +608,34 @@ export class AstronomicalEvents implements OnInit {
     });
   }
 
+  /**
+   * Handles on event name input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onEventNameInput(event: Event): void {
     this.eventName = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on time input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onTimeInput(event: Event): void {
     this.time = (event.target as HTMLInputElement).value;
   }
 
   // POST create an astronomical event
+  /**
+   * Creates submit event data or state.
+   */
   protected submitEvent(): void {
     if (!this.weatherId || !this.eventName.trim()) {
       this.feedback.set('Enter an event name to continue.');
       return;
     }
 
-    const request: CreateAstronomicalEventRequest = {
+    /** Defines request for application use. */
+const request: CreateAstronomicalEventRequest = {
       event: this.eventName.trim(),
       time: this.time || null,
     };
@@ -592,6 +661,11 @@ export class AstronomicalEvents implements OnInit {
     });
   }
 
+  /**
+   * Runs format time data or state.
+   * @param value The value value.
+   * @returns The result of the operation.
+   */
   private formatTime(value: string | null): string {
     if (!value) return '';
 
@@ -603,6 +677,12 @@ export class AstronomicalEvents implements OnInit {
     return value.substring(0, 5);
   }
 
+  /**
+   * Runs error message data or state.
+   * @param error The error value.
+   * @param fallback The fallback value.
+   * @returns The result of the operation.
+   */
   private errorMessage(error: unknown, fallback: string): string {
     return error instanceof HttpErrorResponse ? (error.error?.message ?? fallback) : fallback;
   }

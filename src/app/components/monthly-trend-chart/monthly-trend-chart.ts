@@ -11,6 +11,7 @@ import {
 import type { AgChartOptions, AgChartModule } from 'ag-charts-community';
 import type { MonthlyWeatherTrend } from '../../models';
 
+/** Angular class that implements monthly Trend Chart behavior. */
 @Component({
   selector: 'app-monthly-trend-chart',
   imports: [AgCharts],
@@ -107,7 +108,9 @@ import type { MonthlyWeatherTrend } from '../../models';
   `,
 })
 export class MonthlyTrendChart {
+  /** trends used by this component or service; */
   readonly trends = input.required<MonthlyWeatherTrend[]>();
+  /** modules used by this component or service; */
   protected readonly modules: AgChartModule[] = [
     CartesianChartModule,
     CategoryAxisModule,
@@ -117,6 +120,7 @@ export class MonthlyTrendChart {
     LegendModule,
   ];
 
+  /** chart Options used by this component or service; */
   protected readonly chartOptions = computed<AgChartOptions>(() => ({
     data: this.trends().map((trend) => ({
       month: this.monthLabel(trend),
@@ -162,12 +166,18 @@ export class MonthlyTrendChart {
     height: 320,
   }));
 
+  /**
+   * Runs month label data or state.
+   * @param trend The trend value.
+   * @returns The result of the operation.
+   */
   protected monthLabel(trend: MonthlyWeatherTrend): string {
     if (!Number.isInteger(trend.month) || trend.month < 1 || trend.month > 12) {
       return `${trend.year}-${trend.month}`;
     }
 
-    const month = new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(
+    /** Defines month for application use. */
+const month = new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(
       new Date(trend.year, trend.month - 1, 1),
     );
     return `${month} ${trend.year}`;

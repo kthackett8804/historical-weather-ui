@@ -5,6 +5,7 @@ import { provideAuth0 } from '@auth0/auth0-angular';
 import { routes } from './app.routes';
 import { AuthTokenInterceptor } from './interceptors/auth-token.interceptor';
 
+/** Defines app config for application use. */
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),

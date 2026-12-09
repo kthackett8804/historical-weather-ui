@@ -4,6 +4,7 @@ import type { User, UserRole, UpdateUserRequest } from '../../models';
 import { ApiService } from '../../services/api.service';
 import { ValidationService } from '../../services/validation.service';
 
+/** Angular class that implements admin Users behavior. */
 @Component({
   selector: 'app-admin-users',
   template: `
@@ -535,39 +536,63 @@ import { ValidationService } from '../../services/validation.service';
   `,
 })
 export class AdminUsers implements OnInit {
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
+  /** validation used by this component or service; */
   private readonly validation = inject(ValidationService);
+  /** page Storage Key used by this component or service; */
   private readonly pageStorageKey = 'admin-users-page';
+  /** per Page Storage Key used by this component or service; */
   private readonly perPageStorageKey = 'admin-users-per-page';
 
+  /** users used by this component or service; */
   protected users = signal<User[]>([]);
+  /** all Users used by this component or service; */
   protected allUsers = signal<User[]>([]);
+  /** current Page used by this component or service; */
   protected currentPage = signal(1);
+  /** per Page used by this component or service; */
   protected perPage = signal(10);
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** error used by this component or service; */
   protected error = signal('');
+  /** feedback used by this component or service; */
   protected feedback = signal('');
 
+  /** saving Id used by this component or service; */
   protected savingId = signal<string | null>(null);
+  /** pending Delete Id used by this component or service; */
   protected pendingDeleteId = signal<string | null>(null);
 
+  /** selected User used by this component or service; */
   protected selectedUser = signal<User | null>(null);
+  /** loading Details used by this component or service; */
   protected loadingDetails = signal(false);
+  /** details Error used by this component or service; */
   protected detailsError = signal('');
 
+  /** edit Username used by this component or service; */
   protected editUsername = signal('');
+  /** edit Email used by this component or service; */
   protected editEmail = signal('');
 
+  /** total Pages used by this component or service; */
   protected totalPages = () =>
     Math.max(1, Math.ceil(this.allUsers().length / this.perPage()));
 
+  /**
+   * Runs ng on init data or state.
+   */
   ngOnInit(): void {
-    const storedPage = Number(sessionStorage.getItem(this.pageStorageKey));
+    /** Defines stored Page for application use. */
+const storedPage = Number(sessionStorage.getItem(this.pageStorageKey));
     if (Number.isSafeInteger(storedPage) && storedPage > 0) {
       this.currentPage.set(storedPage);
     }
 
-    const storedPerPage = Number(sessionStorage.getItem(this.perPageStorageKey));
+    /** Defines stored Per Page for application use. */
+const storedPerPage = Number(sessionStorage.getItem(this.perPageStorageKey));
     if (Number.isSafeInteger(storedPerPage) && storedPerPage > 0 && storedPerPage <= 1000) {
       this.perPage.set(storedPerPage);
     }
@@ -588,6 +613,10 @@ export class AdminUsers implements OnInit {
   }
 
   // Load an individual user directly into the editor.
+  /**
+   * Handles edit user data or state.
+   * @param userId The user identifier.
+   */
   protected editUser(userId: string): void {
     this.selectedUser.set(null);
     this.detailsError.set('');
@@ -607,25 +636,40 @@ export class AdminUsers implements OnInit {
     });
   }
 
+  /**
+   * Handles cancel edit data or state.
+   */
   protected cancelEdit(): void {
     this.closeDetails();
     this.feedback.set('');
   }
 
+  /**
+   * Handles close details data or state.
+   */
   protected closeDetails(): void {
     this.selectedUser.set(null);
     this.detailsError.set('');
   }
 
   // Save the username and email entered in the edit form.
+  /**
+   * Updates save user data or state.
+   * @param event The UI event containing the updated value.
+   * @param user The user value.
+   */
   protected saveUser(event: Event, user: User): void {
     event.preventDefault();
 
-    const username = this.editUsername().trim();
-    const email = this.editEmail().trim();
+    /** Defines username for application use. */
+const username = this.editUsername().trim();
+    /** Defines email for application use. */
+const email = this.editEmail().trim();
 
-    const usernameValidation = this.validation.validateUsername(username);
-    const emailValidation = this.validation.validateEmail(email);
+    /** Defines username Validation for application use. */
+const usernameValidation = this.validation.validateUsername(username);
+    /** Defines email Validation for application use. */
+const emailValidation = this.validation.validateEmail(email);
     if (!usernameValidation.valid || !emailValidation.valid) {
       this.feedback.set(
         usernameValidation.error ?? emailValidation.error ?? 'Enter valid user details.',
@@ -633,13 +677,15 @@ export class AdminUsers implements OnInit {
       return;
     }
 
-    const request: UpdateUserRequest = { username, email };
+    /** Defines request for application use. */
+const request: UpdateUserRequest = { username, email };
     this.savingId.set(user._id);
     this.feedback.set('');
 
     this.api.updateUser(user._id, request).subscribe({
       next: () => {
-        const updatedUser = { ...user, ...request };
+              /** Defines updated User for application use. */
+  const updatedUser = { ...user, ...request };
 
         this.allUsers.update((users) =>
           users.map((item) => (item._id === user._id ? updatedUser : item)),
@@ -657,8 +703,14 @@ export class AdminUsers implements OnInit {
   }
 
   // Update a user's role using the separate admin-only endpoint
+  /**
+   * Updates change role data or state.
+   * @param user The user value.
+   * @param event The UI event containing the updated value.
+   */
   protected changeRole(user: User, event: Event): void {
-    const role = (event.target as HTMLSelectElement).value as UserRole;
+    /** Defines role for application use. */
+const role = (event.target as HTMLSelectElement).value as UserRole;
 
     if (role === user.role) return;
 
@@ -687,6 +739,10 @@ export class AdminUsers implements OnInit {
   }
 
   // Delete a user
+  /**
+   * Deletes delete user data or state.
+   * @param user The user value.
+   */
   protected deleteUser(user: User): void {
     this.savingId.set(user._id);
 
@@ -710,6 +766,9 @@ export class AdminUsers implements OnInit {
     });
   }
 
+  /**
+   * Handles previous page data or state.
+   */
   protected previousPage(): void {
     if (this.currentPage() > 1) {
       this.currentPage.update((page) => page - 1);
@@ -717,6 +776,9 @@ export class AdminUsers implements OnInit {
     }
   }
 
+  /**
+   * Handles next page data or state.
+   */
   protected nextPage(): void {
     if (this.currentPage() < this.totalPages()) {
       this.currentPage.update((page) => page + 1);
@@ -724,8 +786,13 @@ export class AdminUsers implements OnInit {
     }
   }
 
+  /**
+   * Handles on per page change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onPerPageChange(event: Event): void {
-    const value = Number((event.target as HTMLInputElement).value);
+    /** Defines value for application use. */
+const value = Number((event.target as HTMLInputElement).value);
     if (!Number.isInteger(value) || value < 1) return;
 
     this.perPage.set(Math.min(value, 1000));
@@ -733,26 +800,44 @@ export class AdminUsers implements OnInit {
     this.refreshPage();
   }
 
+  /**
+   * Handles on go to page change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onGoToPageChange(event: Event): void {
-    const value = Number((event.target as HTMLInputElement).value);
+    /** Defines value for application use. */
+const value = Number((event.target as HTMLInputElement).value);
     if (!Number.isInteger(value) || value < 1) return;
 
     this.currentPage.set(Math.min(value, this.totalPages()));
     this.refreshPage();
   }
 
+  /**
+   * Runs refresh page data or state.
+   */
   private refreshPage(): void {
     this.currentPage.set(Math.min(this.currentPage(), this.totalPages()));
-    const start = (this.currentPage() - 1) * this.perPage();
+    /** Defines start for application use. */
+const start = (this.currentPage() - 1) * this.perPage();
     this.users.set(this.allUsers().slice(start, start + this.perPage()));
     this.savePagination();
   }
 
+  /**
+   * Updates save pagination data or state.
+   */
   private savePagination(): void {
     sessionStorage.setItem(this.pageStorageKey, String(this.currentPage()));
     sessionStorage.setItem(this.perPageStorageKey, String(this.perPage()));
   }
 
+  /**
+   * Runs error message data or state.
+   * @param error The error value.
+   * @param fallback The fallback value.
+   * @returns The result of the operation.
+   */
   private errorMessage(error: unknown, fallback: string): string {
     return error instanceof HttpErrorResponse ? (error.error?.message ?? fallback) : fallback;
   }

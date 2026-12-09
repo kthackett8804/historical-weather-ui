@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+/** Angular class that implements not Found behavior. */
 @Component({
   selector: 'app-not-found',
   imports: [RouterLink],

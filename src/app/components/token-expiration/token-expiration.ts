@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { ApiAuthService } from '../../services/api-auth.service';
 import { TokenExpirationService } from '../../services/token-expiration.service';
 
+/** Angular class that implements token Expiration behavior. */
 @Component({
   selector: 'app-token-expiration',
   template: `
@@ -20,13 +21,22 @@ import { TokenExpirationService } from '../../services/token-expiration.service'
   `,
 })
 export class TokenExpiration implements OnDestroy {
+  /** auth used by this component or service; */
   protected readonly auth = inject(ApiAuthService);
+  /** router used by this component or service; */
   private readonly router = inject(Router);
+  /** expiration used by this component or service; */
   private readonly expiration = inject(TokenExpirationService);
+  /** subscription used by this component or service; */
   private readonly subscription: Subscription;
+  /** interval Id used by this component or service; */
   private intervalId: ReturnType<typeof setInterval> | undefined;
+  /** minutes Remaining used by this component or service; */
   protected readonly minutesRemaining = signal(999);
 
+  /**
+   * Initializes the component or service.
+   */
   constructor() {
     this.subscription = this.auth.session$.subscribe((session) => {
       this.expiration.setToken(session?.token ?? null);
@@ -37,11 +47,17 @@ export class TokenExpiration implements OnDestroy {
     }, 30_000);
   }
 
+  /**
+   * Runs ng on destroy data or state.
+   */
   ngOnDestroy(): void {
     this.subscription.unsubscribe();
     if (this.intervalId) clearInterval(this.intervalId);
   }
 
+  /**
+   * Handles renew data or state.
+   */
   protected renew(): void {
     this.auth.renewAuth0Session().subscribe({
       error: () => {

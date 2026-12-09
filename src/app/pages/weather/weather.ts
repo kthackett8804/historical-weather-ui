@@ -7,6 +7,7 @@ import { TemperatureColor } from '../../components/temperature-color/temperature
 import type { WeatherRecord, GetWeatherRecordsParams } from '../../models';
 import { ApiService } from '../../services/api.service';
 
+/** Angular class that implements weather behavior. */
 @Component({
   selector: 'app-weather',
   imports: [RouterLink, LocationSuggestions, TemperatureColor],
@@ -657,51 +658,80 @@ import { ApiService } from '../../services/api.service';
   `,
 })
 export class Weather implements OnInit {
+  /** api used by this component or service; */
   private readonly api = inject(ApiService);
+  /** page Storage Key used by this component or service; */
   private readonly pageStorageKey = 'weather-page';
+  /** filters Storage Key used by this component or service; */
   private readonly filtersStorageKey = 'weather-filters';
 
+  /** weather Records used by this component or service; */
   protected weatherRecords = signal<WeatherRecord[]>([]);
+  /** total Count used by this component or service; */
   protected totalCount = signal(0);
+  /** loading used by this component or service; */
   protected loading = signal(false);
+  /** error used by this component or service; */
   protected error = signal('');
 
+  /** current Page used by this component or service; */
   protected currentPage = signal(1);
+  /** per Page used by this component or service; */
   protected perPage = signal(20);
 
+  /** location Query used by this component or service; */
   protected locationQuery = '';
+  /** selected Country used by this component or service; */
   protected selectedCountry = '';
 
+  /** date From used by this component or service; */
   protected dateFrom = '';
+  /** date To used by this component or service; */
   protected dateTo = '';
 
+  /** min Temp Celsius used by this component or service; */
   protected minTempCelsius = '';
+  /** max Temp Celsius used by this component or service; */
   protected maxTempCelsius = '';
 
+  /** min Temp Fahrenheit used by this component or service; */
   protected minTempFahrenheit = '';
+  /** max Temp Fahrenheit used by this component or service; */
   protected maxTempFahrenheit = '';
 
+  /** selected Sort By used by this component or service; */
   protected selectedSortBy = 'date';
+  /** selected Sort used by this component or service; */
   protected selectedSort: 'newest' | 'oldest' = 'newest';
 
+  /** total Pages used by this component or service; */
   protected totalPages = () =>
     Math.max(1, Math.ceil(this.totalCount() / this.perPage()));
 
+  /**
+   * Runs ng on init data or state.
+   */
   ngOnInit(): void {
     this.restoreState();
     this.loadRecords();
   }
 
+  /**
+   * Runs restore state data or state.
+   */
   private restoreState(): void {
-    const storedPage = Number(sessionStorage.getItem(this.pageStorageKey));
+    /** Defines stored Page for application use. */
+const storedPage = Number(sessionStorage.getItem(this.pageStorageKey));
     if (Number.isSafeInteger(storedPage) && storedPage > 0) {
       this.currentPage.set(storedPage);
     }
 
-    const storedFilters = sessionStorage.getItem(this.filtersStorageKey);
+    /** Defines stored Filters for application use. */
+const storedFilters = sessionStorage.getItem(this.filtersStorageKey);
     if (!storedFilters) return;
 
-    let parsed: unknown;
+        /** Defines parsed for application use. */
+let parsed: unknown;
     try {
       parsed = JSON.parse(storedFilters);
     } catch (error) {
@@ -711,7 +741,8 @@ export class Weather implements OnInit {
 
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return;
 
-    const filters = parsed as Record<string, unknown>;
+    /** Defines filters for application use. */
+const filters = parsed as Record<string, unknown>;
     this.locationQuery =
       typeof filters['locationQuery'] === 'string' ? filters['locationQuery'].slice(0, 100) : '';
     this.selectedCountry =
@@ -731,7 +762,8 @@ export class Weather implements OnInit {
     this.selectedSortBy = 'date';
     this.selectedSort = filters['selectedSort'] === 'oldest' ? 'oldest' : 'newest';
 
-    const perPage = filters['perPage'];
+    /** Defines per Page for application use. */
+const perPage = filters['perPage'];
     if (
       typeof perPage === 'number' &&
       Number.isInteger(perPage) &&
@@ -742,11 +774,15 @@ export class Weather implements OnInit {
     }
   }
 
+  /**
+   * Retrieves load records data or state.
+   */
   private loadRecords(): void {
     this.loading.set(true);
     this.error.set('');
 
-    const params: GetWeatherRecordsParams = {
+    /** Defines params for application use. */
+const params: GetWeatherRecordsParams = {
       page: this.currentPage(),
       per_page: this.perPage(),
       location_name: this.locationQuery.trim() || undefined,
@@ -767,7 +803,8 @@ export class Weather implements OnInit {
         this.totalCount.set(response.total_count);
         this.loading.set(false);
 
-        const lastPage = this.totalPages();
+              /** Defines last Page for application use. */
+  const lastPage = this.totalPages();
         if (this.currentPage() > lastPage) {
           this.currentPage.set(lastPage);
           this.saveState();
@@ -785,51 +822,97 @@ export class Weather implements OnInit {
     });
   }
 
+  /**
+   * Runs to number data or state.
+   * @param value The value value.
+   * @returns The result of the operation.
+   */
   private toNumber(value: string): number | undefined {
     if (value.trim() === '') {
       return undefined;
     }
 
-    const number = Number(value);
+    /** Defines number for application use. */
+const number = Number(value);
     return Number.isFinite(number) ? number : undefined;
   }
 
+  /**
+   * Handles on location input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onLocationInput(event: Event): void {
     this.locationQuery = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on country input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onCountryInput(event: Event): void {
     this.selectedCountry = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on date from input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onDateFromInput(event: Event): void {
     this.dateFrom = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on date to input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onDateToInput(event: Event): void {
     this.dateTo = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on min celsius input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onMinCelsiusInput(event: Event): void {
     this.minTempCelsius = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on max celsius input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onMaxCelsiusInput(event: Event): void {
     this.maxTempCelsius = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on min fahrenheit input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onMinFahrenheitInput(event: Event): void {
     this.minTempFahrenheit = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on max fahrenheit input data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onMaxFahrenheitInput(event: Event): void {
     this.maxTempFahrenheit = (event.target as HTMLInputElement).value;
   }
 
+  /**
+   * Handles on sort by change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onSortByChange(event: Event): void {
     this.selectedSortBy = (event.target as HTMLSelectElement).value;
   }
 
+  /**
+   * Handles on sort change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onSortChange(event: Event): void {
     this.selectedSort =
       (event.target as HTMLSelectElement).value === 'asc'
@@ -837,6 +920,10 @@ export class Weather implements OnInit {
         : 'newest';
   }
 
+  /**
+   * Handles on per page change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onPerPageChange(event: Event): void {
     this.perPage.set(Number((event.target as HTMLSelectElement).value));
     this.currentPage.set(1);
@@ -844,8 +931,13 @@ export class Weather implements OnInit {
     this.loadRecords();
   }
 
+  /**
+   * Handles on custom per page change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onCustomPerPageChange(event: Event): void {
-    const value = Number((event.target as HTMLInputElement).value);
+    /** Defines value for application use. */
+const value = Number((event.target as HTMLInputElement).value);
     if (!Number.isInteger(value) || value < 1) return;
 
     this.perPage.set(Math.min(value, 1000));
@@ -854,8 +946,13 @@ export class Weather implements OnInit {
     this.loadRecords();
   }
 
+  /**
+   * Handles on go to page change data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected onGoToPageChange(event: Event): void {
-    const value = Number((event.target as HTMLInputElement).value);
+    /** Defines value for application use. */
+const value = Number((event.target as HTMLInputElement).value);
     if (!Number.isInteger(value) || value < 1) return;
 
     this.currentPage.set(Math.min(value, this.totalPages()));
@@ -863,6 +960,10 @@ export class Weather implements OnInit {
     this.loadRecords();
   }
 
+  /**
+   * Runs apply filters data or state.
+   * @param event The UI event containing the updated value.
+   */
   protected applyFilters(event: Event): void {
     event.preventDefault();
 
@@ -871,8 +972,10 @@ export class Weather implements OnInit {
       return;
     }
 
-    const minCelsius = this.toNumber(this.minTempCelsius);
-    const maxCelsius = this.toNumber(this.maxTempCelsius);
+    /** Defines min Celsius for application use. */
+const minCelsius = this.toNumber(this.minTempCelsius);
+    /** Defines max Celsius for application use. */
+const maxCelsius = this.toNumber(this.maxTempCelsius);
     if (
       (this.minTempCelsius && minCelsius === undefined) ||
       (this.maxTempCelsius && maxCelsius === undefined)
@@ -885,8 +988,10 @@ export class Weather implements OnInit {
       return;
     }
 
-    const minFahrenheit = this.toNumber(this.minTempFahrenheit);
-    const maxFahrenheit = this.toNumber(this.maxTempFahrenheit);
+    /** Defines min Fahrenheit for application use. */
+const minFahrenheit = this.toNumber(this.minTempFahrenheit);
+    /** Defines max Fahrenheit for application use. */
+const maxFahrenheit = this.toNumber(this.maxTempFahrenheit);
     if (
       (this.minTempFahrenheit && minFahrenheit === undefined) ||
       (this.maxTempFahrenheit && maxFahrenheit === undefined)
@@ -910,6 +1015,9 @@ export class Weather implements OnInit {
     this.loadRecords();
   }
 
+  /**
+   * Handles previous page data or state.
+   */
   protected previousPage(): void {
     if (this.currentPage() > 1) {
       this.currentPage.update((page) => page - 1);
@@ -918,6 +1026,9 @@ export class Weather implements OnInit {
     }
   }
 
+  /**
+   * Handles next page data or state.
+   */
   protected nextPage(): void {
     if (this.currentPage() < this.totalPages()) {
       this.currentPage.update((page) => page + 1);
@@ -926,6 +1037,9 @@ export class Weather implements OnInit {
     }
   }
 
+  /**
+   * Deletes clear filters data or state.
+   */
   protected clearFilters(): void {
     this.locationQuery = '';
     this.selectedCountry = '';
@@ -943,6 +1057,9 @@ export class Weather implements OnInit {
     this.loadRecords();
   }
 
+  /**
+   * Updates save state data or state.
+   */
   private saveState(): void {
     sessionStorage.setItem(this.pageStorageKey, String(this.currentPage()));
     sessionStorage.setItem(
