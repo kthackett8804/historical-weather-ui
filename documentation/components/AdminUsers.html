@@ -1,0 +1,3887 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>historical-weather-ui documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">historical-weather-ui documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search">
+    <input type="text" placeholder="Type to search">
+    <button type="button"
+        class="search-input-clear"
+        aria-label="Clear search"
+        data-search-input-clear>&times;</button>
+</div>
+            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  AdminUsers</li>
+</ol>
+
+<div class="io-file io-file-path" data-compodoc="entity-file-path">
+    <span class="icon ion-ios-document" aria-hidden="true"></span>
+    <code>src/app/pages/admin-users/admin-users.ts</code>
+</div>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#api" class="nav-link"
+                role="tab" id="api-tab" data-bs-toggle="tab" data-link="api">API</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#styleData" class="nav-link"
+                role="tab" id="styleData-tab" data-bs-toggle="tab" data-link="style">Styles</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+    <p class="comment">
+        <h3>Description</h3>
+    </p>
+    <p class="comment">
+        <p>Angular class that implements admin Users behavior.</p>
+
+    </p>
+
+
+    <p class="comment">
+        <h3>Implements</h3>
+    </p>
+    <p class="comment">
+                    <code><a href="https://angular.dev/api/core/OnInit" target="_blank" >OnInit</a></code>
+    </p>
+
+    <p class="comment">
+        <h3>Example</h3>
+    </p>
+    <div class="io-description">
+    </div>
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+            <tr>
+                <td class="col-md-3">changeDetection</td>
+                <td class="col-md-9"><code>ChangeDetectionStrategy.OnPush</code></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-admin-users</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+
+
+            <tr>
+                <td class="col-md-3">styles</td>
+                <td class="col-md-9"><code>
+    :host {
+      display: block;
+    }
+
+    .page-heading {
+      margin-bottom: 1.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      color: #172b46;
+    }
+
+    .page-description {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .list-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .list-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .list-heading p {
+      margin: 0;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .table-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      min-width: 46rem;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    caption {
+      padding: 0.75rem 1rem;
+      color: #536b87;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th,
+    td {
+      padding: 0.75rem;
+      border-top: 1px solid #e3eaf3;
+      text-align: left;
+    }
+
+    thead th {
+      color: #536b87;
+      background: #f4f7fb;
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    tbody tr:hover {
+      background: #f8fafd;
+    }
+
+    tbody th {
+      color: #172b46;
+      font-weight: 700;
+    }
+
+    select,
+    input,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+    }
+
+    select,
+    input {
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .actions button,
+    .pagination button {
+      min-height: 2.5rem;
+      padding: 0.4rem 0.75rem;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button,
+    .close-button {
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+
+    .danger-button {
+      color: #a32121;
+      background: #fff;
+    }
+
+    .danger-button:hover:not(:disabled) {
+      border-color: #e6bcbc;
+      background: #fff7f7;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .delete-confirmation {
+      color: #a32121;
+      font-size: 0.875rem;
+    }
+
+    .user-editor {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .editor-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .editor-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .close-button {
+      display: grid;
+      width: 2.5rem;
+      min-height: 2.5rem;
+      place-items: center;
+      padding: 0;
+      color: #536b87;
+      background: white;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .editor-form {
+      display: grid;
+      gap: 0.5rem;
+      max-width: 32rem;
+    }
+
+    .editor-form label,
+    .pagination-settings label {
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .editor-form input {
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+
+    .editor-form .actions {
+      margin-top: 0.25rem;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-block: 1rem 1.5rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .page-navigation,
+    .pagination-settings {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .page-navigation span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .pagination-settings input {
+      width: 5rem;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .state-message,
+    .empty-state {
+      margin: 0;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+
+    .state-message.error {
+      border-color: #e6bcbc;
+      color: #a32121;
+      background: #fff7f7;
+    }
+
+    @media (max-width: 40rem) {
+      .user-editor {
+        padding: 1rem;
+      }
+
+      .pagination,
+      .page-navigation,
+      .pagination-settings {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .page-navigation button {
+        width: 100%;
+      }
+
+      .pagination-settings input {
+        width: 100%;
+      }
+    }
+  </code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">template</td>
+                <td class="col-md-9"><pre class="line-numbers"><code class="language-html">&lt;section aria-labelledby&#x3D;&quot;admin-title&quot;&gt;
+  &lt;header class&#x3D;&quot;page-heading&quot;&gt;
+    &lt;p class&#x3D;&quot;eyebrow&quot;&gt;ADMINISTRATION&lt;/p&gt;
+    &lt;h1 id&#x3D;&quot;admin-title&quot;&gt;User Management&lt;/h1&gt;
+    &lt;p class&#x3D;&quot;page-description&quot;&gt;Manage account details, roles, and access.&lt;/p&gt;
+  &lt;/header&gt;
+
+  @if (loading()) {
+    &lt;p class&#x3D;&quot;state-message&quot; role&#x3D;&quot;status&quot;&gt;Loading users...&lt;/p&gt;
+  } @else if (error()) {
+    &lt;p class&#x3D;&quot;state-message error&quot; role&#x3D;&quot;alert&quot;&gt;{{ error() }}&lt;/p&gt;
+  } @else if (users().length) {
+    &lt;div class&#x3D;&quot;list-heading&quot;&gt;
+      &lt;h2&gt;Accounts&lt;/h2&gt;
+      &lt;p&gt;{{ allUsers().length }} total&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class&#x3D;&quot;table-wrap&quot;&gt;
+      &lt;table&gt;
+        &lt;caption&gt;
+          Registered user accounts
+        &lt;/caption&gt;
+        &lt;thead&gt;
+          &lt;tr&gt;
+            &lt;th scope&#x3D;&quot;col&quot;&gt;Username&lt;/th&gt;
+            &lt;th scope&#x3D;&quot;col&quot;&gt;Email&lt;/th&gt;
+            &lt;th scope&#x3D;&quot;col&quot;&gt;Role&lt;/th&gt;
+            &lt;th scope&#x3D;&quot;col&quot;&gt;Actions&lt;/th&gt;
+          &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+          @for (user of users(); track user._id) {
+            &lt;tr&gt;
+              &lt;th scope&#x3D;&quot;row&quot;&gt;{{ user.username }}&lt;/th&gt;
+              &lt;td&gt;{{ user.email }}&lt;/td&gt;
+              &lt;td&gt;
+                &lt;label class&#x3D;&quot;visually-hidden&quot; [for]&#x3D;&quot;&#x27;role-&#x27; + user._id&quot;&gt;
+                  Role for {{ user.username }}
+                &lt;/label&gt;
+                &lt;select
+                  [id]&#x3D;&quot;&#x27;role-&#x27; + user._id&quot;
+                  [value]&#x3D;&quot;user.role&quot;
+                  (change)&#x3D;&quot;changeRole(user, $event)&quot;
+                  [disabled]&#x3D;&quot;savingId() &#x3D;&#x3D;&#x3D; user._id&quot;
+                &gt;
+                  &lt;option value&#x3D;&quot;user&quot;&gt;User&lt;/option&gt;
+                  &lt;option value&#x3D;&quot;admin&quot;&gt;Admin&lt;/option&gt;
+                &lt;/select&gt;
+              &lt;/td&gt;
+              &lt;td&gt;
+                &lt;div class&#x3D;&quot;actions&quot;&gt;
+                  &lt;button
+                    type&#x3D;&quot;button&quot;
+                    class&#x3D;&quot;secondary-button&quot;
+                    (click)&#x3D;&quot;editUser(user._id)&quot;
+                    [disabled]&#x3D;&quot;loadingDetails()&quot;
+                    [attr.aria-label]&#x3D;&quot;&#x27;Edit &#x27; + user.username&quot;
+                  &gt;
+                    Edit
+                  &lt;/button&gt;
+
+                  @if (pendingDeleteId() &#x3D;&#x3D;&#x3D; user._id) {
+                    &lt;span class&#x3D;&quot;delete-confirmation&quot; role&#x3D;&quot;status&quot;&gt;
+                      Delete {{ user.username }}?
+                    &lt;/span&gt;
+                    &lt;button
+                      type&#x3D;&quot;button&quot;
+                      class&#x3D;&quot;danger-button&quot;
+                      (click)&#x3D;&quot;deleteUser(user)&quot;
+                      [disabled]&#x3D;&quot;savingId() &#x3D;&#x3D;&#x3D; user._id&quot;
+                    &gt;
+                      Confirm
+                    &lt;/button&gt;
+                    &lt;button
+                      type&#x3D;&quot;button&quot;
+                      class&#x3D;&quot;secondary-button&quot;
+                      (click)&#x3D;&quot;pendingDeleteId.set(null)&quot;
+                    &gt;
+                      Cancel
+                    &lt;/button&gt;
+                  } @else {
+                    &lt;button
+                      type&#x3D;&quot;button&quot;
+                      class&#x3D;&quot;danger-button&quot;
+                      (click)&#x3D;&quot;pendingDeleteId.set(user._id)&quot;
+                      [attr.aria-label]&#x3D;&quot;&#x27;Delete &#x27; + user.username&quot;
+                    &gt;
+                      Delete
+                    &lt;/button&gt;
+                  }
+                &lt;/div&gt;
+              &lt;/td&gt;
+            &lt;/tr&gt;
+          }
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+  } @else {
+    &lt;p class&#x3D;&quot;empty-state&quot; role&#x3D;&quot;status&quot;&gt;No user records are available.&lt;/p&gt;
+  }
+
+  @if (allUsers().length) {
+    &lt;nav class&#x3D;&quot;pagination&quot; aria-label&#x3D;&quot;User pagination&quot;&gt;
+      &lt;div class&#x3D;&quot;page-navigation&quot;&gt;
+        &lt;button
+          type&#x3D;&quot;button&quot;
+          class&#x3D;&quot;secondary-button&quot;
+          (click)&#x3D;&quot;previousPage()&quot;
+          [disabled]&#x3D;&quot;currentPage() &#x3D;&#x3D;&#x3D; 1&quot;
+        &gt;
+          Previous
+        &lt;/button&gt;
+        &lt;span&gt;Page {{ currentPage() }} of {{ totalPages() }}&lt;/span&gt;
+        &lt;button
+          type&#x3D;&quot;button&quot;
+          class&#x3D;&quot;secondary-button&quot;
+          (click)&#x3D;&quot;nextPage()&quot;
+          [disabled]&#x3D;&quot;currentPage() &gt;&#x3D; totalPages()&quot;
+        &gt;
+          Next
+        &lt;/button&gt;
+      &lt;/div&gt;
+
+      &lt;div class&#x3D;&quot;pagination-settings&quot;&gt;
+        &lt;label for&#x3D;&quot;admin-custom-per-page&quot;&gt;Rows per page&lt;/label&gt;
+        &lt;input
+          id&#x3D;&quot;admin-custom-per-page&quot;
+          type&#x3D;&quot;number&quot;
+          min&#x3D;&quot;1&quot;
+          max&#x3D;&quot;1000&quot;
+          [value]&#x3D;&quot;perPage()&quot;
+          (change)&#x3D;&quot;onPerPageChange($event)&quot;
+        /&gt;
+
+        &lt;label for&#x3D;&quot;admin-go-to-page&quot;&gt;Go to page&lt;/label&gt;
+        &lt;input
+          id&#x3D;&quot;admin-go-to-page&quot;
+          type&#x3D;&quot;number&quot;
+          min&#x3D;&quot;1&quot;
+          [max]&#x3D;&quot;totalPages()&quot;
+          [value]&#x3D;&quot;currentPage()&quot;
+          (change)&#x3D;&quot;onGoToPageChange($event)&quot;
+        /&gt;
+      &lt;/div&gt;
+    &lt;/nav&gt;
+  }
+
+  @if (loadingDetails()) {
+    &lt;p class&#x3D;&quot;state-message&quot; role&#x3D;&quot;status&quot;&gt;Loading account editor...&lt;/p&gt;
+  }
+
+  @if (detailsError()) {
+    &lt;p class&#x3D;&quot;state-message error&quot; role&#x3D;&quot;alert&quot;&gt;{{ detailsError() }}&lt;/p&gt;
+  }
+
+  @if (selectedUser(); as user) {
+    &lt;section class&#x3D;&quot;user-editor&quot; aria-labelledby&#x3D;&quot;edit-title&quot;&gt;
+      &lt;header class&#x3D;&quot;editor-heading&quot;&gt;
+        &lt;div&gt;
+          &lt;p class&#x3D;&quot;eyebrow&quot;&gt;ACCOUNT DETAILS&lt;/p&gt;
+          &lt;h2 id&#x3D;&quot;edit-title&quot;&gt;Edit {{ user.username }}&lt;/h2&gt;
+        &lt;/div&gt;
+        &lt;button
+          type&#x3D;&quot;button&quot;
+          class&#x3D;&quot;close-button&quot;
+          aria-label&#x3D;&quot;Close account editor&quot;
+          (click)&#x3D;&quot;closeDetails()&quot;
+          [disabled]&#x3D;&quot;savingId() &#x3D;&#x3D;&#x3D; user._id&quot;
+        &gt;
+          &amp;times;
+        &lt;/button&gt;
+      &lt;/header&gt;
+
+      &lt;form class&#x3D;&quot;editor-form&quot; (submit)&#x3D;&quot;saveUser($event, user)&quot;&gt;
+        &lt;label for&#x3D;&quot;edit-username&quot;&gt;Username&lt;/label&gt;
+        &lt;input
+          id&#x3D;&quot;edit-username&quot;
+          type&#x3D;&quot;text&quot;
+          [value]&#x3D;&quot;editUsername()&quot;
+          (input)&#x3D;&quot;editUsername.set($any($event.target).value)&quot;
+          required
+          maxlength&#x3D;&quot;20&quot;
+        /&gt;
+
+        &lt;label for&#x3D;&quot;edit-email&quot;&gt;Email&lt;/label&gt;
+        &lt;input
+          id&#x3D;&quot;edit-email&quot;
+          type&#x3D;&quot;email&quot;
+          [value]&#x3D;&quot;editEmail()&quot;
+          (input)&#x3D;&quot;editEmail.set($any($event.target).value)&quot;
+          required
+          maxlength&#x3D;&quot;254&quot;
+        /&gt;
+
+        &lt;div class&#x3D;&quot;actions&quot;&gt;
+          &lt;button
+            type&#x3D;&quot;submit&quot;
+            class&#x3D;&quot;primary-button&quot;
+            [disabled]&#x3D;&quot;savingId() &#x3D;&#x3D;&#x3D; user._id&quot;
+          &gt;
+            {{ savingId() &#x3D;&#x3D;&#x3D; user._id ? &#x27;Submitting...&#x27; : &#x27;Submit&#x27; }}
+          &lt;/button&gt;
+          &lt;button
+            type&#x3D;&quot;button&quot;
+            class&#x3D;&quot;secondary-button&quot;
+            (click)&#x3D;&quot;cancelEdit()&quot;
+            [disabled]&#x3D;&quot;savingId() &#x3D;&#x3D;&#x3D; user._id&quot;
+          &gt;
+            Cancel
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+  }
+
+  &lt;p role&#x3D;&quot;status&quot; aria-live&#x3D;&quot;polite&quot;&gt;{{ feedback() }}&lt;/p&gt;
+&lt;/section&gt;
+</code></pre></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+        <section data-compodoc="block-relationships">
+            <h3>Relationships</h3>
+
+            <div class="row pt-3">
+                <div class="col-sm-6">
+                    <h4>Used by</h4>
+                        <p class="comment"><i>No results matching.</i></p>
+                </div>
+
+                <div class="col-sm-6">
+                    <h4>Depends on</h4>
+                        <ul class="list-unstyled relationships-list">
+                                <li>
+                                            <code><a href="https://angular.dev/api/core/OnInit" target="_blank" >OnInit</a></code>
+                                </li>
+                        </ul>
+                </div>
+            </div>
+        </section>
+</div>
+
+    <div class="tab-pane fade " id="api">    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#allUsers" >allUsers</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#api" >api</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#currentPage" >currentPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#detailsError" >detailsError</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#editEmail" >editEmail</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#editUsername" >editUsername</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#error" >error</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#feedback" >feedback</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#loading" >loading</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#loadingDetails" >loadingDetails</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#pageStorageKey" >pageStorageKey</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#pendingDeleteId" >pendingDeleteId</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#perPage" >perPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#perPageStorageKey" >perPageStorageKey</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#savingId" >savingId</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#selectedUser" >selectedUser</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#totalPages" >totalPages</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#users" >users</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#validation" >validation</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#cancelEdit" >cancelEdit</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#changeRole" >changeRole</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#closeDetails" >closeDetails</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#deleteUser" >deleteUser</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#editUser" >editUser</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Private</span>
+                                <a href="#errorMessage" >errorMessage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#nextPage" >nextPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#ngOnInit" >ngOnInit</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#onGoToPageChange" >onGoToPageChange</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#onPerPageChange" >onPerPageChange</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#previousPage" >previousPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Private</span>
+                                <a href="#refreshPage" >refreshPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Private</span>
+                                <a href="#savePagination" >savePagination</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#saveUser" >saveUser</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+
+
+
+
+</section>
+
+
+
+
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="cancelEdit"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>cancelEdit</b></span>
+                        <a href="#cancelEdit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>cancelEdit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="642"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:642</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles cancel edit data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="changeRole"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>changeRole</b></span>
+                        <a href="#changeRole"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>changeRole(user: <a href="../interfaces/User.html" target="_self">User</a>, event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="711"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:711</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Updates change role data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>user</td>
+                                            <td>
+                                                            <code><a href="../interfaces/User.html" target="_self" >User</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The user value.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="closeDetails"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>closeDetails</b></span>
+                        <a href="#closeDetails"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>closeDetails()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="650"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:650</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles close details data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="deleteUser"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>deleteUser</b></span>
+                        <a href="#deleteUser"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>deleteUser(user: <a href="../interfaces/User.html" target="_self">User</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="746"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:746</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Deletes delete user data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>user</td>
+                                            <td>
+                                                            <code><a href="../interfaces/User.html" target="_self" >User</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The user value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="editUser"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>editUser</b></span>
+                        <a href="#editUser"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>editUser(userId: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="620"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:620</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles edit user data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>userId</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The user identifier.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="errorMessage"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>errorMessage</b></span>
+                        <a href="#errorMessage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>errorMessage(error: unknown, fallback: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="841"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:841</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Runs error message data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>error</td>
+                                            <td>
+                                                        <code>unknown</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The error value.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>fallback</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The fallback value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The result of the operation.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="nextPage"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>nextPage</b></span>
+                        <a href="#nextPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>nextPage()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="782"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:782</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles next page data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ngOnInit"></a>
+                    <span class="name">
+                        <span ><b>ngOnInit</b></span>
+                        <a href="#ngOnInit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>ngOnInit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="587"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:587</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Runs ng on init data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onGoToPageChange"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>onGoToPageChange</b></span>
+                        <a href="#onGoToPageChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>onGoToPageChange(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="807"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:807</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles on go to page change data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onPerPageChange"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>onPerPageChange</b></span>
+                        <a href="#onPerPageChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>onPerPageChange(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="793"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:793</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles on per page change data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="previousPage"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>previousPage</b></span>
+                        <a href="#previousPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>previousPage()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="772"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:772</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles previous page data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="refreshPage"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>refreshPage</b></span>
+                        <a href="#refreshPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>refreshPage()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="819"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:819</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Runs refresh page data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="savePagination"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>savePagination</b></span>
+                        <a href="#savePagination"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>savePagination()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="830"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:830</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Updates save pagination data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="saveUser"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>saveUser</b></span>
+                        <a href="#saveUser"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>saveUser(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>, user: <a href="../interfaces/User.html" target="_self">User</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="661"
+                                    class="link-to-prism">src/app/pages/admin-users/admin-users.ts:661</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Updates save user data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>user</td>
+                                            <td>
+                                                            <code><a href="../interfaces/User.html" target="_self" >User</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The user value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="allUsers"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>allUsers</b></span>
+                        <a href="#allUsers"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;User[]&gt;([])</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="551" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:551</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>all Users used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="api"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>api</b></span>
+                        <a href="#api"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>inject(ApiService)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="540" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:540</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>api used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="currentPage"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>currentPage</b></span>
+                        <a href="#currentPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(1)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="553" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:553</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>current Page used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="detailsError"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>detailsError</b></span>
+                        <a href="#detailsError"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="573" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:573</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>details Error used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="editEmail"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>editEmail</b></span>
+                        <a href="#editEmail"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="578" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:578</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>edit Email used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="editUsername"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>editUsername</b></span>
+                        <a href="#editUsername"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="576" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:576</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>edit Username used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="error"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>error</b></span>
+                        <a href="#error"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="559" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:559</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>error used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="feedback"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>feedback</b></span>
+                        <a href="#feedback"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="561" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:561</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>feedback used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loading"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>loading</b></span>
+                        <a href="#loading"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="557" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:557</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>loading used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loadingDetails"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>loadingDetails</b></span>
+                        <a href="#loadingDetails"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="571" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:571</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>loading Details used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="pageStorageKey"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>pageStorageKey</b></span>
+                        <a href="#pageStorageKey"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;admin-users-page&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="544" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:544</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>page Storage Key used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="pendingDeleteId"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>pendingDeleteId</b></span>
+                        <a href="#pendingDeleteId"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;string | null&gt;(null)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="566" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:566</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>pending Delete Id used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="perPage"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>perPage</b></span>
+                        <a href="#perPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(10)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="555" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:555</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>per Page used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="perPageStorageKey"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>perPageStorageKey</b></span>
+                        <a href="#perPageStorageKey"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;admin-users-per-page&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="546" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:546</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>per Page Storage Key used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="savingId"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>savingId</b></span>
+                        <a href="#savingId"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;string | null&gt;(null)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="564" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:564</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>saving Id used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="selectedUser"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>selectedUser</b></span>
+                        <a href="#selectedUser"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;User | null&gt;(null)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="569" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:569</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>selected User used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="totalPages"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>totalPages</b></span>
+                        <a href="#totalPages"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>() &#x3D;&gt; {...}</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="581" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:581</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>total Pages used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="users"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>users</b></span>
+                        <a href="#users"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;User[]&gt;([])</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="549" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:549</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>users used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="validation"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>validation</b></span>
+                        <a href="#validation"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>inject(ValidationService)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="542" class="link-to-prism">src/app/pages/admin-users/admin-users.ts:542</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>validation used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { HttpErrorResponse } from &#x27;@angular/common/http&#x27;;
+import { Component, OnInit, inject, signal } from &#x27;@angular/core&#x27;;
+import type { User, UserRole, UpdateUserRequest } from &#x27;../../models&#x27;;
+import { ApiService } from &#x27;../../services/api.service&#x27;;
+import { ValidationService } from &#x27;../../services/validation.service&#x27;;
+
+/** Angular class that implements admin Users behavior. */
+@Component({
+  selector: &#x27;app-admin-users&#x27;,
+  template: &#x60;
+    &lt;section aria-labelledby&#x3D;&quot;admin-title&quot;&gt;
+      &lt;header class&#x3D;&quot;page-heading&quot;&gt;
+        &lt;p class&#x3D;&quot;eyebrow&quot;&gt;ADMINISTRATION&lt;/p&gt;
+        &lt;h1 id&#x3D;&quot;admin-title&quot;&gt;User Management&lt;/h1&gt;
+        &lt;p class&#x3D;&quot;page-description&quot;&gt;Manage account details, roles, and access.&lt;/p&gt;
+      &lt;/header&gt;
+
+      @if (loading()) {
+        &lt;p class&#x3D;&quot;state-message&quot; role&#x3D;&quot;status&quot;&gt;Loading users...&lt;/p&gt;
+      } @else if (error()) {
+        &lt;p class&#x3D;&quot;state-message error&quot; role&#x3D;&quot;alert&quot;&gt;{{ error() }}&lt;/p&gt;
+      } @else if (users().length) {
+        &lt;div class&#x3D;&quot;list-heading&quot;&gt;
+          &lt;h2&gt;Accounts&lt;/h2&gt;
+          &lt;p&gt;{{ allUsers().length }} total&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div class&#x3D;&quot;table-wrap&quot;&gt;
+          &lt;table&gt;
+            &lt;caption&gt;
+              Registered user accounts
+            &lt;/caption&gt;
+            &lt;thead&gt;
+              &lt;tr&gt;
+                &lt;th scope&#x3D;&quot;col&quot;&gt;Username&lt;/th&gt;
+                &lt;th scope&#x3D;&quot;col&quot;&gt;Email&lt;/th&gt;
+                &lt;th scope&#x3D;&quot;col&quot;&gt;Role&lt;/th&gt;
+                &lt;th scope&#x3D;&quot;col&quot;&gt;Actions&lt;/th&gt;
+              &lt;/tr&gt;
+            &lt;/thead&gt;
+            &lt;tbody&gt;
+              @for (user of users(); track user._id) {
+                &lt;tr&gt;
+                  &lt;th scope&#x3D;&quot;row&quot;&gt;{{ user.username }}&lt;/th&gt;
+                  &lt;td&gt;{{ user.email }}&lt;/td&gt;
+                  &lt;td&gt;
+                    &lt;label class&#x3D;&quot;visually-hidden&quot; [for]&#x3D;&quot;&#x27;role-&#x27; + user._id&quot;&gt;
+                      Role for {{ user.username }}
+                    &lt;/label&gt;
+                    &lt;select
+                      [id]&#x3D;&quot;&#x27;role-&#x27; + user._id&quot;
+                      [value]&#x3D;&quot;user.role&quot;
+                      (change)&#x3D;&quot;changeRole(user, $event)&quot;
+                      [disabled]&#x3D;&quot;savingId() &#x3D;&#x3D;&#x3D; user._id&quot;
+                    &gt;
+                      &lt;option value&#x3D;&quot;user&quot;&gt;User&lt;/option&gt;
+                      &lt;option value&#x3D;&quot;admin&quot;&gt;Admin&lt;/option&gt;
+                    &lt;/select&gt;
+                  &lt;/td&gt;
+                  &lt;td&gt;
+                    &lt;div class&#x3D;&quot;actions&quot;&gt;
+                      &lt;button
+                        type&#x3D;&quot;button&quot;
+                        class&#x3D;&quot;secondary-button&quot;
+                        (click)&#x3D;&quot;editUser(user._id)&quot;
+                        [disabled]&#x3D;&quot;loadingDetails()&quot;
+                        [attr.aria-label]&#x3D;&quot;&#x27;Edit &#x27; + user.username&quot;
+                      &gt;
+                        Edit
+                      &lt;/button&gt;
+
+                      @if (pendingDeleteId() &#x3D;&#x3D;&#x3D; user._id) {
+                        &lt;span class&#x3D;&quot;delete-confirmation&quot; role&#x3D;&quot;status&quot;&gt;
+                          Delete {{ user.username }}?
+                        &lt;/span&gt;
+                        &lt;button
+                          type&#x3D;&quot;button&quot;
+                          class&#x3D;&quot;danger-button&quot;
+                          (click)&#x3D;&quot;deleteUser(user)&quot;
+                          [disabled]&#x3D;&quot;savingId() &#x3D;&#x3D;&#x3D; user._id&quot;
+                        &gt;
+                          Confirm
+                        &lt;/button&gt;
+                        &lt;button
+                          type&#x3D;&quot;button&quot;
+                          class&#x3D;&quot;secondary-button&quot;
+                          (click)&#x3D;&quot;pendingDeleteId.set(null)&quot;
+                        &gt;
+                          Cancel
+                        &lt;/button&gt;
+                      } @else {
+                        &lt;button
+                          type&#x3D;&quot;button&quot;
+                          class&#x3D;&quot;danger-button&quot;
+                          (click)&#x3D;&quot;pendingDeleteId.set(user._id)&quot;
+                          [attr.aria-label]&#x3D;&quot;&#x27;Delete &#x27; + user.username&quot;
+                        &gt;
+                          Delete
+                        &lt;/button&gt;
+                      }
+                    &lt;/div&gt;
+                  &lt;/td&gt;
+                &lt;/tr&gt;
+              }
+            &lt;/tbody&gt;
+          &lt;/table&gt;
+        &lt;/div&gt;
+      } @else {
+        &lt;p class&#x3D;&quot;empty-state&quot; role&#x3D;&quot;status&quot;&gt;No user records are available.&lt;/p&gt;
+      }
+
+      @if (allUsers().length) {
+        &lt;nav class&#x3D;&quot;pagination&quot; aria-label&#x3D;&quot;User pagination&quot;&gt;
+          &lt;div class&#x3D;&quot;page-navigation&quot;&gt;
+            &lt;button
+              type&#x3D;&quot;button&quot;
+              class&#x3D;&quot;secondary-button&quot;
+              (click)&#x3D;&quot;previousPage()&quot;
+              [disabled]&#x3D;&quot;currentPage() &#x3D;&#x3D;&#x3D; 1&quot;
+            &gt;
+              Previous
+            &lt;/button&gt;
+            &lt;span&gt;Page {{ currentPage() }} of {{ totalPages() }}&lt;/span&gt;
+            &lt;button
+              type&#x3D;&quot;button&quot;
+              class&#x3D;&quot;secondary-button&quot;
+              (click)&#x3D;&quot;nextPage()&quot;
+              [disabled]&#x3D;&quot;currentPage() &gt;&#x3D; totalPages()&quot;
+            &gt;
+              Next
+            &lt;/button&gt;
+          &lt;/div&gt;
+
+          &lt;div class&#x3D;&quot;pagination-settings&quot;&gt;
+            &lt;label for&#x3D;&quot;admin-custom-per-page&quot;&gt;Rows per page&lt;/label&gt;
+            &lt;input
+              id&#x3D;&quot;admin-custom-per-page&quot;
+              type&#x3D;&quot;number&quot;
+              min&#x3D;&quot;1&quot;
+              max&#x3D;&quot;1000&quot;
+              [value]&#x3D;&quot;perPage()&quot;
+              (change)&#x3D;&quot;onPerPageChange($event)&quot;
+            /&gt;
+
+            &lt;label for&#x3D;&quot;admin-go-to-page&quot;&gt;Go to page&lt;/label&gt;
+            &lt;input
+              id&#x3D;&quot;admin-go-to-page&quot;
+              type&#x3D;&quot;number&quot;
+              min&#x3D;&quot;1&quot;
+              [max]&#x3D;&quot;totalPages()&quot;
+              [value]&#x3D;&quot;currentPage()&quot;
+              (change)&#x3D;&quot;onGoToPageChange($event)&quot;
+            /&gt;
+          &lt;/div&gt;
+        &lt;/nav&gt;
+      }
+
+      @if (loadingDetails()) {
+        &lt;p class&#x3D;&quot;state-message&quot; role&#x3D;&quot;status&quot;&gt;Loading account editor...&lt;/p&gt;
+      }
+
+      @if (detailsError()) {
+        &lt;p class&#x3D;&quot;state-message error&quot; role&#x3D;&quot;alert&quot;&gt;{{ detailsError() }}&lt;/p&gt;
+      }
+
+      @if (selectedUser(); as user) {
+        &lt;section class&#x3D;&quot;user-editor&quot; aria-labelledby&#x3D;&quot;edit-title&quot;&gt;
+          &lt;header class&#x3D;&quot;editor-heading&quot;&gt;
+            &lt;div&gt;
+              &lt;p class&#x3D;&quot;eyebrow&quot;&gt;ACCOUNT DETAILS&lt;/p&gt;
+              &lt;h2 id&#x3D;&quot;edit-title&quot;&gt;Edit {{ user.username }}&lt;/h2&gt;
+            &lt;/div&gt;
+            &lt;button
+              type&#x3D;&quot;button&quot;
+              class&#x3D;&quot;close-button&quot;
+              aria-label&#x3D;&quot;Close account editor&quot;
+              (click)&#x3D;&quot;closeDetails()&quot;
+              [disabled]&#x3D;&quot;savingId() &#x3D;&#x3D;&#x3D; user._id&quot;
+            &gt;
+              &amp;times;
+            &lt;/button&gt;
+          &lt;/header&gt;
+
+          &lt;form class&#x3D;&quot;editor-form&quot; (submit)&#x3D;&quot;saveUser($event, user)&quot;&gt;
+            &lt;label for&#x3D;&quot;edit-username&quot;&gt;Username&lt;/label&gt;
+            &lt;input
+              id&#x3D;&quot;edit-username&quot;
+              type&#x3D;&quot;text&quot;
+              [value]&#x3D;&quot;editUsername()&quot;
+              (input)&#x3D;&quot;editUsername.set($any($event.target).value)&quot;
+              required
+              maxlength&#x3D;&quot;20&quot;
+            /&gt;
+
+            &lt;label for&#x3D;&quot;edit-email&quot;&gt;Email&lt;/label&gt;
+            &lt;input
+              id&#x3D;&quot;edit-email&quot;
+              type&#x3D;&quot;email&quot;
+              [value]&#x3D;&quot;editEmail()&quot;
+              (input)&#x3D;&quot;editEmail.set($any($event.target).value)&quot;
+              required
+              maxlength&#x3D;&quot;254&quot;
+            /&gt;
+
+            &lt;div class&#x3D;&quot;actions&quot;&gt;
+              &lt;button
+                type&#x3D;&quot;submit&quot;
+                class&#x3D;&quot;primary-button&quot;
+                [disabled]&#x3D;&quot;savingId() &#x3D;&#x3D;&#x3D; user._id&quot;
+              &gt;
+                {{ savingId() &#x3D;&#x3D;&#x3D; user._id ? &#x27;Submitting...&#x27; : &#x27;Submit&#x27; }}
+              &lt;/button&gt;
+              &lt;button
+                type&#x3D;&quot;button&quot;
+                class&#x3D;&quot;secondary-button&quot;
+                (click)&#x3D;&quot;cancelEdit()&quot;
+                [disabled]&#x3D;&quot;savingId() &#x3D;&#x3D;&#x3D; user._id&quot;
+              &gt;
+                Cancel
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/form&gt;
+        &lt;/section&gt;
+      }
+
+      &lt;p role&#x3D;&quot;status&quot; aria-live&#x3D;&quot;polite&quot;&gt;{{ feedback() }}&lt;/p&gt;
+    &lt;/section&gt;
+  &#x60;,
+  styles: &#x60;
+    :host {
+      display: block;
+    }
+
+    .page-heading {
+      margin-bottom: 1.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      color: #172b46;
+    }
+
+    .page-description {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .list-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .list-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .list-heading p {
+      margin: 0;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .table-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      min-width: 46rem;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    caption {
+      padding: 0.75rem 1rem;
+      color: #536b87;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th,
+    td {
+      padding: 0.75rem;
+      border-top: 1px solid #e3eaf3;
+      text-align: left;
+    }
+
+    thead th {
+      color: #536b87;
+      background: #f4f7fb;
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    tbody tr:hover {
+      background: #f8fafd;
+    }
+
+    tbody th {
+      color: #172b46;
+      font-weight: 700;
+    }
+
+    select,
+    input,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+    }
+
+    select,
+    input {
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .actions button,
+    .pagination button {
+      min-height: 2.5rem;
+      padding: 0.4rem 0.75rem;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button,
+    .close-button {
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+
+    .danger-button {
+      color: #a32121;
+      background: #fff;
+    }
+
+    .danger-button:hover:not(:disabled) {
+      border-color: #e6bcbc;
+      background: #fff7f7;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .delete-confirmation {
+      color: #a32121;
+      font-size: 0.875rem;
+    }
+
+    .user-editor {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .editor-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .editor-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .close-button {
+      display: grid;
+      width: 2.5rem;
+      min-height: 2.5rem;
+      place-items: center;
+      padding: 0;
+      color: #536b87;
+      background: white;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .editor-form {
+      display: grid;
+      gap: 0.5rem;
+      max-width: 32rem;
+    }
+
+    .editor-form label,
+    .pagination-settings label {
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .editor-form input {
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+
+    .editor-form .actions {
+      margin-top: 0.25rem;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-block: 1rem 1.5rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .page-navigation,
+    .pagination-settings {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .page-navigation span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .pagination-settings input {
+      width: 5rem;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .state-message,
+    .empty-state {
+      margin: 0;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+
+    .state-message.error {
+      border-color: #e6bcbc;
+      color: #a32121;
+      background: #fff7f7;
+    }
+
+    @media (max-width: 40rem) {
+      .user-editor {
+        padding: 1rem;
+      }
+
+      .pagination,
+      .page-navigation,
+      .pagination-settings {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .page-navigation button {
+        width: 100%;
+      }
+
+      .pagination-settings input {
+        width: 100%;
+      }
+    }
+  &#x60;,
+})
+export class AdminUsers implements OnInit {
+  /** api used by this component or service; */
+  private readonly api &#x3D; inject(ApiService);
+  /** validation used by this component or service; */
+  private readonly validation &#x3D; inject(ValidationService);
+  /** page Storage Key used by this component or service; */
+  private readonly pageStorageKey &#x3D; &#x27;admin-users-page&#x27;;
+  /** per Page Storage Key used by this component or service; */
+  private readonly perPageStorageKey &#x3D; &#x27;admin-users-per-page&#x27;;
+
+  /** users used by this component or service; */
+  protected users &#x3D; signal&lt;User[]&gt;([]);
+  /** all Users used by this component or service; */
+  protected allUsers &#x3D; signal&lt;User[]&gt;([]);
+  /** current Page used by this component or service; */
+  protected currentPage &#x3D; signal(1);
+  /** per Page used by this component or service; */
+  protected perPage &#x3D; signal(10);
+  /** loading used by this component or service; */
+  protected loading &#x3D; signal(false);
+  /** error used by this component or service; */
+  protected error &#x3D; signal(&#x27;&#x27;);
+  /** feedback used by this component or service; */
+  protected feedback &#x3D; signal(&#x27;&#x27;);
+
+  /** saving Id used by this component or service; */
+  protected savingId &#x3D; signal&lt;string | null&gt;(null);
+  /** pending Delete Id used by this component or service; */
+  protected pendingDeleteId &#x3D; signal&lt;string | null&gt;(null);
+
+  /** selected User used by this component or service; */
+  protected selectedUser &#x3D; signal&lt;User | null&gt;(null);
+  /** loading Details used by this component or service; */
+  protected loadingDetails &#x3D; signal(false);
+  /** details Error used by this component or service; */
+  protected detailsError &#x3D; signal(&#x27;&#x27;);
+
+  /** edit Username used by this component or service; */
+  protected editUsername &#x3D; signal(&#x27;&#x27;);
+  /** edit Email used by this component or service; */
+  protected editEmail &#x3D; signal(&#x27;&#x27;);
+
+  /** total Pages used by this component or service; */
+  protected totalPages &#x3D; () &#x3D;&gt;
+    Math.max(1, Math.ceil(this.allUsers().length / this.perPage()));
+
+  /**
+   * Runs ng on init data or state.
+   */
+  ngOnInit(): void {
+    /** Defines stored Page for application use. */
+const storedPage &#x3D; Number(sessionStorage.getItem(this.pageStorageKey));
+    if (Number.isSafeInteger(storedPage) &amp;&amp; storedPage &gt; 0) {
+      this.currentPage.set(storedPage);
+    }
+
+    /** Defines stored Per Page for application use. */
+const storedPerPage &#x3D; Number(sessionStorage.getItem(this.perPageStorageKey));
+    if (Number.isSafeInteger(storedPerPage) &amp;&amp; storedPerPage &gt; 0 &amp;&amp; storedPerPage &lt;&#x3D; 1000) {
+      this.perPage.set(storedPerPage);
+    }
+
+    this.loading.set(true);
+
+    this.api.getUsers().subscribe({
+      next: (response) &#x3D;&gt; {
+        this.allUsers.set(response.users);
+        this.refreshPage();
+        this.loading.set(false);
+      },
+      error: (error: unknown) &#x3D;&gt; {
+        this.error.set(this.errorMessage(error, &#x27;Unable to load users.&#x27;));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  // Load an individual user directly into the editor.
+  /**
+   * Handles edit user data or state.
+   * @param userId The user identifier.
+   */
+  protected editUser(userId: string): void {
+    this.selectedUser.set(null);
+    this.detailsError.set(&#x27;&#x27;);
+    this.loadingDetails.set(true);
+
+    this.api.getUser(userId).subscribe({
+      next: (response) &#x3D;&gt; {
+        this.selectedUser.set(response.user);
+        this.editUsername.set(response.user.username);
+        this.editEmail.set(response.user.email);
+        this.loadingDetails.set(false);
+      },
+      error: (error: unknown) &#x3D;&gt; {
+        this.detailsError.set(this.errorMessage(error, &#x27;Unable to load user details.&#x27;));
+        this.loadingDetails.set(false);
+      },
+    });
+  }
+
+  /**
+   * Handles cancel edit data or state.
+   */
+  protected cancelEdit(): void {
+    this.closeDetails();
+    this.feedback.set(&#x27;&#x27;);
+  }
+
+  /**
+   * Handles close details data or state.
+   */
+  protected closeDetails(): void {
+    this.selectedUser.set(null);
+    this.detailsError.set(&#x27;&#x27;);
+  }
+
+  // Save the username and email entered in the edit form.
+  /**
+   * Updates save user data or state.
+   * @param event The UI event containing the updated value.
+   * @param user The user value.
+   */
+  protected saveUser(event: Event, user: User): void {
+    event.preventDefault();
+
+    /** Defines username for application use. */
+const username &#x3D; this.editUsername().trim();
+    /** Defines email for application use. */
+const email &#x3D; this.editEmail().trim();
+
+    /** Defines username Validation for application use. */
+const usernameValidation &#x3D; this.validation.validateUsername(username);
+    /** Defines email Validation for application use. */
+const emailValidation &#x3D; this.validation.validateEmail(email);
+    if (!usernameValidation.valid || !emailValidation.valid) {
+      this.feedback.set(
+        usernameValidation.error ?? emailValidation.error ?? &#x27;Enter valid user details.&#x27;,
+      );
+      return;
+    }
+
+    /** Defines request for application use. */
+const request: UpdateUserRequest &#x3D; { username, email };
+    this.savingId.set(user._id);
+    this.feedback.set(&#x27;&#x27;);
+
+    this.api.updateUser(user._id, request).subscribe({
+      next: () &#x3D;&gt; {
+              /** Defines updated User for application use. */
+  const updatedUser &#x3D; { ...user, ...request };
+
+        this.allUsers.update((users) &#x3D;&gt;
+          users.map((item) &#x3D;&gt; (item._id &#x3D;&#x3D;&#x3D; user._id ? updatedUser : item)),
+        );
+        this.refreshPage();
+        this.selectedUser.set(null);
+        this.feedback.set(&#x27;User details updated.&#x27;);
+        this.savingId.set(null);
+      },
+      error: (error: unknown) &#x3D;&gt; {
+        this.feedback.set(this.errorMessage(error, &#x27;Unable to update this user.&#x27;));
+        this.savingId.set(null);
+      },
+    });
+  }
+
+  // Update a user&#x27;s role using the separate admin-only endpoint
+  /**
+   * Updates change role data or state.
+   * @param user The user value.
+   * @param event The UI event containing the updated value.
+   */
+  protected changeRole(user: User, event: Event): void {
+    /** Defines role for application use. */
+const role &#x3D; (event.target as HTMLSelectElement).value as UserRole;
+
+    if (role &#x3D;&#x3D;&#x3D; user.role) return;
+
+    this.savingId.set(user._id);
+    this.feedback.set(&#x27;&#x27;);
+
+    this.api.updateUserRole(user._id, { role }).subscribe({
+      next: () &#x3D;&gt; {
+        this.allUsers.update((users) &#x3D;&gt;
+          users.map((item) &#x3D;&gt; (item._id &#x3D;&#x3D;&#x3D; user._id ? { ...item, role } : item)),
+        );
+        this.refreshPage();
+
+        if (this.selectedUser()?._id &#x3D;&#x3D;&#x3D; user._id) {
+          this.selectedUser.update((item) &#x3D;&gt; (item ? { ...item, role } : null));
+        }
+
+        this.feedback.set(&#x27;User role updated.&#x27;);
+        this.savingId.set(null);
+      },
+      error: (error: unknown) &#x3D;&gt; {
+        this.feedback.set(this.errorMessage(error, &#x27;Unable to update this role.&#x27;));
+        this.savingId.set(null);
+      },
+    });
+  }
+
+  // Delete a user
+  /**
+   * Deletes delete user data or state.
+   * @param user The user value.
+   */
+  protected deleteUser(user: User): void {
+    this.savingId.set(user._id);
+
+    this.api.deleteUser(user._id).subscribe({
+      next: () &#x3D;&gt; {
+        this.allUsers.update((users) &#x3D;&gt; users.filter((item) &#x3D;&gt; item._id !&#x3D;&#x3D; user._id));
+        this.refreshPage();
+
+        if (this.selectedUser()?._id &#x3D;&#x3D;&#x3D; user._id) {
+          this.closeDetails();
+        }
+
+        this.pendingDeleteId.set(null);
+        this.feedback.set(&#x27;User deleted.&#x27;);
+        this.savingId.set(null);
+      },
+      error: (error: unknown) &#x3D;&gt; {
+        this.feedback.set(this.errorMessage(error, &#x27;Unable to delete this user.&#x27;));
+        this.savingId.set(null);
+      },
+    });
+  }
+
+  /**
+   * Handles previous page data or state.
+   */
+  protected previousPage(): void {
+    if (this.currentPage() &gt; 1) {
+      this.currentPage.update((page) &#x3D;&gt; page - 1);
+      this.refreshPage();
+    }
+  }
+
+  /**
+   * Handles next page data or state.
+   */
+  protected nextPage(): void {
+    if (this.currentPage() &lt; this.totalPages()) {
+      this.currentPage.update((page) &#x3D;&gt; page + 1);
+      this.refreshPage();
+    }
+  }
+
+  /**
+   * Handles on per page change data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected onPerPageChange(event: Event): void {
+    /** Defines value for application use. */
+const value &#x3D; Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value &lt; 1) return;
+
+    this.perPage.set(Math.min(value, 1000));
+    this.currentPage.set(1);
+    this.refreshPage();
+  }
+
+  /**
+   * Handles on go to page change data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected onGoToPageChange(event: Event): void {
+    /** Defines value for application use. */
+const value &#x3D; Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value &lt; 1) return;
+
+    this.currentPage.set(Math.min(value, this.totalPages()));
+    this.refreshPage();
+  }
+
+  /**
+   * Runs refresh page data or state.
+   */
+  private refreshPage(): void {
+    this.currentPage.set(Math.min(this.currentPage(), this.totalPages()));
+    /** Defines start for application use. */
+const start &#x3D; (this.currentPage() - 1) * this.perPage();
+    this.users.set(this.allUsers().slice(start, start + this.perPage()));
+    this.savePagination();
+  }
+
+  /**
+   * Updates save pagination data or state.
+   */
+  private savePagination(): void {
+    sessionStorage.setItem(this.pageStorageKey, String(this.currentPage()));
+    sessionStorage.setItem(this.perPageStorageKey, String(this.perPage()));
+  }
+
+  /**
+   * Runs error message data or state.
+   * @param error The error value.
+   * @param fallback The fallback value.
+   * @returns The result of the operation.
+   */
+  private errorMessage(error: unknown, fallback: string): string {
+    return error instanceof HttpErrorResponse ? (error.error?.message ?? fallback) : fallback;
+  }
+}
+</code></pre>
+    </div>
+
+
+    <div class="tab-pane fade " id="styleData">
+            <pre class="line-numbers"><code class="language-scss">
+    :host {
+      display: block;
+    }
+
+    .page-heading {
+      margin-bottom: 1.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      color: #172b46;
+    }
+
+    .page-description {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .list-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .list-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .list-heading p {
+      margin: 0;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .table-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    table {
+      width: 100%;
+      min-width: 46rem;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    caption {
+      padding: 0.75rem 1rem;
+      color: #536b87;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th,
+    td {
+      padding: 0.75rem;
+      border-top: 1px solid #e3eaf3;
+      text-align: left;
+    }
+
+    thead th {
+      color: #536b87;
+      background: #f4f7fb;
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    tbody tr:hover {
+      background: #f8fafd;
+    }
+
+    tbody th {
+      color: #172b46;
+      font-weight: 700;
+    }
+
+    select,
+    input,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+    }
+
+    select,
+    input {
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .actions button,
+    .pagination button {
+      min-height: 2.5rem;
+      padding: 0.4rem 0.75rem;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button,
+    .close-button {
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+
+    .danger-button {
+      color: #a32121;
+      background: #fff;
+    }
+
+    .danger-button:hover:not(:disabled) {
+      border-color: #e6bcbc;
+      background: #fff7f7;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .delete-confirmation {
+      color: #a32121;
+      font-size: 0.875rem;
+    }
+
+    .user-editor {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .editor-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .editor-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .close-button {
+      display: grid;
+      width: 2.5rem;
+      min-height: 2.5rem;
+      place-items: center;
+      padding: 0;
+      color: #536b87;
+      background: white;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .editor-form {
+      display: grid;
+      gap: 0.5rem;
+      max-width: 32rem;
+    }
+
+    .editor-form label,
+    .pagination-settings label {
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .editor-form input {
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+
+    .editor-form .actions {
+      margin-top: 0.25rem;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-block: 1rem 1.5rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .page-navigation,
+    .pagination-settings {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .page-navigation span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .pagination-settings input {
+      width: 5rem;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .state-message,
+    .empty-state {
+      margin: 0;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+
+    .state-message.error {
+      border-color: #e6bcbc;
+      color: #a32121;
+      background: #fff7f7;
+    }
+
+    @media (max-width: 40rem) {
+      .user-editor {
+        padding: 1rem;
+      }
+
+      .pagination,
+      .page-navigation,
+      .pagination-settings {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .page-navigation button {
+        width: 100%;
+      }
+
+      .pagination-settings input {
+        width: 100%;
+      }
+    }
+  
+</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><section aria-labelledby="admin-title">  <header class="page-heading">    <p class="eyebrow">ADMINISTRATION</p>    <h1 id="admin-title">User Management</h1>    <p class="page-description">Manage account details, roles, and access.</p>  </header>  @if (loading()) {    <p class="state-message" role="status">Loading users...</p>  } @else if (error()) {    <p class="state-message error" role="alert">{{ error() }}</p>  } @else if (users().length) {    <div class="list-heading">      <h2>Accounts</h2>      <p>{{ allUsers().length }} total</p>    </div>    <div class="table-wrap">      <table>        <caption>          Registered user accounts        </caption>        <thead>          <tr>            <th scope="col">Username</th>            <th scope="col">Email</th>            <th scope="col">Role</th>            <th scope="col">Actions</th>          </tr>        </thead>        <tbody>          @for (user of users(); track user._id) {            <tr>              <th scope="row">{{ user.username }}</th>              <td>{{ user.email }}</td>              <td>                <label class="visually-hidden" [for]="\'role-\' + user._id">                  Role for {{ user.username }}                </label>                <select                  [id]="\'role-\' + user._id"                  [value]="user.role"                  (change)="changeRole(user, $event)"                  [disabled]="savingId() === user._id"                >                  <option value="user">User</option>                  <option value="admin">Admin</option>                </select>              </td>              <td>                <div class="actions">                  <button                    type="button"                    class="secondary-button"                    (click)="editUser(user._id)"                    [disabled]="loadingDetails()"                    [attr.aria-label]="\'Edit \' + user.username"                  >                    Edit                  </button>                  @if (pendingDeleteId() === user._id) {                    <span class="delete-confirmation" role="status">                      Delete {{ user.username }}?                    </span>                    <button                      type="button"                      class="danger-button"                      (click)="deleteUser(user)"                      [disabled]="savingId() === user._id"                    >                      Confirm                    </button>                    <button                      type="button"                      class="secondary-button"                      (click)="pendingDeleteId.set(null)"                    >                      Cancel                    </button>                  } @else {                    <button                      type="button"                      class="danger-button"                      (click)="pendingDeleteId.set(user._id)"                      [attr.aria-label]="\'Delete \' + user.username"                    >                      Delete                    </button>                  }                </div>              </td>            </tr>          }        </tbody>      </table>    </div>  } @else {    <p class="empty-state" role="status">No user records are available.</p>  }  @if (allUsers().length) {    <nav class="pagination" aria-label="User pagination">      <div class="page-navigation">        <button          type="button"          class="secondary-button"          (click)="previousPage()"          [disabled]="currentPage() === 1"        >          Previous        </button>        <span>Page {{ currentPage() }} of {{ totalPages() }}</span>        <button          type="button"          class="secondary-button"          (click)="nextPage()"          [disabled]="currentPage() >= totalPages()"        >          Next        </button>      </div>      <div class="pagination-settings">        <label for="admin-custom-per-page">Rows per page</label>        <input          id="admin-custom-per-page"          type="number"          min="1"          max="1000"          [value]="perPage()"          (change)="onPerPageChange($event)"        />        <label for="admin-go-to-page">Go to page</label>        <input          id="admin-go-to-page"          type="number"          min="1"          [max]="totalPages()"          [value]="currentPage()"          (change)="onGoToPageChange($event)"        />      </div>    </nav>  }  @if (loadingDetails()) {    <p class="state-message" role="status">Loading account editor...</p>  }  @if (detailsError()) {    <p class="state-message error" role="alert">{{ detailsError() }}</p>  }  @if (selectedUser(); as user) {    <section class="user-editor" aria-labelledby="edit-title">      <header class="editor-heading">        <div>          <p class="eyebrow">ACCOUNT DETAILS</p>          <h2 id="edit-title">Edit {{ user.username }}</h2>        </div>        <button          type="button"          class="close-button"          aria-label="Close account editor"          (click)="closeDetails()"          [disabled]="savingId() === user._id"        >          &times;        </button>      </header>      <form class="editor-form" (submit)="saveUser($event, user)">        <label for="edit-username">Username</label>        <input          id="edit-username"          type="text"          [value]="editUsername()"          (input)="editUsername.set($any($event.target).value)"          required          maxlength="20"        />        <label for="edit-email">Email</label>        <input          id="edit-email"          type="email"          [value]="editEmail()"          (input)="editEmail.set($any($event.target).value)"          required          maxlength="254"        />        <div class="actions">          <button            type="submit"            class="primary-button"            [disabled]="savingId() === user._id"          >            {{ savingId() === user._id ? \'Submitting...\' : \'Submit\' }}          </button>          <button            type="button"            class="secondary-button"            (click)="cancelEdit()"            [disabled]="savingId() === user._id"          >            Cancel          </button>        </div>      </form>    </section>  }  <p role="status" aria-live="polite">{{ feedback() }}</p></section></div>'
+    var COMPONENTS = [{'name': 'Account', 'selector': 'app-account'},{'name': 'AdminUsers', 'selector': 'app-admin-users'},{'name': 'AirQuality', 'selector': 'app-air-quality'},{'name': 'Analytics', 'selector': 'app-analytics'},{'name': 'App', 'selector': 'app-root'},{'name': 'AppShell', 'selector': 'app-shell'},{'name': 'AstronomicalEvents', 'selector': 'app-astronomical-events'},{'name': 'Comparison', 'selector': 'app-comparison'},{'name': 'Favourites', 'selector': 'app-favourites'},{'name': 'Home', 'selector': 'app-home'},{'name': 'LocationSuggestions', 'selector': 'app-location-suggestions'},{'name': 'Login', 'selector': 'app-login'},{'name': 'MonthlyTrendChart', 'selector': 'app-monthly-trend-chart'},{'name': 'NearbyWeather', 'selector': 'app-nearby-weather'},{'name': 'NotFound', 'selector': 'app-not-found'},{'name': 'PasswordStrength', 'selector': 'app-password-strength'},{'name': 'Profile', 'selector': 'app-profile'},{'name': 'TemperatureColor', 'selector': 'app-temperature-color'},{'name': 'TokenExpiration', 'selector': 'app-token-expiration'},{'name': 'Weather', 'selector': 'app-weather'},{'name': 'WeatherDetails', 'selector': 'app-weather-details'},{'name': 'WeatherSearch', 'selector': 'app-weather-search'}];
+    var DIRECTIVES = [{'name': 'AdminOnlyDirective', 'selector': '[appAdminOnly]'}];
+    var ACTUAL_COMPONENT = {'name': 'AdminUsers'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'AdminUsers.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var updateDarkModeSwitchOffset = function () {
+                    var content = document.querySelector('.content');
+                    var scrollbarWidth = 0;
+
+                    if (content) {
+                         scrollbarWidth = Math.max(0, content.offsetWidth - content.clientWidth);
+                    }
+
+                    document.documentElement.style.setProperty(
+                         '--content-scrollbar-width',
+                         scrollbarWidth + 'px'
+                    );
+               };
+
+               updateDarkModeSwitchOffset();
+               requestAnimationFrame(updateDarkModeSwitchOffset);
+               window.addEventListener('resize', updateDarkModeSwitchOffset);
+
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

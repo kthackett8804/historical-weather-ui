@@ -1,0 +1,3558 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>historical-weather-ui documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">historical-weather-ui documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search">
+    <input type="text" placeholder="Type to search">
+    <button type="button"
+        class="search-input-clear"
+        aria-label="Clear search"
+        data-search-input-clear>&times;</button>
+</div>
+            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  WeatherSearch</li>
+</ol>
+
+<div class="io-file io-file-path" data-compodoc="entity-file-path">
+    <span class="icon ion-ios-document" aria-hidden="true"></span>
+    <code>src/app/pages/weather-search/weather-search.ts</code>
+</div>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#api" class="nav-link"
+                role="tab" id="api-tab" data-bs-toggle="tab" data-link="api">API</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#styleData" class="nav-link"
+                role="tab" id="styleData-tab" data-bs-toggle="tab" data-link="style">Styles</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+    <p class="comment">
+        <h3>Description</h3>
+    </p>
+    <p class="comment">
+        <p>Angular class that implements weather Search behavior.</p>
+
+    </p>
+
+
+    <p class="comment">
+        <h3>Implements</h3>
+    </p>
+    <p class="comment">
+                    <code><a href="https://angular.dev/api/core/OnInit" target="_blank" >OnInit</a></code>
+    </p>
+
+    <p class="comment">
+        <h3>Example</h3>
+    </p>
+    <div class="io-description">
+    </div>
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+            <tr>
+                <td class="col-md-3">changeDetection</td>
+                <td class="col-md-9"><code>ChangeDetectionStrategy.OnPush</code></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-weather-search</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                        <div>        <code><a href="https://angular.dev/api/router/RouterLink" target="_blank" >RouterLink</a></code>
+</div>
+                        <div>        <code><a href="../components/LocationSuggestions.html" target="_self" >LocationSuggestions</a></code>
+</div>
+                        <div>        <code><a href="../components/TemperatureColor.html" target="_self" >TemperatureColor</a></code>
+</div>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td class="col-md-3">styles</td>
+                <td class="col-md-9"><code>
+    :host {
+      display: block;
+    }
+
+    section {
+      width: min(100% - 2rem, 72rem);
+      margin-inline: auto;
+      padding-block: 1.5rem 3rem;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: #172b46;
+    }
+
+    .page-heading &gt; div &gt; p:last-child {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .back-link {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #1d4f87;
+      background: white;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      background: #f2f6fb;
+    }
+
+    .search-status {
+      margin: 0 0 1rem;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .search-panel {
+      display: grid;
+      gap: 1rem;
+      padding: 1.25rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .panel-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .panel-heading p {
+      margin: 0.4rem 0 0;
+      color: #536b87;
+    }
+
+    .search-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .search-fields label,
+    .page-jump {
+      display: grid;
+      gap: 0.4rem;
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
+    }
+
+    .result-options {
+      border-top: 1px solid #e3eaf3;
+    }
+
+    .result-options summary {
+      padding-top: 1rem;
+      color: #1d4f87;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .options-fields {
+      margin-top: 1rem;
+    }
+
+    .form-actions,
+    .page-navigation {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .primary-button,
+    .secondary-button {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .results-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .results-heading span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .result-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .result-card {
+      overflow: hidden;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .result-card a {
+      display: block;
+      height: 100%;
+      padding: 1rem;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .result-card a:hover {
+      background: #f5f8fc;
+    }
+
+    .record-location {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.5rem;
+    }
+
+    .record-location h3 {
+      font-size: 1.125rem;
+    }
+
+    .record-location span,
+    .record-meta {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .record-condition {
+      margin: 0.75rem 0;
+      color: #172b46;
+    }
+
+    .record-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .record-link-label {
+      display: inline-block;
+      margin-top: 1rem;
+      color: #1d67c8;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      margin: 0.75rem 0 0;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .page-navigation span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .page-jump input {
+      width: 6rem;
+    }
+
+    @media (max-width: 48rem) {
+      .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 36rem) {
+      .search-fields {
+        grid-template-columns: 1fr;
+      }
+
+      .form-actions,
+      .page-navigation {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .form-actions button,
+      .page-navigation button {
+        width: 100%;
+      }
+
+      .page-jump,
+      .page-jump input {
+        width: 100%;
+      }
+    }
+  </code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">template</td>
+                <td class="col-md-9"><pre class="line-numbers"><code class="language-html">&lt;section aria-labelledby&#x3D;&quot;search-title&quot;&gt;
+  &lt;header class&#x3D;&quot;page-heading&quot;&gt;
+    &lt;div&gt;
+      &lt;p class&#x3D;&quot;eyebrow&quot;&gt;WEATHER ATLAS&lt;/p&gt;
+      &lt;h1 id&#x3D;&quot;search-title&quot;&gt;Weather Search&lt;/h1&gt;
+      &lt;p&gt;Find records by country, conditions, and time.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;a class&#x3D;&quot;back-link&quot; routerLink&#x3D;&quot;/weather&quot;&gt;Back to Weather Explorer&lt;/a&gt;
+  &lt;/header&gt;
+
+  &lt;p class&#x3D;&quot;search-status&quot; role&#x3D;&quot;status&quot; aria-live&#x3D;&quot;polite&quot;&gt;
+    @if (loading()) {
+      Searching weather records...
+    } @else if (error()) {
+      {{ error() }}
+    } @else {
+      {{ totalCount() }} weather record{{ totalCount() &#x3D;&#x3D;&#x3D; 1 ? &#x27;&#x27; : &#x27;s&#x27; }} found.
+    }
+  &lt;/p&gt;
+
+  &lt;form class&#x3D;&quot;search-panel&quot; aria-label&#x3D;&quot;Search weather records&quot; (submit)&#x3D;&quot;searchRecords($event)&quot;&gt;
+    &lt;div class&#x3D;&quot;panel-heading&quot;&gt;
+      &lt;h2&gt;Search filters&lt;/h2&gt;
+      &lt;p&gt;Choose one or more options to narrow your results.&lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;app-location-suggestions #locationSuggestions /&gt;
+
+    &lt;div class&#x3D;&quot;search-fields&quot;&gt;
+      &lt;label for&#x3D;&quot;countries&quot;&gt;
+        Countries
+        &lt;input
+          id&#x3D;&quot;countries&quot;
+          type&#x3D;&quot;text&quot;
+          maxlength&#x3D;&quot;100&quot;
+          list&#x3D;&quot;weather-country-options&quot;
+          placeholder&#x3D;&quot;e.g. Albania, Thailand, Iceland&quot;
+          [value]&#x3D;&quot;countries&quot;
+          (input)&#x3D;&quot;onCountriesInput($event)&quot;
+          (focus)&#x3D;&quot;locationSuggestions.load()&quot;
+        /&gt;
+      &lt;/label&gt;
+
+      &lt;label for&#x3D;&quot;condition&quot;&gt;
+        Weather condition
+        &lt;input
+          id&#x3D;&quot;condition&quot;
+          type&#x3D;&quot;text&quot;
+          maxlength&#x3D;&quot;100&quot;
+          placeholder&#x3D;&quot;e.g. Partly cloudy&quot;
+          [value]&#x3D;&quot;condition&quot;
+          (input)&#x3D;&quot;onConditionInput($event)&quot;
+        /&gt;
+      &lt;/label&gt;
+    &lt;/div&gt;
+
+    &lt;details class&#x3D;&quot;result-options&quot;&gt;
+      &lt;summary&gt;Result options&lt;/summary&gt;
+      &lt;div class&#x3D;&quot;search-fields options-fields&quot;&gt;
+        &lt;label for&#x3D;&quot;sort-by&quot;&gt;
+          Sort by
+          &lt;select id&#x3D;&quot;sort-by&quot; [value]&#x3D;&quot;sortBy&quot; (change)&#x3D;&quot;onSortByChange($event)&quot;&gt;
+            &lt;option value&#x3D;&quot;date&quot;&gt;Date&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/label&gt;
+
+        &lt;label for&#x3D;&quot;order&quot;&gt;
+          Sort order
+          &lt;select id&#x3D;&quot;order&quot; [value]&#x3D;&quot;sortOrder&quot; (change)&#x3D;&quot;onSortOrderChange($event)&quot;&gt;
+            &lt;option value&#x3D;&quot;desc&quot;&gt;Newest first&lt;/option&gt;
+            &lt;option value&#x3D;&quot;asc&quot;&gt;Oldest first&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/label&gt;
+
+        &lt;label for&#x3D;&quot;search-custom-per-page&quot;&gt;
+          Records per page
+          &lt;input
+            id&#x3D;&quot;search-custom-per-page&quot;
+            type&#x3D;&quot;number&quot;
+            min&#x3D;&quot;1&quot;
+            max&#x3D;&quot;1000&quot;
+            [value]&#x3D;&quot;perPage()&quot;
+            (change)&#x3D;&quot;changePerPage($event)&quot;
+          /&gt;
+        &lt;/label&gt;
+      &lt;/div&gt;
+    &lt;/details&gt;
+
+    &lt;div class&#x3D;&quot;form-actions&quot;&gt;
+      &lt;button class&#x3D;&quot;primary-button&quot; type&#x3D;&quot;submit&quot; [disabled]&#x3D;&quot;loading()&quot;&gt;
+        {{ loading() ? &#x27;Searching...&#x27; : &#x27;Search records&#x27; }}
+      &lt;/button&gt;
+      &lt;button
+        class&#x3D;&quot;secondary-button&quot;
+        type&#x3D;&quot;button&quot;
+        (click)&#x3D;&quot;clearSearch()&quot;
+        [disabled]&#x3D;&quot;loading()&quot;
+      &gt;
+        Clear filters
+      &lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/form&gt;
+
+  @if (records().length) {
+    &lt;div class&#x3D;&quot;results-heading&quot;&gt;
+      &lt;h2&gt;Search results&lt;/h2&gt;
+      &lt;span&gt;{{ totalCount() }} records&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;ul class&#x3D;&quot;result-list&quot;&gt;
+      @for (record of records(); track record._id) {
+        &lt;li class&#x3D;&quot;result-card&quot;&gt;
+          &lt;a [routerLink]&#x3D;&quot;[&#x27;/weather&#x27;, record._id]&quot;&gt;
+            &lt;div class&#x3D;&quot;record-location&quot;&gt;
+              &lt;h3&gt;{{ record.location_name }}&lt;/h3&gt;
+              &lt;span&gt;{{ record.country }}&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;p class&#x3D;&quot;record-condition&quot;&gt;{{ record.condition_text }}&lt;/p&gt;
+            &lt;div class&#x3D;&quot;record-meta&quot;&gt;
+              &lt;span&gt;{{ record.last_updated }}&lt;/span&gt;
+              &lt;app-temperature-color [temperature]&#x3D;&quot;record.temperature_celsius&quot; /&gt;
+            &lt;/div&gt;
+            &lt;span class&#x3D;&quot;record-link-label&quot;&gt;View details &lt;span aria-hidden&#x3D;&quot;true&quot;&gt;→&lt;/span&gt;&lt;/span&gt;
+          &lt;/a&gt;
+        &lt;/li&gt;
+      }
+    &lt;/ul&gt;
+  } @else if (!loading() &amp;&amp; !error()) {
+    &lt;p class&#x3D;&quot;empty-state&quot;&gt;No weather records found.&lt;/p&gt;
+  }
+
+  @if (totalCount() &gt; 0) {
+    &lt;nav class&#x3D;&quot;pagination&quot; aria-label&#x3D;&quot;Weather search pagination&quot;&gt;
+      &lt;div class&#x3D;&quot;page-navigation&quot;&gt;
+      &lt;button
+        class&#x3D;&quot;secondary-button&quot;
+        type&#x3D;&quot;button&quot;
+        (click)&#x3D;&quot;previousPage()&quot;
+        [disabled]&#x3D;&quot;currentPage() &#x3D;&#x3D;&#x3D; 1 || loading()&quot;
+      &gt;
+        Previous
+      &lt;/button&gt;
+
+      &lt;span&gt;Page {{ currentPage() }} of {{ totalPages() }}&lt;/span&gt;
+
+      &lt;button
+        class&#x3D;&quot;secondary-button&quot;
+        type&#x3D;&quot;button&quot;
+        (click)&#x3D;&quot;nextPage()&quot;
+        [disabled]&#x3D;&quot;currentPage() &gt;&#x3D; totalPages() || loading()&quot;
+      &gt;
+        Next
+      &lt;/button&gt;
+
+      &lt;/div&gt;
+      &lt;label class&#x3D;&quot;page-jump&quot; for&#x3D;&quot;search-go-to-page&quot;&gt;
+        Go to page
+        &lt;input
+          id&#x3D;&quot;search-go-to-page&quot;
+          type&#x3D;&quot;number&quot;
+          min&#x3D;&quot;1&quot;
+          [max]&#x3D;&quot;totalPages()&quot;
+          [value]&#x3D;&quot;currentPage()&quot;
+          (change)&#x3D;&quot;goToPage($event)&quot;
+        /&gt;
+      &lt;/label&gt;
+    &lt;/nav&gt;
+  }
+&lt;/section&gt;
+</code></pre></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+        <section data-compodoc="block-relationships">
+            <h3>Relationships</h3>
+
+            <div class="row pt-3">
+                <div class="col-sm-6">
+                    <h4>Used by</h4>
+                        <p class="comment"><i>No results matching.</i></p>
+                </div>
+
+                <div class="col-sm-6">
+                    <h4>Depends on</h4>
+                        <ul class="list-unstyled relationships-list">
+                                <li>
+                                            <code><a href="https://angular.dev/api/router/RouterLink" target="_blank" >RouterLink</a></code>
+                                </li>
+                                <li>
+                                            <code><a href="../components/LocationSuggestions.html" target="_self" >LocationSuggestions</a></code>
+                                </li>
+                                <li>
+                                            <code><a href="../components/TemperatureColor.html" target="_self" >TemperatureColor</a></code>
+                                </li>
+                                <li>
+                                            <code><a href="https://angular.dev/api/core/OnInit" target="_blank" >OnInit</a></code>
+                                </li>
+                        </ul>
+                </div>
+            </div>
+        </section>
+</div>
+
+    <div class="tab-pane fade " id="api">    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#api" >api</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#condition" >condition</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#countries" >countries</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#currentPage" >currentPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#error" >error</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#filtersStorageKey" >filtersStorageKey</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#loading" >loading</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#pageStorageKey" >pageStorageKey</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#perPage" >perPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#records" >records</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#sortBy" >sortBy</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#sortOrder" >sortOrder</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#totalCount" >totalCount</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#totalPages" >totalPages</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#changePerPage" >changePerPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#clearSearch" >clearSearch</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#goToPage" >goToPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Private</span>
+                                <a href="#loadRecords" >loadRecords</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#nextPage" >nextPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#ngOnInit" >ngOnInit</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#onConditionInput" >onConditionInput</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#onCountriesInput" >onCountriesInput</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#onSortByChange" >onSortByChange</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#onSortOrderChange" >onSortOrderChange</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#previousPage" >previousPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Private</span>
+                                <a href="#restoreFilters" >restoreFilters</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Private</span>
+                                <a href="#saveState" >saveState</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#searchRecords" >searchRecords</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+
+
+
+
+</section>
+
+
+
+
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="changePerPage"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>changePerPage</b></span>
+                        <a href="#changePerPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>changePerPage(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="603"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:603</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Updates change per page data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="clearSearch"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>clearSearch</b></span>
+                        <a href="#clearSearch"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>clearSearch()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="665"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:665</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Deletes clear search data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="goToPage"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>goToPage</b></span>
+                        <a href="#goToPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>goToPage(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="618"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:618</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Runs go to page data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loadRecords"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>loadRecords</b></span>
+                        <a href="#loadRecords"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>loadRecords()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="745"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:745</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Retrieves load records data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="nextPage"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>nextPage</b></span>
+                        <a href="#nextPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>nextPage()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="654"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:654</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles next page data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ngOnInit"></a>
+                    <span class="name">
+                        <span ><b>ngOnInit</b></span>
+                        <a href="#ngOnInit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>ngOnInit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="547"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:547</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Runs ng on init data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onConditionInput"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>onConditionInput</b></span>
+                        <a href="#onConditionInput"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>onConditionInput(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="571"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:571</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles on condition input data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onCountriesInput"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>onCountriesInput</b></span>
+                        <a href="#onCountriesInput"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>onCountriesInput(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="563"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:563</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles on countries input data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onSortByChange"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>onSortByChange</b></span>
+                        <a href="#onSortByChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>onSortByChange(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="579"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:579</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles on sort by change data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onSortOrderChange"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>onSortOrderChange</b></span>
+                        <a href="#onSortOrderChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>onSortOrderChange(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="591"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:591</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles on sort order change data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="previousPage"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>previousPage</b></span>
+                        <a href="#previousPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>previousPage()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="643"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:643</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles previous page data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="restoreFilters"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>restoreFilters</b></span>
+                        <a href="#restoreFilters"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>restoreFilters()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="681"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:681</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Runs restore filters data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/boolean" target="_blank" >boolean</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The result of the operation.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="saveState"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>saveState</b></span>
+                        <a href="#saveState"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>saveState()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="728"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:728</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Updates save state data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="searchRecords"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>searchRecords</b></span>
+                        <a href="#searchRecords"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>searchRecords(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="632"
+                                    class="link-to-prism">src/app/pages/weather-search/weather-search.ts:632</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Retrieves search records data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="api"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>api</b></span>
+                        <a href="#api"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>inject(ApiService)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="510" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:510</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>api used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="condition"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>condition</b></span>
+                        <a href="#condition"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="519" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:519</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>condition used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="countries"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>countries</b></span>
+                        <a href="#countries"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="517" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:517</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>countries used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="currentPage"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>currentPage</b></span>
+                        <a href="#currentPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(1)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="536" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:536</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>current Page used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="error"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>error</b></span>
+                        <a href="#error"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="533" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:533</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>error used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="filtersStorageKey"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>filtersStorageKey</b></span>
+                        <a href="#filtersStorageKey"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;weather-search-filters&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="514" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:514</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>filters Storage Key used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loading"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>loading</b></span>
+                        <a href="#loading"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="531" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:531</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>loading used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="pageStorageKey"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>pageStorageKey</b></span>
+                        <a href="#pageStorageKey"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;weather-search-page&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="512" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:512</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>page Storage Key used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="perPage"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>perPage</b></span>
+                        <a href="#perPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(10)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="538" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:538</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>per Page used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="records"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>records</b></span>
+                        <a href="#records"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;WeatherRecord[]&gt;([])</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="527" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:527</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>records used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="sortBy"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>sortBy</b></span>
+                        <a href="#sortBy"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="../interfaces/SearchWeatherParams.html#sort_by" target="_self" >SearchWeatherParams['sort_by']</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;date&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="522" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:522</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>sort By used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="sortOrder"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>sortOrder</b></span>
+                        <a href="#sortOrder"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="../interfaces/SearchWeatherParams.html#order" target="_self" >SearchWeatherParams['order']</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;desc&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="524" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:524</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>sort Order used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="totalCount"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>totalCount</b></span>
+                        <a href="#totalCount"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(0)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="529" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:529</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>total Count used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="totalPages"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>totalPages</b></span>
+                        <a href="#totalPages"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>() &#x3D;&gt; {...}</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="541" class="link-to-prism">src/app/pages/weather-search/weather-search.ts:541</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>total Pages used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { HttpErrorResponse } from &#x27;@angular/common/http&#x27;;
+import { Component, inject, OnInit, signal } from &#x27;@angular/core&#x27;;
+import { RouterLink } from &#x27;@angular/router&#x27;;
+import { LocationSuggestions } from &#x27;../../components/location-suggestions/location-suggestions&#x27;;
+import { TemperatureColor } from &#x27;../../components/temperature-color/temperature-color&#x27;;
+import type {
+  WeatherRecord,
+  SearchWeatherParams,
+} from &#x27;../../models&#x27;;
+import { ApiService } from &#x27;../../services/api.service&#x27;;
+
+/** Angular class that implements weather Search behavior. */
+@Component({
+  selector: &#x27;app-weather-search&#x27;,
+  imports: [RouterLink, LocationSuggestions, TemperatureColor],
+  template: &#x60;
+    &lt;section aria-labelledby&#x3D;&quot;search-title&quot;&gt;
+      &lt;header class&#x3D;&quot;page-heading&quot;&gt;
+        &lt;div&gt;
+          &lt;p class&#x3D;&quot;eyebrow&quot;&gt;WEATHER ATLAS&lt;/p&gt;
+          &lt;h1 id&#x3D;&quot;search-title&quot;&gt;Weather Search&lt;/h1&gt;
+          &lt;p&gt;Find records by country, conditions, and time.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;a class&#x3D;&quot;back-link&quot; routerLink&#x3D;&quot;/weather&quot;&gt;Back to Weather Explorer&lt;/a&gt;
+      &lt;/header&gt;
+
+      &lt;p class&#x3D;&quot;search-status&quot; role&#x3D;&quot;status&quot; aria-live&#x3D;&quot;polite&quot;&gt;
+        @if (loading()) {
+          Searching weather records...
+        } @else if (error()) {
+          {{ error() }}
+        } @else {
+          {{ totalCount() }} weather record{{ totalCount() &#x3D;&#x3D;&#x3D; 1 ? &#x27;&#x27; : &#x27;s&#x27; }} found.
+        }
+      &lt;/p&gt;
+
+      &lt;form class&#x3D;&quot;search-panel&quot; aria-label&#x3D;&quot;Search weather records&quot; (submit)&#x3D;&quot;searchRecords($event)&quot;&gt;
+        &lt;div class&#x3D;&quot;panel-heading&quot;&gt;
+          &lt;h2&gt;Search filters&lt;/h2&gt;
+          &lt;p&gt;Choose one or more options to narrow your results.&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;app-location-suggestions #locationSuggestions /&gt;
+
+        &lt;div class&#x3D;&quot;search-fields&quot;&gt;
+          &lt;label for&#x3D;&quot;countries&quot;&gt;
+            Countries
+            &lt;input
+              id&#x3D;&quot;countries&quot;
+              type&#x3D;&quot;text&quot;
+              maxlength&#x3D;&quot;100&quot;
+              list&#x3D;&quot;weather-country-options&quot;
+              placeholder&#x3D;&quot;e.g. Albania, Thailand, Iceland&quot;
+              [value]&#x3D;&quot;countries&quot;
+              (input)&#x3D;&quot;onCountriesInput($event)&quot;
+              (focus)&#x3D;&quot;locationSuggestions.load()&quot;
+            /&gt;
+          &lt;/label&gt;
+
+          &lt;label for&#x3D;&quot;condition&quot;&gt;
+            Weather condition
+            &lt;input
+              id&#x3D;&quot;condition&quot;
+              type&#x3D;&quot;text&quot;
+              maxlength&#x3D;&quot;100&quot;
+              placeholder&#x3D;&quot;e.g. Partly cloudy&quot;
+              [value]&#x3D;&quot;condition&quot;
+              (input)&#x3D;&quot;onConditionInput($event)&quot;
+            /&gt;
+          &lt;/label&gt;
+        &lt;/div&gt;
+
+        &lt;details class&#x3D;&quot;result-options&quot;&gt;
+          &lt;summary&gt;Result options&lt;/summary&gt;
+          &lt;div class&#x3D;&quot;search-fields options-fields&quot;&gt;
+            &lt;label for&#x3D;&quot;sort-by&quot;&gt;
+              Sort by
+              &lt;select id&#x3D;&quot;sort-by&quot; [value]&#x3D;&quot;sortBy&quot; (change)&#x3D;&quot;onSortByChange($event)&quot;&gt;
+                &lt;option value&#x3D;&quot;date&quot;&gt;Date&lt;/option&gt;
+              &lt;/select&gt;
+            &lt;/label&gt;
+
+            &lt;label for&#x3D;&quot;order&quot;&gt;
+              Sort order
+              &lt;select id&#x3D;&quot;order&quot; [value]&#x3D;&quot;sortOrder&quot; (change)&#x3D;&quot;onSortOrderChange($event)&quot;&gt;
+                &lt;option value&#x3D;&quot;desc&quot;&gt;Newest first&lt;/option&gt;
+                &lt;option value&#x3D;&quot;asc&quot;&gt;Oldest first&lt;/option&gt;
+              &lt;/select&gt;
+            &lt;/label&gt;
+
+            &lt;label for&#x3D;&quot;search-custom-per-page&quot;&gt;
+              Records per page
+              &lt;input
+                id&#x3D;&quot;search-custom-per-page&quot;
+                type&#x3D;&quot;number&quot;
+                min&#x3D;&quot;1&quot;
+                max&#x3D;&quot;1000&quot;
+                [value]&#x3D;&quot;perPage()&quot;
+                (change)&#x3D;&quot;changePerPage($event)&quot;
+              /&gt;
+            &lt;/label&gt;
+          &lt;/div&gt;
+        &lt;/details&gt;
+
+        &lt;div class&#x3D;&quot;form-actions&quot;&gt;
+          &lt;button class&#x3D;&quot;primary-button&quot; type&#x3D;&quot;submit&quot; [disabled]&#x3D;&quot;loading()&quot;&gt;
+            {{ loading() ? &#x27;Searching...&#x27; : &#x27;Search records&#x27; }}
+          &lt;/button&gt;
+          &lt;button
+            class&#x3D;&quot;secondary-button&quot;
+            type&#x3D;&quot;button&quot;
+            (click)&#x3D;&quot;clearSearch()&quot;
+            [disabled]&#x3D;&quot;loading()&quot;
+          &gt;
+            Clear filters
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+
+      @if (records().length) {
+        &lt;div class&#x3D;&quot;results-heading&quot;&gt;
+          &lt;h2&gt;Search results&lt;/h2&gt;
+          &lt;span&gt;{{ totalCount() }} records&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;ul class&#x3D;&quot;result-list&quot;&gt;
+          @for (record of records(); track record._id) {
+            &lt;li class&#x3D;&quot;result-card&quot;&gt;
+              &lt;a [routerLink]&#x3D;&quot;[&#x27;/weather&#x27;, record._id]&quot;&gt;
+                &lt;div class&#x3D;&quot;record-location&quot;&gt;
+                  &lt;h3&gt;{{ record.location_name }}&lt;/h3&gt;
+                  &lt;span&gt;{{ record.country }}&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;p class&#x3D;&quot;record-condition&quot;&gt;{{ record.condition_text }}&lt;/p&gt;
+                &lt;div class&#x3D;&quot;record-meta&quot;&gt;
+                  &lt;span&gt;{{ record.last_updated }}&lt;/span&gt;
+                  &lt;app-temperature-color [temperature]&#x3D;&quot;record.temperature_celsius&quot; /&gt;
+                &lt;/div&gt;
+                &lt;span class&#x3D;&quot;record-link-label&quot;&gt;View details &lt;span aria-hidden&#x3D;&quot;true&quot;&gt;→&lt;/span&gt;&lt;/span&gt;
+              &lt;/a&gt;
+            &lt;/li&gt;
+          }
+        &lt;/ul&gt;
+      } @else if (!loading() &amp;&amp; !error()) {
+        &lt;p class&#x3D;&quot;empty-state&quot;&gt;No weather records found.&lt;/p&gt;
+      }
+
+      @if (totalCount() &gt; 0) {
+        &lt;nav class&#x3D;&quot;pagination&quot; aria-label&#x3D;&quot;Weather search pagination&quot;&gt;
+          &lt;div class&#x3D;&quot;page-navigation&quot;&gt;
+          &lt;button
+            class&#x3D;&quot;secondary-button&quot;
+            type&#x3D;&quot;button&quot;
+            (click)&#x3D;&quot;previousPage()&quot;
+            [disabled]&#x3D;&quot;currentPage() &#x3D;&#x3D;&#x3D; 1 || loading()&quot;
+          &gt;
+            Previous
+          &lt;/button&gt;
+
+          &lt;span&gt;Page {{ currentPage() }} of {{ totalPages() }}&lt;/span&gt;
+
+          &lt;button
+            class&#x3D;&quot;secondary-button&quot;
+            type&#x3D;&quot;button&quot;
+            (click)&#x3D;&quot;nextPage()&quot;
+            [disabled]&#x3D;&quot;currentPage() &gt;&#x3D; totalPages() || loading()&quot;
+          &gt;
+            Next
+          &lt;/button&gt;
+
+          &lt;/div&gt;
+          &lt;label class&#x3D;&quot;page-jump&quot; for&#x3D;&quot;search-go-to-page&quot;&gt;
+            Go to page
+            &lt;input
+              id&#x3D;&quot;search-go-to-page&quot;
+              type&#x3D;&quot;number&quot;
+              min&#x3D;&quot;1&quot;
+              [max]&#x3D;&quot;totalPages()&quot;
+              [value]&#x3D;&quot;currentPage()&quot;
+              (change)&#x3D;&quot;goToPage($event)&quot;
+            /&gt;
+          &lt;/label&gt;
+        &lt;/nav&gt;
+      }
+    &lt;/section&gt;
+  &#x60;,
+  styles: &#x60;
+    :host {
+      display: block;
+    }
+
+    section {
+      width: min(100% - 2rem, 72rem);
+      margin-inline: auto;
+      padding-block: 1.5rem 3rem;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: #172b46;
+    }
+
+    .page-heading &gt; div &gt; p:last-child {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .back-link {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #1d4f87;
+      background: white;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      background: #f2f6fb;
+    }
+
+    .search-status {
+      margin: 0 0 1rem;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .search-panel {
+      display: grid;
+      gap: 1rem;
+      padding: 1.25rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .panel-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .panel-heading p {
+      margin: 0.4rem 0 0;
+      color: #536b87;
+    }
+
+    .search-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .search-fields label,
+    .page-jump {
+      display: grid;
+      gap: 0.4rem;
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
+    }
+
+    .result-options {
+      border-top: 1px solid #e3eaf3;
+    }
+
+    .result-options summary {
+      padding-top: 1rem;
+      color: #1d4f87;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .options-fields {
+      margin-top: 1rem;
+    }
+
+    .form-actions,
+    .page-navigation {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .primary-button,
+    .secondary-button {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .results-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .results-heading span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .result-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .result-card {
+      overflow: hidden;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .result-card a {
+      display: block;
+      height: 100%;
+      padding: 1rem;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .result-card a:hover {
+      background: #f5f8fc;
+    }
+
+    .record-location {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.5rem;
+    }
+
+    .record-location h3 {
+      font-size: 1.125rem;
+    }
+
+    .record-location span,
+    .record-meta {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .record-condition {
+      margin: 0.75rem 0;
+      color: #172b46;
+    }
+
+    .record-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .record-link-label {
+      display: inline-block;
+      margin-top: 1rem;
+      color: #1d67c8;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      margin: 0.75rem 0 0;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .page-navigation span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .page-jump input {
+      width: 6rem;
+    }
+
+    @media (max-width: 48rem) {
+      .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 36rem) {
+      .search-fields {
+        grid-template-columns: 1fr;
+      }
+
+      .form-actions,
+      .page-navigation {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .form-actions button,
+      .page-navigation button {
+        width: 100%;
+      }
+
+      .page-jump,
+      .page-jump input {
+        width: 100%;
+      }
+    }
+  &#x60;,
+})
+export class WeatherSearch implements OnInit {
+  /** api used by this component or service; */
+  private readonly api &#x3D; inject(ApiService);
+  /** page Storage Key used by this component or service; */
+  private readonly pageStorageKey &#x3D; &#x27;weather-search-page&#x27;;
+  /** filters Storage Key used by this component or service; */
+  private readonly filtersStorageKey &#x3D; &#x27;weather-search-filters&#x27;;
+
+  /** countries used by this component or service; */
+  protected countries &#x3D; &#x27;&#x27;;
+  /** condition used by this component or service; */
+  protected condition &#x3D; &#x27;&#x27;;
+
+  /** sort By used by this component or service; */
+  protected sortBy: SearchWeatherParams[&#x27;sort_by&#x27;] &#x3D; &#x27;date&#x27;;
+  /** sort Order used by this component or service; */
+  protected sortOrder: SearchWeatherParams[&#x27;order&#x27;] &#x3D; &#x27;desc&#x27;;
+
+  /** records used by this component or service; */
+  protected records &#x3D; signal&lt;WeatherRecord[]&gt;([]);
+  /** total Count used by this component or service; */
+  protected totalCount &#x3D; signal(0);
+  /** loading used by this component or service; */
+  protected loading &#x3D; signal(false);
+  /** error used by this component or service; */
+  protected error &#x3D; signal(&#x27;&#x27;);
+
+  /** current Page used by this component or service; */
+  protected currentPage &#x3D; signal(1);
+  /** per Page used by this component or service; */
+  protected perPage &#x3D; signal(10);
+
+  /** total Pages used by this component or service; */
+  protected totalPages &#x3D; () &#x3D;&gt;
+    Math.max(1, Math.ceil(this.totalCount() / this.perPage()));
+
+  /**
+   * Runs ng on init data or state.
+   */
+  ngOnInit(): void {
+    /** Defines stored Page for application use. */
+const storedPage &#x3D; Number(sessionStorage.getItem(this.pageStorageKey));
+    if (Number.isSafeInteger(storedPage) &amp;&amp; storedPage &gt; 0) {
+      this.currentPage.set(storedPage);
+    }
+
+    if (this.restoreFilters()) {
+      this.loadRecords();
+    }
+  }
+
+  /**
+   * Handles on countries input data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected onCountriesInput(event: Event): void {
+    this.countries &#x3D; (event.target as HTMLInputElement).value;
+  }
+
+  /**
+   * Handles on condition input data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected onConditionInput(event: Event): void {
+    this.condition &#x3D; (event.target as HTMLInputElement).value;
+  }
+
+  /**
+   * Handles on sort by change data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected onSortByChange(event: Event): void {
+    this.sortBy &#x3D; (event.target as HTMLSelectElement).value as
+      SearchWeatherParams[&#x27;sort_by&#x27;];
+
+    this.currentPage.set(1);
+    this.saveState();
+  }
+
+  /**
+   * Handles on sort order change data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected onSortOrderChange(event: Event): void {
+    this.sortOrder &#x3D; (event.target as HTMLSelectElement).value as
+      SearchWeatherParams[&#x27;order&#x27;];
+
+    this.currentPage.set(1);
+    this.saveState();
+  }
+
+  /**
+   * Updates change per page data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected changePerPage(event: Event): void {
+    /** Defines value for application use. */
+const value &#x3D; Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value &lt; 1) return;
+
+    this.perPage.set(Math.min(value, 1000));
+    this.currentPage.set(1);
+    this.saveState();
+    this.loadRecords();
+  }
+
+  /**
+   * Runs go to page data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected goToPage(event: Event): void {
+    /** Defines value for application use. */
+const value &#x3D; Number((event.target as HTMLInputElement).value);
+    if (!Number.isInteger(value) || value &lt; 1) return;
+
+    this.currentPage.set(Math.min(value, this.totalPages()));
+    this.saveState();
+    this.loadRecords();
+  }
+
+  /**
+   * Retrieves search records data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected searchRecords(event: Event): void {
+    event.preventDefault();
+
+    this.currentPage.set(1);
+    this.saveState();
+    this.loadRecords();
+  }
+
+  /**
+   * Handles previous page data or state.
+   */
+  protected previousPage(): void {
+    if (this.currentPage() &gt; 1) {
+      this.currentPage.update(page &#x3D;&gt; page - 1);
+      this.saveState();
+      this.loadRecords();
+    }
+  }
+
+  /**
+   * Handles next page data or state.
+   */
+  protected nextPage(): void {
+    if (this.currentPage() &lt; this.totalPages()) {
+      this.currentPage.update(page &#x3D;&gt; page + 1);
+      this.saveState();
+      this.loadRecords();
+    }
+  }
+
+  /**
+   * Deletes clear search data or state.
+   */
+  protected clearSearch(): void {
+    this.countries &#x3D; &#x27;&#x27;;
+    this.condition &#x3D; &#x27;&#x27;;
+    this.sortBy &#x3D; &#x27;date&#x27;;
+    this.sortOrder &#x3D; &#x27;desc&#x27;;
+    this.currentPage.set(1);
+    this.perPage.set(10);
+
+    this.saveState();
+    this.loadRecords();
+  }
+
+  /**
+   * Runs restore filters data or state.
+   * @returns The result of the operation.
+   */
+  private restoreFilters(): boolean {
+    /** Defines stored Filters for application use. */
+const storedFilters &#x3D; sessionStorage.getItem(this.filtersStorageKey);
+    if (!storedFilters) return false;
+
+        /** Defines parsed for application use. */
+let parsed: unknown;
+    try {
+      parsed &#x3D; JSON.parse(storedFilters);
+    } catch (error) {
+      if (error instanceof SyntaxError) return false;
+      throw error;
+    }
+
+    if (typeof parsed !&#x3D;&#x3D; &#x27;object&#x27; || parsed &#x3D;&#x3D;&#x3D; null || Array.isArray(parsed)) {
+      return false;
+    }
+
+    /** Defines filters for application use. */
+const filters &#x3D; parsed as Record&lt;string, unknown&gt;;
+    this.countries &#x3D;
+      typeof filters[&#x27;countries&#x27;] &#x3D;&#x3D;&#x3D; &#x27;string&#x27; ? filters[&#x27;countries&#x27;].slice(0, 100) : &#x27;&#x27;;
+    this.condition &#x3D;
+      typeof filters[&#x27;condition&#x27;] &#x3D;&#x3D;&#x3D; &#x27;string&#x27; ? filters[&#x27;condition&#x27;].slice(0, 100) : &#x27;&#x27;;
+
+    /** Defines per Page for application use. */
+const perPage &#x3D; filters[&#x27;perPage&#x27;];
+    if (
+      typeof perPage &#x3D;&#x3D;&#x3D; &#x27;number&#x27; &amp;&amp;
+      Number.isInteger(perPage) &amp;&amp;
+      perPage &gt;&#x3D; 1 &amp;&amp;
+      perPage &lt;&#x3D; 1000
+    ) {
+      this.perPage.set(perPage);
+    }
+
+    if (filters[&#x27;sortBy&#x27;] &#x3D;&#x3D;&#x3D; &#x27;date&#x27;) this.sortBy &#x3D; &#x27;date&#x27;;
+    if (filters[&#x27;sortOrder&#x27;] &#x3D;&#x3D;&#x3D; &#x27;asc&#x27; || filters[&#x27;sortOrder&#x27;] &#x3D;&#x3D;&#x3D; &#x27;desc&#x27;) {
+      this.sortOrder &#x3D; filters[&#x27;sortOrder&#x27;];
+    }
+
+    return true;
+  }
+
+  /**
+   * Updates save state data or state.
+   */
+  private saveState(): void {
+    sessionStorage.setItem(this.pageStorageKey, String(this.currentPage()));
+    sessionStorage.setItem(
+      this.filtersStorageKey,
+      JSON.stringify({
+        countries: this.countries,
+        condition: this.condition,
+        perPage: this.perPage(),
+        sortBy: this.sortBy,
+        sortOrder: this.sortOrder,
+      }),
+    );
+  }
+
+  /**
+   * Retrieves load records data or state.
+   */
+  private loadRecords(): void {
+    this.loading.set(true);
+    this.error.set(&#x27;&#x27;);
+
+    /** Defines params for application use. */
+const params: SearchWeatherParams &#x3D; {
+      countries: this.countries.trim() || undefined,
+      condition_text: this.condition.trim() || undefined,
+      page: this.currentPage(),
+      per_page: this.perPage(),
+      sort_by: this.sortBy,
+      order: this.sortOrder,
+    };
+
+    this.api.searchWeatherRecords(params).subscribe({
+      next: (response) &#x3D;&gt; {
+        this.records.set(response.data);
+        this.totalCount.set(response.total_count);
+        this.loading.set(false);
+
+              /** Defines last Page for application use. */
+  const lastPage &#x3D; this.totalPages();
+        if (this.currentPage() &gt; lastPage) {
+          this.currentPage.set(lastPage);
+          this.saveState();
+          if (response.total_count &gt; 0) this.loadRecords();
+        }
+      },
+      error: (error: unknown) &#x3D;&gt; {
+        this.error.set(
+          error instanceof HttpErrorResponse
+            ? error.error?.message ?? &#x27;Unable to search weather records.&#x27;
+            : &#x27;Unable to search weather records.&#x27;,
+        );
+
+        this.loading.set(false);
+      },
+    });
+  }
+}
+</code></pre>
+    </div>
+
+
+    <div class="tab-pane fade " id="styleData">
+            <pre class="line-numbers"><code class="language-scss">
+    :host {
+      display: block;
+    }
+
+    section {
+      width: min(100% - 2rem, 72rem);
+      margin-inline: auto;
+      padding-block: 1.5rem 3rem;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.25rem;
+      color: #536b87;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      color: #172b46;
+    }
+
+    .page-heading &gt; div &gt; p:last-child {
+      margin: 0.5rem 0 0;
+      color: #536b87;
+    }
+
+    .back-link {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #1d4f87;
+      background: white;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      background: #f2f6fb;
+    }
+
+    .search-status {
+      margin: 0 0 1rem;
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .search-panel {
+      display: grid;
+      gap: 1rem;
+      padding: 1.25rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .panel-heading h2 {
+      font-size: 1.125rem;
+    }
+
+    .panel-heading p {
+      margin: 0.4rem 0 0;
+      color: #536b87;
+    }
+
+    .search-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .search-fields label,
+    .page-jump {
+      display: grid;
+      gap: 0.4rem;
+      color: #172b46;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid #b8c6d8;
+      border-radius: 0.25rem;
+      color: #172b46;
+      background: white;
+    }
+
+    .result-options {
+      border-top: 1px solid #e3eaf3;
+    }
+
+    .result-options summary {
+      padding-top: 1rem;
+      color: #1d4f87;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .options-fields {
+      margin-top: 1rem;
+    }
+
+    .form-actions,
+    .page-navigation {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .primary-button,
+    .secondary-button {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      color: white;
+      background: #1d67c8;
+    }
+
+    .primary-button:hover:not(:disabled) {
+      background: #164f9a;
+    }
+
+    .secondary-button {
+      border-color: #b8c6d8;
+      color: #1d4f87;
+      background: white;
+    }
+
+    .secondary-button:hover:not(:disabled) {
+      background: #f2f6fb;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #1d67c8;
+      outline-offset: 2px;
+    }
+
+    .results-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .results-heading span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .result-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .result-card {
+      overflow: hidden;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .result-card a {
+      display: block;
+      height: 100%;
+      padding: 1rem;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .result-card a:hover {
+      background: #f5f8fc;
+    }
+
+    .record-location {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.5rem;
+    }
+
+    .record-location h3 {
+      font-size: 1.125rem;
+    }
+
+    .record-location span,
+    .record-meta {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .record-condition {
+      margin: 0.75rem 0;
+      color: #172b46;
+    }
+
+    .record-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .record-link-label {
+      display: inline-block;
+      margin-top: 1rem;
+      color: #1d67c8;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      margin: 0.75rem 0 0;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      color: #536b87;
+      background: white;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      border-radius: 0.5rem;
+      background: white;
+    }
+
+    .page-navigation span {
+      color: #536b87;
+      font-size: 0.875rem;
+    }
+
+    .page-jump input {
+      width: 6rem;
+    }
+
+    @media (max-width: 48rem) {
+      .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 36rem) {
+      .search-fields {
+        grid-template-columns: 1fr;
+      }
+
+      .form-actions,
+      .page-navigation {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .form-actions button,
+      .page-navigation button {
+        width: 100%;
+      }
+
+      .page-jump,
+      .page-jump input {
+        width: 100%;
+      }
+    }
+  
+</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><section aria-labelledby="search-title">  <header class="page-heading">    <div>      <p class="eyebrow">WEATHER ATLAS</p>      <h1 id="search-title">Weather Search</h1>      <p>Find records by country, conditions, and time.</p>    </div>    <a class="back-link" routerLink="/weather">Back to Weather Explorer</a>  </header>  <p class="search-status" role="status" aria-live="polite">    @if (loading()) {      Searching weather records...    } @else if (error()) {      {{ error() }}    } @else {      {{ totalCount() }} weather record{{ totalCount() === 1 ? \'\' : \'s\' }} found.    }  </p>  <form class="search-panel" aria-label="Search weather records" (submit)="searchRecords($event)">    <div class="panel-heading">      <h2>Search filters</h2>      <p>Choose one or more options to narrow your results.</p>    </div>    <app-location-suggestions #locationSuggestions />    <div class="search-fields">      <label for="countries">        Countries        <input          id="countries"          type="text"          maxlength="100"          list="weather-country-options"          placeholder="e.g. Albania, Thailand, Iceland"          [value]="countries"          (input)="onCountriesInput($event)"          (focus)="locationSuggestions.load()"        />      </label>      <label for="condition">        Weather condition        <input          id="condition"          type="text"          maxlength="100"          placeholder="e.g. Partly cloudy"          [value]="condition"          (input)="onConditionInput($event)"        />      </label>    </div>    <details class="result-options">      <summary>Result options</summary>      <div class="search-fields options-fields">        <label for="sort-by">          Sort by          <select id="sort-by" [value]="sortBy" (change)="onSortByChange($event)">            <option value="date">Date</option>          </select>        </label>        <label for="order">          Sort order          <select id="order" [value]="sortOrder" (change)="onSortOrderChange($event)">            <option value="desc">Newest first</option>            <option value="asc">Oldest first</option>          </select>        </label>        <label for="search-custom-per-page">          Records per page          <input            id="search-custom-per-page"            type="number"            min="1"            max="1000"            [value]="perPage()"            (change)="changePerPage($event)"          />        </label>      </div>    </details>    <div class="form-actions">      <button class="primary-button" type="submit" [disabled]="loading()">        {{ loading() ? \'Searching...\' : \'Search records\' }}      </button>      <button        class="secondary-button"        type="button"        (click)="clearSearch()"        [disabled]="loading()"      >        Clear filters      </button>    </div>  </form>  @if (records().length) {    <div class="results-heading">      <h2>Search results</h2>      <span>{{ totalCount() }} records</span>    </div>    <ul class="result-list">      @for (record of records(); track record._id) {        <li class="result-card">          <a [routerLink]="[\'/weather\', record._id]">            <div class="record-location">              <h3>{{ record.location_name }}</h3>              <span>{{ record.country }}</span>            </div>            <p class="record-condition">{{ record.condition_text }}</p>            <div class="record-meta">              <span>{{ record.last_updated }}</span>              <app-temperature-color [temperature]="record.temperature_celsius" />            </div>            <span class="record-link-label">View details <span aria-hidden="true">→</span></span>          </a>        </li>      }    </ul>  } @else if (!loading() && !error()) {    <p class="empty-state">No weather records found.</p>  }  @if (totalCount() > 0) {    <nav class="pagination" aria-label="Weather search pagination">      <div class="page-navigation">      <button        class="secondary-button"        type="button"        (click)="previousPage()"        [disabled]="currentPage() === 1 || loading()"      >        Previous      </button>      <span>Page {{ currentPage() }} of {{ totalPages() }}</span>      <button        class="secondary-button"        type="button"        (click)="nextPage()"        [disabled]="currentPage() >= totalPages() || loading()"      >        Next      </button>      </div>      <label class="page-jump" for="search-go-to-page">        Go to page        <input          id="search-go-to-page"          type="number"          min="1"          [max]="totalPages()"          [value]="currentPage()"          (change)="goToPage($event)"        />      </label>    </nav>  }</section></div>'
+    var COMPONENTS = [{'name': 'Account', 'selector': 'app-account'},{'name': 'AdminUsers', 'selector': 'app-admin-users'},{'name': 'AirQuality', 'selector': 'app-air-quality'},{'name': 'Analytics', 'selector': 'app-analytics'},{'name': 'App', 'selector': 'app-root'},{'name': 'AppShell', 'selector': 'app-shell'},{'name': 'AstronomicalEvents', 'selector': 'app-astronomical-events'},{'name': 'Comparison', 'selector': 'app-comparison'},{'name': 'Favourites', 'selector': 'app-favourites'},{'name': 'Home', 'selector': 'app-home'},{'name': 'LocationSuggestions', 'selector': 'app-location-suggestions'},{'name': 'Login', 'selector': 'app-login'},{'name': 'MonthlyTrendChart', 'selector': 'app-monthly-trend-chart'},{'name': 'NearbyWeather', 'selector': 'app-nearby-weather'},{'name': 'NotFound', 'selector': 'app-not-found'},{'name': 'PasswordStrength', 'selector': 'app-password-strength'},{'name': 'Profile', 'selector': 'app-profile'},{'name': 'TemperatureColor', 'selector': 'app-temperature-color'},{'name': 'TokenExpiration', 'selector': 'app-token-expiration'},{'name': 'Weather', 'selector': 'app-weather'},{'name': 'WeatherDetails', 'selector': 'app-weather-details'},{'name': 'WeatherSearch', 'selector': 'app-weather-search'}];
+    var DIRECTIVES = [{'name': 'AdminOnlyDirective', 'selector': '[appAdminOnly]'}];
+    var ACTUAL_COMPONENT = {'name': 'WeatherSearch'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'WeatherSearch.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var updateDarkModeSwitchOffset = function () {
+                    var content = document.querySelector('.content');
+                    var scrollbarWidth = 0;
+
+                    if (content) {
+                         scrollbarWidth = Math.max(0, content.offsetWidth - content.clientWidth);
+                    }
+
+                    document.documentElement.style.setProperty(
+                         '--content-scrollbar-width',
+                         scrollbarWidth + 'px'
+                    );
+               };
+
+               updateDarkModeSwitchOffset();
+               requestAnimationFrame(updateDarkModeSwitchOffset);
+               window.addEventListener('resize', updateDarkModeSwitchOffset);
+
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

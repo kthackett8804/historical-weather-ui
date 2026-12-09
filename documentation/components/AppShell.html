@@ -1,0 +1,1986 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>historical-weather-ui documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">historical-weather-ui documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search">
+    <input type="text" placeholder="Type to search">
+    <button type="button"
+        class="search-input-clear"
+        aria-label="Clear search"
+        data-search-input-clear>&times;</button>
+</div>
+            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  AppShell</li>
+</ol>
+
+<div class="io-file io-file-path" data-compodoc="entity-file-path">
+    <span class="icon ion-ios-document" aria-hidden="true"></span>
+    <code>src/app/pages/app-boilerplate/app-boilerplate.ts</code>
+</div>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#api" class="nav-link"
+                role="tab" id="api-tab" data-bs-toggle="tab" data-link="api">API</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#styleData" class="nav-link"
+                role="tab" id="styleData-tab" data-bs-toggle="tab" data-link="style">Styles</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+    <p class="comment">
+        <h3>Description</h3>
+    </p>
+    <p class="comment">
+        <p>Angular class that implements app Shell behavior.</p>
+
+    </p>
+
+
+
+    <p class="comment">
+        <h3>Example</h3>
+    </p>
+    <div class="io-description">
+    </div>
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+            <tr>
+                <td class="col-md-3">changeDetection</td>
+                <td class="col-md-9"><code>ChangeDetectionStrategy.OnPush</code></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-shell</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                        <div>        <code><a href="https://angular.dev/api/common/CommonModule" target="_blank" >CommonModule</a></code>
+</div>
+                        <div>        <code><a href="https://angular.dev/api/router/RouterLink" target="_blank" >RouterLink</a></code>
+</div>
+                        <div>        <code><a href="https://angular.dev/api/router/RouterLinkActive" target="_blank" >RouterLinkActive</a></code>
+</div>
+                        <div>        <code><a href="https://angular.dev/api/router/RouterOutlet" target="_blank" >RouterOutlet</a></code>
+</div>
+                        <div>        <code><a href="../components/TokenExpiration.html" target="_self" >TokenExpiration</a></code>
+</div>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td class="col-md-3">styles</td>
+                <td class="col-md-9"><code>
+    :host {
+      display: block;
+      min-height: 100vh;
+      color: #172b46;
+      background: #f3f6fb;
+      font-family: Arial, sans-serif;
+    }
+    :host-context(html[data-theme&#x3D;&#x27;dark&#x27;]) {
+      color: #e8eef7;
+      background: #0f1720;
+    }
+    :host-context(html[data-readable-font&#x3D;&#x27;dyslexia&#x27;]) {
+      font-family: var(
+        --readable-font,
+        &#x27;OpenDyslexic&#x27;,
+        &#x27;Lexend&#x27;,
+        &#x27;Atkinson Hyperlegible&#x27;,
+        &#x27;Trebuchet MS&#x27;,
+        Verdana,
+        sans-serif
+      );
+      line-height: 1.65;
+      letter-spacing: 0.025em;
+      word-spacing: 0.08em;
+    }
+    header {
+      display: flex;
+      min-height: 3.75rem;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0.5rem 1.25rem;
+      color: white;
+      background: #142b48;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .quick-links {
+      display: flex;
+      gap: 1.25rem;
+      margin-left: auto;
+    }
+    .accessibility-menu {
+      position: relative;
+    }
+    .accessibility-toggle {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.25rem;
+      color: white;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .accessibility-options {
+      position: absolute;
+      z-index: 10;
+      top: calc(100% + 0.5rem);
+      right: 0;
+      display: grid;
+      width: 14.5rem;
+      gap: 0.25rem;
+      padding: 0.5rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.375rem;
+      color: #172b46;
+      background: white;
+      box-shadow: 0 0.5rem 1.5rem rgb(15 35 60 / 20%);
+    }
+    .accessibility-options label {
+      display: flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+    .accessibility-options label:hover {
+      background: #edf3fa;
+    }
+    .accessibility-options input {
+      width: 1.125rem;
+      height: 1.125rem;
+      margin: 0;
+      accent-color: #1d67c8;
+    }
+    .menu-toggle {
+      display: none;
+    }
+    .auth-button {
+      min-height: 2.75rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.25rem;
+      color: white;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .layout {
+      display: grid;
+      min-height: calc(100vh - 3.75rem);
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+    aside {
+      padding: 1rem 0.75rem;
+      color: white;
+      background: #142b48;
+    }
+    aside nav {
+      display: grid;
+      gap: 0.25rem;
+    }
+    aside a {
+      padding: 0.75rem;
+      border-radius: 0.25rem;
+    }
+    aside a:hover {
+      background: #25466f;
+    }
+    aside a.active {
+      background: #1d67c8;
+      font-weight: 700;
+    }
+    main {
+      min-width: 0;
+      padding: clamp(1rem, 2.5vw, 2rem);
+    }
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #ffd66b;
+      outline-offset: 3px;
+    }
+    @media (max-width: 48rem) {
+      .layout {
+        display: block;
+      }
+      .menu-toggle {
+        display: block;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        margin-left: auto;
+        color: white;
+        background: transparent;
+        border: 1px solid #6f89a8;
+        border-radius: 0.25rem;
+      }
+      aside {
+        position: fixed;
+        z-index: 3;
+        inset: 3.75rem auto 0 0;
+        width: min(18rem, 86vw);
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform 160ms ease;
+      }
+      aside.open {
+        visibility: visible;
+        transform: translateX(0);
+      }
+      main {
+        padding: 1rem;
+      }
+    }
+    @media (max-width: 30rem) {
+      .quick-links {
+        display: none;
+      }
+      .accessibility-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      .accessibility-options {
+        right: -3.25rem;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      aside {
+        transition: none;
+      }
+    }
+  </code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">template</td>
+                <td class="col-md-9"><pre class="line-numbers"><code class="language-html">&lt;header&gt;
+  &lt;a class&#x3D;&quot;brand&quot; routerLink&#x3D;&quot;/&quot; aria-label&#x3D;&quot;Weather Atlas dashboard&quot;&gt;☁ Weather Atlas&lt;/a&gt;
+  &lt;nav class&#x3D;&quot;quick-links&quot; aria-label&#x3D;&quot;Quick links&quot;&gt;
+    &lt;a routerLink&#x3D;&quot;/weather&quot;&gt;Explore&lt;/a&gt;
+    &lt;a routerLink&#x3D;&quot;/analytics&quot;&gt;Analyse&lt;/a&gt;
+    &lt;a routerLink&#x3D;&quot;/comparison&quot;&gt;Compare&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;div class&#x3D;&quot;accessibility-menu&quot; (keydown.escape)&#x3D;&quot;accessibilityOpen.set(false)&quot;&gt;
+    &lt;button
+      type&#x3D;&quot;button&quot;
+      class&#x3D;&quot;accessibility-toggle&quot;
+      aria-controls&#x3D;&quot;accessibility-options&quot;
+      [attr.aria-expanded]&#x3D;&quot;accessibilityOpen()&quot;
+      (click)&#x3D;&quot;accessibilityOpen.set(!accessibilityOpen())&quot;
+    &gt;
+      &lt;span aria-hidden&#x3D;&quot;true&quot;&gt;Aa&lt;/span&gt;
+      &lt;span class&#x3D;&quot;accessibility-label&quot;&gt;Accessibility&lt;/span&gt;
+    &lt;/button&gt;
+    @if (accessibilityOpen()) {
+      &lt;div id&#x3D;&quot;accessibility-options&quot; class&#x3D;&quot;accessibility-options&quot; role&#x3D;&quot;group&quot; aria-label&#x3D;&quot;Accessibility options&quot;&gt;
+        &lt;label&gt;
+          &lt;input
+            type&#x3D;&quot;checkbox&quot;
+            [checked]&#x3D;&quot;darkMode()&quot;
+            (change)&#x3D;&quot;toggleDarkMode($event)&quot;
+          /&gt;
+          &lt;span&gt;Dark mode&lt;/span&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          &lt;input
+            type&#x3D;&quot;checkbox&quot;
+            [checked]&#x3D;&quot;dyslexiaFont()&quot;
+            (change)&#x3D;&quot;toggleDyslexiaFont($event)&quot;
+          /&gt;
+          &lt;span&gt;Dyslexia-friendly font&lt;/span&gt;
+        &lt;/label&gt;
+      &lt;/div&gt;
+    }
+  &lt;/div&gt;
+  @if (!(auth.isLoading$ | async)) {
+    @if (auth.isAuthenticated$ | async) {
+      &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;auth-button&quot; (click)&#x3D;&quot;logout()&quot;&gt;Log out&lt;/button&gt;
+    } @else {
+      &lt;a class&#x3D;&quot;auth-button&quot; routerLink&#x3D;&quot;/login&quot;&gt;Log in&lt;/a&gt;
+    }
+  }
+  @if (auth.error$ | async; as error) {
+    &lt;p role&#x3D;&quot;alert&quot;&gt;{{ error }}&lt;/p&gt;
+  }
+  &lt;button
+    class&#x3D;&quot;menu-toggle&quot;
+    type&#x3D;&quot;button&quot;
+    aria-controls&#x3D;&quot;primary-navigation&quot;
+    [attr.aria-expanded]&#x3D;&quot;menuOpen&quot;
+    [attr.aria-label]&#x3D;&quot;menuOpen ? &#x27;Close navigation&#x27; : &#x27;Open navigation&#x27;&quot;
+    (click)&#x3D;&quot;menuOpen &#x3D; !menuOpen&quot;
+  &gt;
+    &lt;span aria-hidden&#x3D;&quot;true&quot;&gt;{{ menuOpen ? &#x27;×&#x27; : &#x27;☰&#x27; }}&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/header&gt;
+&lt;app-token-expiration /&gt;
+&lt;div class&#x3D;&quot;layout&quot;&gt;
+  &lt;aside id&#x3D;&quot;primary-navigation&quot; [class.open]&#x3D;&quot;menuOpen&quot;&gt;
+    &lt;nav aria-label&#x3D;&quot;Main navigation&quot;&gt;
+      @for (link of navLinks; track link.path) {
+        &lt;a
+          [routerLink]&#x3D;&quot;link.path&quot;
+          routerLinkActive&#x3D;&quot;active&quot;
+          ariaCurrentWhenActive&#x3D;&quot;page&quot;
+          [routerLinkActiveOptions]&#x3D;&quot;{ exact: link.exact }&quot;
+          (click)&#x3D;&quot;menuOpen &#x3D; false&quot;
+          &gt;{{ link.label }}&lt;/a
+        &gt;
+      }
+    &lt;/nav&gt;
+  &lt;/aside&gt;
+  &lt;main&gt;&lt;router-outlet /&gt;&lt;/main&gt;
+&lt;/div&gt;
+</code></pre></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+        <section data-compodoc="block-relationships">
+            <h3>Relationships</h3>
+
+            <div class="row pt-3">
+                <div class="col-sm-6">
+                    <h4>Used by</h4>
+                        <p class="comment"><i>No results matching.</i></p>
+                </div>
+
+                <div class="col-sm-6">
+                    <h4>Depends on</h4>
+                        <ul class="list-unstyled relationships-list">
+                                <li>
+                                            <code><a href="https://angular.dev/api/common/CommonModule" target="_blank" >CommonModule</a></code>
+                                </li>
+                                <li>
+                                            <code><a href="https://angular.dev/api/router/RouterLink" target="_blank" >RouterLink</a></code>
+                                </li>
+                                <li>
+                                            <code><a href="https://angular.dev/api/router/RouterLinkActive" target="_blank" >RouterLinkActive</a></code>
+                                </li>
+                                <li>
+                                            <code><a href="https://angular.dev/api/router/RouterOutlet" target="_blank" >RouterOutlet</a></code>
+                                </li>
+                                <li>
+                                            <code><a href="../components/TokenExpiration.html" target="_self" >TokenExpiration</a></code>
+                                </li>
+                        </ul>
+                </div>
+            </div>
+        </section>
+</div>
+
+    <div class="tab-pane fade " id="api">    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#accessibilityOpen" >accessibilityOpen</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#allNavLinks" >allNavLinks</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#auth" >auth</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#darkMode" >darkMode</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#document" >document</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#dyslexiaFont" >dyslexiaFont</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#menuOpen" >menuOpen</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Private</span>
+                                <a href="#applyPreferences" >applyPreferences</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#logout" >logout</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#toggleDarkMode" >toggleDarkMode</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#toggleDyslexiaFont" >toggleDyslexiaFont</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+
+
+
+
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Accessors</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--accessor" aria-hidden="true">A</span>
+                                <a href="#navLinks" >navLinks</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</section>
+
+    <section data-compodoc="block-constructor">
+    <h3 id="constructor">Constructor</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+<code>constructor()</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="321" class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:321</a></div>
+                            </td>
+                        </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                            <div class="io-description"><p>Initializes the component or service.</p>
+</div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</section>
+
+
+
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="applyPreferences"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>applyPreferences</b></span>
+                        <a href="#applyPreferences"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>applyPreferences()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="372"
+                                    class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:372</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Runs apply preferences data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="logout"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>logout</b></span>
+                        <a href="#logout"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>logout()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="382"
+                                    class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:382</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles logout data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="toggleDarkMode"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>toggleDarkMode</b></span>
+                        <a href="#toggleDarkMode"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>toggleDarkMode(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="343"
+                                    class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:343</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Updates toggle dark mode data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="toggleDyslexiaFont"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>toggleDyslexiaFont</b></span>
+                        <a href="#toggleDyslexiaFont"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>toggleDyslexiaFont(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="358"
+                                    class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:358</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Updates toggle dyslexia font data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="accessibilityOpen"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>accessibilityOpen</b></span>
+                        <a href="#accessibilityOpen"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="299" class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:299</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>accessibility Open used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="allNavLinks"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>allNavLinks</b></span>
+                        <a href="#allNavLinks"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>[]</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>[
+    { label: &#x27;Dashboard&#x27;, path: &#x27;/&#x27;, exact: true },
+    { label: &#x27;Weather&#x27;, path: &#x27;/weather&#x27;, exact: false },
+    { label: &#x27;Analytics&#x27;, path: &#x27;/analytics&#x27;, exact: false },
+    { label: &#x27;My Weather&#x27;, path: &#x27;/favourites&#x27;, exact: false },
+    { label: &#x27;Compare&#x27;, path: &#x27;/comparison&#x27;, exact: false },
+    { label: &#x27;My Account&#x27;, path: &#x27;/account&#x27;, exact: false },
+    { label: &#x27;Admin&#x27;, path: &#x27;/admin/users&#x27;, exact: false },
+  ]</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="305" class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:305</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>all Nav Links used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="auth"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>auth</b></span>
+                        <a href="#auth"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>inject(ApiAuthService)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="293" class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:293</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>auth used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="darkMode"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>darkMode</b></span>
+                        <a href="#darkMode"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="301" class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:301</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>dark Mode used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="document"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>document</b></span>
+                        <a href="#document"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>inject(DOCUMENT)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="295" class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:295</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>document used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="dyslexiaFont"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>dyslexiaFont</b></span>
+                        <a href="#dyslexiaFont"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="303" class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:303</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>dyslexia Font used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="menuOpen"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>menuOpen</b></span>
+                        <a href="#menuOpen"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>false</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="297" class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:297</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>menu Open used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-accessors">
+    <h3 id="accessors">
+        Accessors
+    </h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+                        <a name="navLinks"></a>
+                        <span class="name"><b>navLinks</b><a href="#navLinks"><span class="icon ion-ios-link"></span></a></span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                        <span class="accessor"><b>get</b><code>navLinks()</code></span>
+                    </td>
+                </tr>
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-line">Defined in <a href="" data-line="319" class="link-to-prism">src/app/pages/app-boilerplate/app-boilerplate.ts:319</a></div>
+                                </td>
+                            </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-description"><p>Runs nav links data or state.</p>
+</div>
+
+                                <div>
+                                </div>
+                                <div class="io-description">
+                                    <b>Returns : </b>    <code>typeof this.allNavLinks</code>
+
+                                </div>
+                        </td>
+                    </tr>
+
+            </tbody>
+        </table>
+</section>
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { CommonModule, DOCUMENT } from &#x27;@angular/common&#x27;;
+import { Component, inject, signal } from &#x27;@angular/core&#x27;;
+import { RouterLink, RouterLinkActive, RouterOutlet } from &#x27;@angular/router&#x27;;
+import { TokenExpiration } from &#x27;../../components/token-expiration/token-expiration&#x27;;
+import { ApiAuthService } from &#x27;../../services/api-auth.service&#x27;;
+
+/** Angular class that implements app Shell behavior. */
+@Component({
+  selector: &#x27;app-shell&#x27;,
+  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, TokenExpiration],
+  template: &#x60;
+    &lt;header&gt;
+      &lt;a class&#x3D;&quot;brand&quot; routerLink&#x3D;&quot;/&quot; aria-label&#x3D;&quot;Weather Atlas dashboard&quot;&gt;☁ Weather Atlas&lt;/a&gt;
+      &lt;nav class&#x3D;&quot;quick-links&quot; aria-label&#x3D;&quot;Quick links&quot;&gt;
+        &lt;a routerLink&#x3D;&quot;/weather&quot;&gt;Explore&lt;/a&gt;
+        &lt;a routerLink&#x3D;&quot;/analytics&quot;&gt;Analyse&lt;/a&gt;
+        &lt;a routerLink&#x3D;&quot;/comparison&quot;&gt;Compare&lt;/a&gt;
+      &lt;/nav&gt;
+      &lt;div class&#x3D;&quot;accessibility-menu&quot; (keydown.escape)&#x3D;&quot;accessibilityOpen.set(false)&quot;&gt;
+        &lt;button
+          type&#x3D;&quot;button&quot;
+          class&#x3D;&quot;accessibility-toggle&quot;
+          aria-controls&#x3D;&quot;accessibility-options&quot;
+          [attr.aria-expanded]&#x3D;&quot;accessibilityOpen()&quot;
+          (click)&#x3D;&quot;accessibilityOpen.set(!accessibilityOpen())&quot;
+        &gt;
+          &lt;span aria-hidden&#x3D;&quot;true&quot;&gt;Aa&lt;/span&gt;
+          &lt;span class&#x3D;&quot;accessibility-label&quot;&gt;Accessibility&lt;/span&gt;
+        &lt;/button&gt;
+        @if (accessibilityOpen()) {
+          &lt;div id&#x3D;&quot;accessibility-options&quot; class&#x3D;&quot;accessibility-options&quot; role&#x3D;&quot;group&quot; aria-label&#x3D;&quot;Accessibility options&quot;&gt;
+            &lt;label&gt;
+              &lt;input
+                type&#x3D;&quot;checkbox&quot;
+                [checked]&#x3D;&quot;darkMode()&quot;
+                (change)&#x3D;&quot;toggleDarkMode($event)&quot;
+              /&gt;
+              &lt;span&gt;Dark mode&lt;/span&gt;
+            &lt;/label&gt;
+            &lt;label&gt;
+              &lt;input
+                type&#x3D;&quot;checkbox&quot;
+                [checked]&#x3D;&quot;dyslexiaFont()&quot;
+                (change)&#x3D;&quot;toggleDyslexiaFont($event)&quot;
+              /&gt;
+              &lt;span&gt;Dyslexia-friendly font&lt;/span&gt;
+            &lt;/label&gt;
+          &lt;/div&gt;
+        }
+      &lt;/div&gt;
+      @if (!(auth.isLoading$ | async)) {
+        @if (auth.isAuthenticated$ | async) {
+          &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;auth-button&quot; (click)&#x3D;&quot;logout()&quot;&gt;Log out&lt;/button&gt;
+        } @else {
+          &lt;a class&#x3D;&quot;auth-button&quot; routerLink&#x3D;&quot;/login&quot;&gt;Log in&lt;/a&gt;
+        }
+      }
+      @if (auth.error$ | async; as error) {
+        &lt;p role&#x3D;&quot;alert&quot;&gt;{{ error }}&lt;/p&gt;
+      }
+      &lt;button
+        class&#x3D;&quot;menu-toggle&quot;
+        type&#x3D;&quot;button&quot;
+        aria-controls&#x3D;&quot;primary-navigation&quot;
+        [attr.aria-expanded]&#x3D;&quot;menuOpen&quot;
+        [attr.aria-label]&#x3D;&quot;menuOpen ? &#x27;Close navigation&#x27; : &#x27;Open navigation&#x27;&quot;
+        (click)&#x3D;&quot;menuOpen &#x3D; !menuOpen&quot;
+      &gt;
+        &lt;span aria-hidden&#x3D;&quot;true&quot;&gt;{{ menuOpen ? &#x27;×&#x27; : &#x27;☰&#x27; }}&lt;/span&gt;
+      &lt;/button&gt;
+    &lt;/header&gt;
+    &lt;app-token-expiration /&gt;
+    &lt;div class&#x3D;&quot;layout&quot;&gt;
+      &lt;aside id&#x3D;&quot;primary-navigation&quot; [class.open]&#x3D;&quot;menuOpen&quot;&gt;
+        &lt;nav aria-label&#x3D;&quot;Main navigation&quot;&gt;
+          @for (link of navLinks; track link.path) {
+            &lt;a
+              [routerLink]&#x3D;&quot;link.path&quot;
+              routerLinkActive&#x3D;&quot;active&quot;
+              ariaCurrentWhenActive&#x3D;&quot;page&quot;
+              [routerLinkActiveOptions]&#x3D;&quot;{ exact: link.exact }&quot;
+              (click)&#x3D;&quot;menuOpen &#x3D; false&quot;
+              &gt;{{ link.label }}&lt;/a
+            &gt;
+          }
+        &lt;/nav&gt;
+      &lt;/aside&gt;
+      &lt;main&gt;&lt;router-outlet /&gt;&lt;/main&gt;
+    &lt;/div&gt;
+  &#x60;,
+  styles: &#x60;
+    :host {
+      display: block;
+      min-height: 100vh;
+      color: #172b46;
+      background: #f3f6fb;
+      font-family: Arial, sans-serif;
+    }
+    :host-context(html[data-theme&#x3D;&#x27;dark&#x27;]) {
+      color: #e8eef7;
+      background: #0f1720;
+    }
+    :host-context(html[data-readable-font&#x3D;&#x27;dyslexia&#x27;]) {
+      font-family: var(
+        --readable-font,
+        &#x27;OpenDyslexic&#x27;,
+        &#x27;Lexend&#x27;,
+        &#x27;Atkinson Hyperlegible&#x27;,
+        &#x27;Trebuchet MS&#x27;,
+        Verdana,
+        sans-serif
+      );
+      line-height: 1.65;
+      letter-spacing: 0.025em;
+      word-spacing: 0.08em;
+    }
+    header {
+      display: flex;
+      min-height: 3.75rem;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0.5rem 1.25rem;
+      color: white;
+      background: #142b48;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .quick-links {
+      display: flex;
+      gap: 1.25rem;
+      margin-left: auto;
+    }
+    .accessibility-menu {
+      position: relative;
+    }
+    .accessibility-toggle {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.25rem;
+      color: white;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .accessibility-options {
+      position: absolute;
+      z-index: 10;
+      top: calc(100% + 0.5rem);
+      right: 0;
+      display: grid;
+      width: 14.5rem;
+      gap: 0.25rem;
+      padding: 0.5rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.375rem;
+      color: #172b46;
+      background: white;
+      box-shadow: 0 0.5rem 1.5rem rgb(15 35 60 / 20%);
+    }
+    .accessibility-options label {
+      display: flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+    .accessibility-options label:hover {
+      background: #edf3fa;
+    }
+    .accessibility-options input {
+      width: 1.125rem;
+      height: 1.125rem;
+      margin: 0;
+      accent-color: #1d67c8;
+    }
+    .menu-toggle {
+      display: none;
+    }
+    .auth-button {
+      min-height: 2.75rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.25rem;
+      color: white;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .layout {
+      display: grid;
+      min-height: calc(100vh - 3.75rem);
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+    aside {
+      padding: 1rem 0.75rem;
+      color: white;
+      background: #142b48;
+    }
+    aside nav {
+      display: grid;
+      gap: 0.25rem;
+    }
+    aside a {
+      padding: 0.75rem;
+      border-radius: 0.25rem;
+    }
+    aside a:hover {
+      background: #25466f;
+    }
+    aside a.active {
+      background: #1d67c8;
+      font-weight: 700;
+    }
+    main {
+      min-width: 0;
+      padding: clamp(1rem, 2.5vw, 2rem);
+    }
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #ffd66b;
+      outline-offset: 3px;
+    }
+    @media (max-width: 48rem) {
+      .layout {
+        display: block;
+      }
+      .menu-toggle {
+        display: block;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        margin-left: auto;
+        color: white;
+        background: transparent;
+        border: 1px solid #6f89a8;
+        border-radius: 0.25rem;
+      }
+      aside {
+        position: fixed;
+        z-index: 3;
+        inset: 3.75rem auto 0 0;
+        width: min(18rem, 86vw);
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform 160ms ease;
+      }
+      aside.open {
+        visibility: visible;
+        transform: translateX(0);
+      }
+      main {
+        padding: 1rem;
+      }
+    }
+    @media (max-width: 30rem) {
+      .quick-links {
+        display: none;
+      }
+      .accessibility-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      .accessibility-options {
+        right: -3.25rem;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      aside {
+        transition: none;
+      }
+    }
+  &#x60;,
+})
+export class AppShell {
+  /** auth used by this component or service; */
+  protected readonly auth &#x3D; inject(ApiAuthService);
+  /** document used by this component or service; */
+  private readonly document &#x3D; inject(DOCUMENT);
+  /** menu Open used by this component or service; */
+  protected menuOpen &#x3D; false;
+  /** accessibility Open used by this component or service; */
+  protected readonly accessibilityOpen &#x3D; signal(false);
+  /** dark Mode used by this component or service; */
+  protected readonly darkMode &#x3D; signal(false);
+  /** dyslexia Font used by this component or service; */
+  protected readonly dyslexiaFont &#x3D; signal(false);
+  /** all Nav Links used by this component or service; */
+  private readonly allNavLinks &#x3D; [
+    { label: &#x27;Dashboard&#x27;, path: &#x27;/&#x27;, exact: true },
+    { label: &#x27;Weather&#x27;, path: &#x27;/weather&#x27;, exact: false },
+    { label: &#x27;Analytics&#x27;, path: &#x27;/analytics&#x27;, exact: false },
+    { label: &#x27;My Weather&#x27;, path: &#x27;/favourites&#x27;, exact: false },
+    { label: &#x27;Compare&#x27;, path: &#x27;/comparison&#x27;, exact: false },
+    { label: &#x27;My Account&#x27;, path: &#x27;/account&#x27;, exact: false },
+    { label: &#x27;Admin&#x27;, path: &#x27;/admin/users&#x27;, exact: false },
+  ];
+
+  /**
+   * Runs nav links data or state.
+   * @returns The result of the operation.
+   */
+  protected get navLinks(): typeof this.allNavLinks {
+    return this.allNavLinks;
+  }
+
+  /**
+   * Initializes the component or service.
+   */
+  constructor() {
+    /** Defines storage for application use. */
+const storage &#x3D; this.document.defaultView?.localStorage;
+    /** Defines saved Theme for application use. */
+const savedTheme &#x3D; storage?.getItem(&#x27;weather-atlas-theme&#x27;);
+    /** Defines saved Font for application use. */
+const savedFont &#x3D; storage?.getItem(&#x27;weather-atlas-font&#x27;);
+
+    this.darkMode.set(savedTheme &#x3D;&#x3D;&#x3D; &#x27;dark&#x27;);
+    this.dyslexiaFont.set(savedFont &#x3D;&#x3D;&#x3D; &#x27;dyslexia&#x27;);
+    this.applyPreferences();
+  }
+
+  /**
+   * Updates toggle dark mode data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected toggleDarkMode(event: Event): void {
+    /** Defines enabled for application use. */
+const enabled &#x3D; (event.target as HTMLInputElement).checked;
+    this.darkMode.set(enabled);
+    this.applyPreferences();
+    this.document.defaultView?.localStorage.setItem(
+      &#x27;weather-atlas-theme&#x27;,
+      enabled ? &#x27;dark&#x27; : &#x27;light&#x27;,
+    );
+  }
+
+  /**
+   * Updates toggle dyslexia font data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected toggleDyslexiaFont(event: Event): void {
+    /** Defines enabled for application use. */
+const enabled &#x3D; (event.target as HTMLInputElement).checked;
+    this.dyslexiaFont.set(enabled);
+    this.applyPreferences();
+    this.document.defaultView?.localStorage.setItem(
+      &#x27;weather-atlas-font&#x27;,
+      enabled ? &#x27;dyslexia&#x27; : &#x27;standard&#x27;,
+    );
+  }
+
+  /**
+   * Runs apply preferences data or state.
+   */
+  private applyPreferences(): void {
+    /** Defines root for application use. */
+const root &#x3D; this.document.documentElement;
+    root.dataset[&#x27;theme&#x27;] &#x3D; this.darkMode() ? &#x27;dark&#x27; : &#x27;light&#x27;;
+    root.dataset[&#x27;readableFont&#x27;] &#x3D; this.dyslexiaFont() ? &#x27;dyslexia&#x27; : &#x27;standard&#x27;;
+  }
+
+  /**
+   * Handles logout data or state.
+   */
+  protected logout(): void {
+    this.auth.logout().subscribe({ error: () &#x3D;&gt; undefined });
+  }
+}</code></pre>
+    </div>
+
+
+    <div class="tab-pane fade " id="styleData">
+            <pre class="line-numbers"><code class="language-scss">
+    :host {
+      display: block;
+      min-height: 100vh;
+      color: #172b46;
+      background: #f3f6fb;
+      font-family: Arial, sans-serif;
+    }
+    :host-context(html[data-theme&#x3D;&#x27;dark&#x27;]) {
+      color: #e8eef7;
+      background: #0f1720;
+    }
+    :host-context(html[data-readable-font&#x3D;&#x27;dyslexia&#x27;]) {
+      font-family: var(
+        --readable-font,
+        &#x27;OpenDyslexic&#x27;,
+        &#x27;Lexend&#x27;,
+        &#x27;Atkinson Hyperlegible&#x27;,
+        &#x27;Trebuchet MS&#x27;,
+        Verdana,
+        sans-serif
+      );
+      line-height: 1.65;
+      letter-spacing: 0.025em;
+      word-spacing: 0.08em;
+    }
+    header {
+      display: flex;
+      min-height: 3.75rem;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0.5rem 1.25rem;
+      color: white;
+      background: #142b48;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .quick-links {
+      display: flex;
+      gap: 1.25rem;
+      margin-left: auto;
+    }
+    .accessibility-menu {
+      position: relative;
+    }
+    .accessibility-toggle {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.25rem;
+      color: white;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .accessibility-options {
+      position: absolute;
+      z-index: 10;
+      top: calc(100% + 0.5rem);
+      right: 0;
+      display: grid;
+      width: 14.5rem;
+      gap: 0.25rem;
+      padding: 0.5rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.375rem;
+      color: #172b46;
+      background: white;
+      box-shadow: 0 0.5rem 1.5rem rgb(15 35 60 / 20%);
+    }
+    .accessibility-options label {
+      display: flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.25rem;
+      cursor: pointer;
+    }
+    .accessibility-options label:hover {
+      background: #edf3fa;
+    }
+    .accessibility-options input {
+      width: 1.125rem;
+      height: 1.125rem;
+      margin: 0;
+      accent-color: #1d67c8;
+    }
+    .menu-toggle {
+      display: none;
+    }
+    .auth-button {
+      min-height: 2.75rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #a9bdd5;
+      border-radius: 0.25rem;
+      color: white;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .layout {
+      display: grid;
+      min-height: calc(100vh - 3.75rem);
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+    aside {
+      padding: 1rem 0.75rem;
+      color: white;
+      background: #142b48;
+    }
+    aside nav {
+      display: grid;
+      gap: 0.25rem;
+    }
+    aside a {
+      padding: 0.75rem;
+      border-radius: 0.25rem;
+    }
+    aside a:hover {
+      background: #25466f;
+    }
+    aside a.active {
+      background: #1d67c8;
+      font-weight: 700;
+    }
+    main {
+      min-width: 0;
+      padding: clamp(1rem, 2.5vw, 2rem);
+    }
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #ffd66b;
+      outline-offset: 3px;
+    }
+    @media (max-width: 48rem) {
+      .layout {
+        display: block;
+      }
+      .menu-toggle {
+        display: block;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        margin-left: auto;
+        color: white;
+        background: transparent;
+        border: 1px solid #6f89a8;
+        border-radius: 0.25rem;
+      }
+      aside {
+        position: fixed;
+        z-index: 3;
+        inset: 3.75rem auto 0 0;
+        width: min(18rem, 86vw);
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform 160ms ease;
+      }
+      aside.open {
+        visibility: visible;
+        transform: translateX(0);
+      }
+      main {
+        padding: 1rem;
+      }
+    }
+    @media (max-width: 30rem) {
+      .quick-links {
+        display: none;
+      }
+      .accessibility-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      .accessibility-options {
+        right: -3.25rem;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      aside {
+        transition: none;
+      }
+    }
+  
+</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><header>  <a class="brand" routerLink="/" aria-label="Weather Atlas dashboard">☁ Weather Atlas</a>  <nav class="quick-links" aria-label="Quick links">    <a routerLink="/weather">Explore</a>    <a routerLink="/analytics">Analyse</a>    <a routerLink="/comparison">Compare</a>  </nav>  <div class="accessibility-menu" (keydown.escape)="accessibilityOpen.set(false)">    <button      type="button"      class="accessibility-toggle"      aria-controls="accessibility-options"      [attr.aria-expanded]="accessibilityOpen()"      (click)="accessibilityOpen.set(!accessibilityOpen())"    >      <span aria-hidden="true">Aa</span>      <span class="accessibility-label">Accessibility</span>    </button>    @if (accessibilityOpen()) {      <div id="accessibility-options" class="accessibility-options" role="group" aria-label="Accessibility options">        <label>          <input            type="checkbox"            [checked]="darkMode()"            (change)="toggleDarkMode($event)"          />          <span>Dark mode</span>        </label>        <label>          <input            type="checkbox"            [checked]="dyslexiaFont()"            (change)="toggleDyslexiaFont($event)"          />          <span>Dyslexia-friendly font</span>        </label>      </div>    }  </div>  @if (!(auth.isLoading$ | async)) {    @if (auth.isAuthenticated$ | async) {      <button type="button" class="auth-button" (click)="logout()">Log out</button>    } @else {      <a class="auth-button" routerLink="/login">Log in</a>    }  }  @if (auth.error$ | async; as error) {    <p role="alert">{{ error }}</p>  }  <button    class="menu-toggle"    type="button"    aria-controls="primary-navigation"    [attr.aria-expanded]="menuOpen"    [attr.aria-label]="menuOpen ? \'Close navigation\' : \'Open navigation\'"    (click)="menuOpen = !menuOpen"  >    <span aria-hidden="true">{{ menuOpen ? \'×\' : \'☰\' }}</span>  </button></header><app-token-expiration /><div class="layout">  <aside id="primary-navigation" [class.open]="menuOpen">    <nav aria-label="Main navigation">      @for (link of navLinks; track link.path) {        <a          [routerLink]="link.path"          routerLinkActive="active"          ariaCurrentWhenActive="page"          [routerLinkActiveOptions]="{ exact: link.exact }"          (click)="menuOpen = false"          >{{ link.label }}</a        >      }    </nav>  </aside>  <main><router-outlet /></main></div></div>'
+    var COMPONENTS = [{'name': 'Account', 'selector': 'app-account'},{'name': 'AdminUsers', 'selector': 'app-admin-users'},{'name': 'AirQuality', 'selector': 'app-air-quality'},{'name': 'Analytics', 'selector': 'app-analytics'},{'name': 'App', 'selector': 'app-root'},{'name': 'AppShell', 'selector': 'app-shell'},{'name': 'AstronomicalEvents', 'selector': 'app-astronomical-events'},{'name': 'Comparison', 'selector': 'app-comparison'},{'name': 'Favourites', 'selector': 'app-favourites'},{'name': 'Home', 'selector': 'app-home'},{'name': 'LocationSuggestions', 'selector': 'app-location-suggestions'},{'name': 'Login', 'selector': 'app-login'},{'name': 'MonthlyTrendChart', 'selector': 'app-monthly-trend-chart'},{'name': 'NearbyWeather', 'selector': 'app-nearby-weather'},{'name': 'NotFound', 'selector': 'app-not-found'},{'name': 'PasswordStrength', 'selector': 'app-password-strength'},{'name': 'Profile', 'selector': 'app-profile'},{'name': 'TemperatureColor', 'selector': 'app-temperature-color'},{'name': 'TokenExpiration', 'selector': 'app-token-expiration'},{'name': 'Weather', 'selector': 'app-weather'},{'name': 'WeatherDetails', 'selector': 'app-weather-details'},{'name': 'WeatherSearch', 'selector': 'app-weather-search'}];
+    var DIRECTIVES = [{'name': 'AdminOnlyDirective', 'selector': '[appAdminOnly]'}];
+    var ACTUAL_COMPONENT = {'name': 'AppShell'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'AppShell.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var updateDarkModeSwitchOffset = function () {
+                    var content = document.querySelector('.content');
+                    var scrollbarWidth = 0;
+
+                    if (content) {
+                         scrollbarWidth = Math.max(0, content.offsetWidth - content.clientWidth);
+                    }
+
+                    document.documentElement.style.setProperty(
+                         '--content-scrollbar-width',
+                         scrollbarWidth + 'px'
+                    );
+               };
+
+               updateDarkModeSwitchOffset();
+               requestAnimationFrame(updateDarkModeSwitchOffset);
+               window.addEventListener('resize', updateDarkModeSwitchOffset);
+
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

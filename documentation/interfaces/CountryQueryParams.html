@@ -1,0 +1,1159 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>historical-weather-ui documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">historical-weather-ui documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search">
+    <input type="text" placeholder="Type to search">
+    <button type="button"
+        class="search-input-clear"
+        aria-label="Clear search"
+        data-search-input-clear>&times;</button>
+</div>
+            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content interface">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Interfaces</li>
+  <li class="breadcrumb-item"
+  >
+  CountryQueryParams</li>
+</ol>
+
+<div class="io-file io-file-path" data-compodoc="entity-file-path">
+    <span class="icon ion-ios-document" aria-hidden="true"></span>
+    <code>src/app/models/index.ts</code>
+</div>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" 
+                class="nav-link"
+                class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#api" 
+                class="nav-link"
+                
+                role="tab" id="api-tab" data-bs-toggle="tab" data-link="api">API</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" 
+                class="nav-link"
+                
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+
+            <p class="comment">
+                <h3>Description</h3>
+            </p>
+            <p class="comment">
+                <p>Query parameters for country-specific analytics.</p>
+
+            </p>
+
+
+            </div>
+
+    <div class="tab-pane fade " id="api"><section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+    <table class="table table-sm table-bordered index-table">
+        <tbody>
+            <tr>
+                <td class="col-md-3">
+                    <h6><b>Properties</b></h6>
+                </td>
+                <td class="col-md-9">
+                    <ul class="index-list">
+                        <li>
+                                <a href="#country" class="reference-link ">
+                                    <span class="reference-badge reference-badge--property" aria-hidden="true">P</span><span class="reference-link-label">country</span>
+                                </a>
+                        </li>
+                    </ul>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+
+
+    <section data-compodoc="block-properties">
+        <h3 id="inputs">Properties</h3>
+            <table class="table table-sm table-bordered">
+                <tbody>
+                        <tr>
+                            <td class="col-md-4">
+                                <a name="country"></a>
+                                <span class="name "><b>country</b>
+                                    <a href="#country">
+                                        <span class="icon ion-ios-link"></span>
+                                    </a>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <code>country:         <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+</code>
+                            </td>
+                        </tr>
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                                </td>
+                            </tr>
+
+
+
+
+
+                            <tr>
+                                <td class="col-md-4">
+                                    <div class="io-line">Defined in <a href="" data-line="547" class="link-to-prism">src/app/models/index.ts:547</a></div>
+                                </td>
+                            </tr>
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-description"><p>country used by this API model;</p>
+</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+    </section>
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">export interface ApiError {
+  /** message used by this API model; */
+  message: string;
+}
+
+/** Message-only API response. */
+export interface MessageResponse extends ApiError {}
+
+/** Shared pagination metadata returned by paginated endpoints. */
+export interface Pagination {
+  /** page used by this API model; */
+  page: number;
+  /** per page used by this API model; */
+  per_page: number;
+  /** total pages used by this API model; */
+  total_pages: number;
+  /** total count used by this API model; */
+  total_count: number;
+}
+
+/** Supported sort directions. */
+export type SortOrder &#x3D; &#x27;asc&#x27; | &#x27;desc&#x27;;
+
+/** Geographic location in GeoJSON Point format; coordinates are [longitude, latitude]. */
+export interface GeoJsonPoint {
+  /** type used by this API model; */
+  type: &#x27;Point&#x27;;
+  /** coordinates used by this API model; */
+  coordinates: [number, number];
+}
+
+// Authentication Models
+
+/** Request body for registering a user. */
+export interface RegisterRequest {
+  /** username used by this API model; */
+  username: string;
+  /** email used by this API model; */
+  email: string;
+  /** password used by this API model; */
+  password: string;
+}
+
+/** Response returned after successful registration. */
+export interface RegisterResponse {
+  /** message used by this API model; */
+  message: string;
+  /** user id used by this API model; */
+  user_id: string;
+  /** role used by this API model; */
+  role: UserRole;
+}
+
+/** Request body for logging in. */
+export interface LoginRequest {
+  /** username used by this API model; */
+  username: string;
+  /** password used by this API model; */
+  password: string;
+}
+
+/** Request body for exchanging a verified Auth0 ID token for an API JWT. */
+export interface Auth0LoginRequest {
+  /** id token used by this API model; */
+  id_token: string;
+}
+
+/** Response returned after successful login. */
+export interface LoginResponse {
+  /** token used by this API model; */
+  token: string;
+  /** username used by this API model; */
+  username: string;
+  /** user id used by this API model; */
+  user_id: string;
+  /** role used by this API model; */
+  role: UserRole;
+  /** email used by this API model; */
+  email?: string;
+}
+
+/** Roles supported by the API. */
+export type UserRole &#x3D; &#x27;user&#x27; | &#x27;admin&#x27;;
+
+// User Models
+
+/** A saved user location, either a favourite or comparison area. */
+export interface SavedLocation {
+  /** id used by this API model; */
+  _id: string;
+  /** country used by this API model; */
+  country: string;
+  /** location name used by this API model; */
+  location_name: string;
+}
+
+/** A user&#x27;s favourite location. */
+export interface FavouriteLocation extends SavedLocation {
+  /** preferred used by this API model; */
+  preferred: boolean;
+}
+
+/** A user&#x27;s saved comparison area. */
+export interface ComparisonArea extends SavedLocation {
+  /** label used by this API model; */
+  label: string;
+}
+
+/** User representation returned by user endpoints. */
+export interface User {
+  /** id used by this API model; */
+  _id: string;
+  /** username used by this API model; */
+  username: string;
+  /** email used by this API model; */
+  email: string;
+  /** role used by this API model; */
+  role: UserRole;
+  /** favourites used by this API model; */
+  favourites?: FavouriteLocation[];
+  /** comparison areas used by this API model; */
+  comparison_areas?: ComparisonArea[];
+}
+
+/** Response returned when retrieving one user. */
+export interface UserResponse {
+  /** user used by this API model; */
+  user: User;
+}
+
+/** Response returned when retrieving all users as an administrator. */
+export interface UsersResponse {
+  /** users used by this API model; */
+  users: User[];
+}
+
+/** Request body for updating a user&#x27;s profile. */
+export interface UpdateUserRequest {
+  /** username used by this API model; */
+  username?: string;
+  /** email used by this API model; */
+  email?: string;
+  /** password used by this API model; */
+  password?: string;
+}
+
+/** Request body for changing a user&#x27;s role. */
+export interface UpdateUserRoleRequest {
+  /** role used by this API model; */
+  role: UserRole;
+}
+
+/** Request body for adding a favourite location. */
+export interface CreateFavouriteRequest {
+  /** country used by this API model; */
+  country: string;
+  /** location name used by this API model; */
+  location_name: string;
+  /** preferred used by this API model; */
+  preferred: boolean;
+}
+
+/** Request body for partially updating a favourite location. */
+export interface UpdateFavouriteRequest {
+  /** country used by this API model; */
+  country?: string;
+  /** location name used by this API model; */
+  location_name?: string;
+  /** preferred used by this API model; */
+  preferred?: boolean;
+}
+
+/** Response containing one favourite location. */
+export interface FavouriteResponse {
+  /** location used by this API model; */
+  location: FavouriteLocation;
+}
+
+/** Response containing a user&#x27;s favourite locations. */
+export interface FavouritesResponse {
+  /** favourites used by this API model; */
+  favourites: FavouriteLocation[];
+}
+
+/** Request body for adding a comparison area. */
+export interface CreateComparisonAreaRequest {
+  /** country used by this API model; */
+  country: string;
+  /** location name used by this API model; */
+  location_name: string;
+  /** label used by this API model; */
+  label: string;
+}
+
+/** Request body for partially updating a comparison area. */
+export interface UpdateComparisonAreaRequest {
+  /** country used by this API model; */
+  country?: string;
+  /** location name used by this API model; */
+  location_name?: string;
+  /** label used by this API model; */
+  label?: string;
+}
+
+/** Response containing a saved comparison area. */
+export interface ComparisonAreaResponse {
+  /** location used by this API model; */
+  location: ComparisonArea;
+}
+
+/** Response containing a user&#x27;s comparison areas. */
+export interface ComparisonAreasResponse {
+  /** comparison areas used by this API model; */
+  comparison_areas: ComparisonArea[];
+}
+
+// Weather Models
+
+/** Reading associated with a weather record. */
+export interface AirQualityReading {
+  /** id used by this API model; */
+  _id: string;
+  /** type used by this API model; */
+  type: &#x27;pollutant&#x27; | &#x27;index&#x27;;
+  /** name used by this API model; */
+  name: string;
+  /** value used by this API model; */
+  value: number;
+}
+
+/** Astronomical event associated with a weather record. */
+export interface AstronomicalEvent {
+  /** id used by this API model; */
+  _id: string;
+  /** event used by this API model; */
+  event: string;
+  /** time used by this API model; */
+  time: string | null;
+  /** occurs used by this API model; */
+  occurs: boolean | null;
+}
+
+/** Review associated with a weather record. */
+export interface WeatherReview {
+  /** id used by this API model; */
+  _id: string;
+  /** username used by this API model; */
+  username: string;
+  /** comment used by this API model; */
+  comment: string;
+  /** rating used by this API model; */
+  rating: number;
+  /** favourite location used by this API model; */
+  favourite_location: boolean;
+}
+
+/** Full weather record returned by list and detail endpoints. */
+export interface WeatherRecord {
+  /** id used by this API model; */
+  _id: string;
+  /** country used by this API model; */
+  country: string;
+  /** location name used by this API model; */
+  location_name: string;
+  /** latitude used by this API model; */
+  latitude: number;
+  /** longitude used by this API model; */
+  longitude: number;
+  /** timezone used by this API model; */
+  timezone: string;
+  /** The API examples return an ISO 8601 timestamp for this field. */
+  last_updated_epoch: string;
+  /** last updated used by this API model; */
+  last_updated: string;
+  /** temperature celsius used by this API model; */
+  temperature_celsius: number;
+  /** temperature fahrenheit used by this API model; */
+  temperature_fahrenheit: number;
+  /** condition text used by this API model; */
+  condition_text: string;
+  /** wind mph used by this API model; */
+  wind_mph: number;
+  /** wind kph used by this API model; */
+  wind_kph: number;
+  /** wind degree used by this API model; */
+  wind_degree: number;
+  /** wind direction used by this API model; */
+  wind_direction: string;
+  /** pressure mb used by this API model; */
+  pressure_mb: number;
+  /** pressure in used by this API model; */
+  pressure_in: number;
+  /** precip mm used by this API model; */
+  precip_mm: number;
+  /** precip in used by this API model; */
+  precip_in: number;
+  /** humidity used by this API model; */
+  humidity: number;
+  /** cloud used by this API model; */
+  cloud: number;
+  /** feels like celsius used by this API model; */
+  feels_like_celsius: number;
+  /** feels like fahrenheit used by this API model; */
+  feels_like_fahrenheit: number;
+  /** visibility km used by this API model; */
+  visibility_km: number;
+  /** visibility miles used by this API model; */
+  visibility_miles: number;
+  /** uv index used by this API model; */
+  uv_index: number;
+  /** gust mph used by this API model; */
+  gust_mph: number;
+  /** gust kph used by this API model; */
+  gust_kph: number;
+  /** moon phase used by this API model; */
+  moon_phase: string;
+  /** moon illumination used by this API model; */
+  moon_illumination: number;
+  /** location used by this API model; */
+  location: GeoJsonPoint;
+  /** distance km used by this API model; */
+  distance_km?: number;
+  /** air quality readings used by this API model; */
+  air_quality_readings?: AirQualityReading[];
+  /** astronomical events used by this API model; */
+  astronomical_events?: AstronomicalEvent[];
+  /** weather reviews used by this API model; */
+  weather_reviews?: WeatherReview[];
+}
+
+/** Query parameters for listing weather records. */
+export interface GetWeatherRecordsParams {
+  /** page used by this API model; */
+  page?: number;
+  /** per page used by this API model; */
+  per_page?: number;
+  /** country used by this API model; */
+  country?: string;
+  /** location name used by this API model; */
+  location_name?: string;
+  /** date from used by this API model; */
+  date_from?: string;
+  /** date to used by this API model; */
+  date_to?: string;
+  /** min temp celsius used by this API model; */
+  min_temp_celsius?: number;
+  /** max temp celsius used by this API model; */
+  max_temp_celsius?: number;
+  /** min temp fahrenheit used by this API model; */
+  min_temp_fahrenheit?: number;
+  /** max temp fahrenheit used by this API model; */
+  max_temp_fahrenheit?: number;
+  /** sort by used by this API model; */
+  sort_by?: string;
+  /** order used by this API model; */
+  order?: SortOrder;
+}
+
+/** Paginated weather records response. */
+export interface WeatherRecordsResponse extends Pagination {
+  /** data used by this API model; */
+  data: WeatherRecord[];
+}
+
+/** Query parameters for searching weather records. */
+export interface SearchWeatherParams {
+  /** page used by this API model; */
+  page?: number;
+  /** per page used by this API model; */
+  per_page?: number;
+  /** countries used by this API model; */
+  countries?: string;
+  /** condition text used by this API model; */
+  condition_text?: string;
+  /** sort by used by this API model; */
+  sort_by?: WeatherSortField;
+  /** order used by this API model; */
+  order?: SortOrder;
+}
+
+/** Fields accepted by the weather search sort_by query parameter. */
+export type WeatherSortField &#x3D;
+  | &#x27;date&#x27;
+  | &#x27;last_updated&#x27;
+  | &#x27;country&#x27;
+  | &#x27;location_name&#x27;
+  | &#x27;temperature_celsius&#x27;
+  | &#x27;temperature_fahrenheit&#x27;;
+
+/** Query parameters for finding weather records near a coordinate. */
+export interface NearbyWeatherParams {
+  /** latitude used by this API model; */
+  latitude: number;
+  /** longitude used by this API model; */
+  longitude: number;
+  /** max distance km used by this API model; */
+  max_distance_km: number;
+}
+
+/** Response returned by the nearby weather endpoint. */
+export interface NearbyWeatherResponse {
+  /** weather records used by this API model; */
+  weather_records: Array&lt;WeatherRecord &amp;   /** distance km used by this API model; */
+{ distance_km: number }&gt;;
+}
+
+/** Response returned when retrieving one weather record. */
+export interface WeatherResponse {
+  /** weather used by this API model; */
+  weather: WeatherRecord;
+}
+
+/** Response containing all air-quality readings for a weather record. */
+export interface AirQualityReadingsResponse {
+  /** air quality readings used by this API model; */
+  air_quality_readings: AirQualityReading[];
+}
+
+/** Response containing one air-quality reading. */
+export interface AirQualityReadingResponse {
+  /** air quality reading used by this API model; */
+  air_quality_reading: AirQualityReading;
+}
+
+/** Request body for creating an air-quality reading. */
+export interface CreateAirQualityReadingRequest {
+  /** type used by this API model; */
+  type: &#x27;pollutant&#x27; | &#x27;index&#x27;;
+  /** name used by this API model; */
+  name: string;
+  /** value used by this API model; */
+  value: number;
+}
+
+/** Request body for partially updating an air-quality reading. */
+export interface UpdateAirQualityReadingRequest {
+  /** type used by this API model; */
+  type?: &#x27;pollutant&#x27; | &#x27;index&#x27;;
+  /** name used by this API model; */
+  name?: string;
+  /** value used by this API model; */
+  value?: number;
+}
+
+/** Response containing all astronomical events for a weather record. */
+export interface AstronomicalEventsResponse {
+  /** astronomical events used by this API model; */
+  astronomical_events: AstronomicalEvent[];
+}
+
+/** Response containing one astronomical event. */
+export interface AstronomicalEventResponse {
+  /** astronomical event used by this API model; */
+  astronomical_event: AstronomicalEvent;
+}
+
+/** Request body for creating an astronomical event. */
+export interface CreateAstronomicalEventRequest {
+  /** event used by this API model; */
+  event: string;
+  /** time used by this API model; */
+  time: string | null;
+}
+
+/** Request body for partially updating an astronomical event. */
+export interface UpdateAstronomicalEventRequest {
+  /** event used by this API model; */
+  event?: string;
+  /** time used by this API model; */
+  time?: string | null;
+}
+
+// Review Models
+
+/** Query parameters for filtering weather reviews. */
+export interface GetWeatherReviewsParams {
+  /** min rating used by this API model; */
+  min_rating?: number;
+  /** max rating used by this API model; */
+  max_rating?: number;
+  /** username used by this API model; */
+  username?: string;
+  /** favourite location used by this API model; */
+  favourite_location?: boolean;
+}
+
+/** Response containing weather reviews. */
+export interface WeatherReviewsResponse {
+  /** weather reviews used by this API model; */
+  weather_reviews: WeatherReview[];
+}
+
+/** Request body for adding a review to a weather record. */
+export interface CreateWeatherReviewRequest {
+  /** comment used by this API model; */
+  comment: string;
+  /** rating used by this API model; */
+  rating: number;
+  /** favourite location used by this API model; */
+  favourite_location?: boolean;
+}
+
+/** Request body for partially updating a review. */
+export interface UpdateWeatherReviewRequest {
+  /** comment used by this API model; */
+  comment?: string;
+  /** rating used by this API model; */
+  rating?: number;
+  /** favourite location used by this API model; */
+  favourite_location?: boolean;
+}
+
+/** Response containing a newly created weather review. */
+export interface WeatherReviewResponse {
+  /** weather review used by this API model; */
+  weather_review: WeatherReview;
+}
+
+// Analytics Models
+
+/** Summary statistics for one country. */
+export interface CountrySummary {
+  /** country used by this API model; */
+  country: string;
+  /** avg temperature used by this API model; */
+  avg_temperature: number;
+  /** min temperature used by this API model; */
+  min_temperature: number;
+  /** max temperature used by this API model; */
+  max_temperature: number;
+  /** avg humidity used by this API model; */
+  avg_humidity: number;
+  /** avg wind speed used by this API model; */
+  avg_wind_speed: number;
+  /** distinct locations used by this API model; */
+  distinct_locations: number;
+}
+
+/** Query parameters for country-specific analytics. */
+export interface CountryQueryParams {
+  /** country used by this API model; */
+  country: string;
+}
+
+/** One country in the weather comparison response. */
+export interface CountryComparison {
+  /** country used by this API model; */
+  country: string;
+  /** avg temperature used by this API model; */
+  avg_temperature: number;
+  /** min temperature used by this API model; */
+  min_temperature: number;
+  /** max temperature used by this API model; */
+  max_temperature: number;
+  /** avg humidity used by this API model; */
+  avg_humidity: number;
+  /** avg wind speed used by this API model; */
+  avg_wind_speed: number;
+  /** total precipitation mm used by this API model; */
+  total_precipitation_mm: number;
+  /** avg uv index used by this API model; */
+  avg_uv_index: number;
+  /** records used by this API model; */
+  records: number;
+}
+
+/** Response comparing saved countries for the authenticated user. */
+export interface CountryComparisonResponse {
+  /** requested used by this API model; */
+  requested: string[];
+  /** countries used by this API model; */
+  countries: CountryComparison[];
+}
+
+/** One month&#x27;s weather summary. */
+export interface MonthlyWeatherTrend {
+  /** year used by this API model; */
+  year: number;
+  /** month used by this API model; */
+  month: number;
+  /** avg temperature used by this API model; */
+  avg_temperature: number;
+  /** total precipitation mm used by this API model; */
+  total_precipitation_mm: number;
+  /** avg humidity used by this API model; */
+  avg_humidity: number;
+}
+
+/** Response containing a country&#x27;s monthly weather trend. */
+export interface MonthlyWeatherTrendResponse {
+  /** monthly trend used by this API model; */
+  monthly_trend: MonthlyWeatherTrend[];
+}
+
+/** Compact record used in extreme-weather rankings. */
+export interface ExtremeWeatherRecord {
+  /** country used by this API model; */
+  country: string;
+  /** location name used by this API model; */
+  location_name: string;
+  /** last updated used by this API model; */
+  last_updated: string;
+  /** temperature celsius used by this API model; */
+  temperature_celsius: number;
+  /** wind kph used by this API model; */
+  wind_kph: number;
+  /** uv index used by this API model; */
+  uv_index: number;
+  /** condition text used by this API model; */
+  condition_text: string;
+}
+
+/** Response containing top records by extreme weather category. */
+export interface ExtremeWeatherResponse {
+  /** hottest used by this API model; */
+  hottest: ExtremeWeatherRecord[];
+  /** coldest used by this API model; */
+  coldest: ExtremeWeatherRecord[];
+  /** windiest used by this API model; */
+  windiest: ExtremeWeatherRecord[];
+  /** highest uv used by this API model; */
+  highest_uv: ExtremeWeatherRecord[];
+  /** limit used by this API model; */
+  limit: number;
+}
+
+/** Query parameters for extreme-weather rankings. */
+export interface ExtremeWeatherParams {
+  /** limit used by this API model; */
+  limit?: number;
+}
+
+/** Country&#x27;s air-quality index ranking entry. */
+export interface AirQualityRankingEntry {
+  /** rank used by this API model; */
+  rank: number;
+  /** country used by this API model; */
+  country: string;
+  /** avg aqi used by this API model; */
+  avg_aqi: number;
+  /** readings used by this API model; */
+  readings: number;
+}
+
+/** Response containing countries ranked by average air-quality index. */
+export interface AirQualityRankingResponse {
+  /** index used by this API model; */
+  index: string;
+  /** order used by this API model; */
+  order: SortOrder;
+  /** ranking used by this API model; */
+  ranking: AirQualityRankingEntry[];
+}
+
+/** Air-quality ranking query parameters. */
+export interface AirQualityRankingParams {
+  /** index used by this API model; */
+  index?: string;
+  /** order used by this API model; */
+  order?: SortOrder;
+}
+
+/** Average pollutant measurement for a country. */
+export interface PollutantAverage {
+  /** pollutant used by this API model; */
+  pollutant: string;
+  /** avg value used by this API model; */
+  avg_value: number;
+  /** readings used by this API model; */
+  readings: number;
+}
+
+/** Response containing pollutant averages. */
+export interface PollutantAveragesResponse {
+  /** pollutants used by this API model; */
+  pollutants: PollutantAverage[];
+}
+
+/** Location-level weather review statistics. */
+export interface LocationReviewStats {
+  /** location name used by this API model; */
+  location_name: string;
+  /** country used by this API model; */
+  country: string;
+  /** avg rating used by this API model; */
+  avg_rating: number;
+  /** total reviews used by this API model; */
+  total_reviews: number;
+  /** favourite percentage used by this API model; */
+  favourite_percentage: number;
+}
+
+/** Response containing review statistics by location. */
+export interface ReviewStatsResponse {
+  /** min reviews used by this API model; */
+  min_reviews: number;
+  /** count used by this API model; */
+  count: number;
+  /** locations used by this API model; */
+  locations: LocationReviewStats[];
+}
+
+/** Query parameters for weather review statistics. */
+export interface ReviewStatsParams {
+  /** min reviews used by this API model; */
+  min_reviews?: number;
+}
+
+/** Distribution count for a moon phase. */
+export interface MoonPhaseCount {
+  /** moon phase used by this API model; */
+  moon_phase: string;
+  /** count used by this API model; */
+  count: number;
+  /** avg illumination used by this API model; */
+  avg_illumination: number;
+}
+
+/** Counts of astronomical events grouped by whether they occur. */
+export interface AstronomicalEventOccurrenceCounts {
+  /** true used by this API model; */
+  true: number;
+  /** false used by this API model; */
+  false: number;
+  /** null used by this API model; */
+  null: number;
+}
+
+/** Response containing moon phase distribution data. */
+export interface MoonPhaseDistributionResponse {
+  /** phase distribution used by this API model; */
+  phase_distribution: MoonPhaseCount[];
+  /** avg moon illumination used by this API model; */
+  avg_moon_illumination: number;
+  /** astronomical event occurs used by this API model; */
+  astronomical_event_occurs: AstronomicalEventOccurrenceCounts;
+}
+
+/** One period&#x27;s daylight statistics. */
+export interface DaylightHoursEntry {
+  /** year used by this API model; */
+  year: number;
+  /** month used by this API model; */
+  month?: number;
+  /** country used by this API model; */
+  country?: string;
+  /** avg daylight hours used by this API model; */
+  avg_daylight_hours: number;
+  /** min daylight hours used by this API model; */
+  min_daylight_hours: number;
+  /** max daylight hours used by this API model; */
+  max_daylight_hours: number;
+  /** records used by this API model; */
+  records: number;
+  /** wrapped records used by this API model; */
+  wrapped_records: number;
+}
+
+/** Response containing daylight-hour statistics. */
+export interface DaylightHoursResponse {
+  /** group by used by this API model; */
+  group_by: &#x27;country&#x27; | &#x27;month&#x27;;
+  /** exclude anomalies used by this API model; */
+  exclude_anomalies: boolean;
+  /** daylight hours used by this API model; */
+  daylight_hours: DaylightHoursEntry[];
+}
+
+/** Query parameters for daylight-hour statistics. */
+export interface DaylightHoursParams {
+  /** group by used by this API model; */
+  group_by?: &#x27;country&#x27; | &#x27;month&#x27;;
+}
+
+/** Response containing paginated daylight-anomaly weather records. */
+export interface DaylightAnomaliesResponse extends Pagination {
+  /** data used by this API model; */
+  data: WeatherRecord[];
+}
+
+/** Query parameters for paginated daylight anomalies. */
+export interface DaylightAnomaliesParams {
+  /** page used by this API model; */
+  page?: number;
+  /** per page used by this API model; */
+  per_page?: number;
+}
+
+/** Latest weather summary for a saved favourite. */
+export interface FavouriteWeatherRecord {
+  /** country used by this API model; */
+  country: string;
+  /** location name used by this API model; */
+  location_name: string;
+  /** last updated used by this API model; */
+  last_updated: string;
+  /** temperature celsius used by this API model; */
+  temperature_celsius: number;
+  /** condition text used by this API model; */
+  condition_text: string;
+  /** humidity used by this API model; */
+  humidity: number;
+  /** wind kph used by this API model; */
+  wind_kph: number;
+  /** precip mm used by this API model; */
+  precip_mm: number;
+  /** uv index used by this API model; */
+  uv_index: number;
+}
+
+/** Response containing latest weather for the user&#x27;s favourites. */
+export interface FavouritesWeatherResponse {
+  /** count used by this API model; */
+  count: number;
+  /** weather records used by this API model; */
+  weather_records: FavouriteWeatherRecord[];
+}</code></pre>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'interface';
+            var COMPODOC_CURRENT_PAGE_URL = 'CountryQueryParams.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var updateDarkModeSwitchOffset = function () {
+                    var content = document.querySelector('.content');
+                    var scrollbarWidth = 0;
+
+                    if (content) {
+                         scrollbarWidth = Math.max(0, content.offsetWidth - content.clientWidth);
+                    }
+
+                    document.documentElement.style.setProperty(
+                         '--content-scrollbar-width',
+                         scrollbarWidth + 'px'
+                    );
+               };
+
+               updateDarkModeSwitchOffset();
+               requestAnimationFrame(updateDarkModeSwitchOffset);
+               window.addEventListener('resize', updateDarkModeSwitchOffset);
+
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

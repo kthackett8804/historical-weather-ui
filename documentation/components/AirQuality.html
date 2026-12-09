@@ -1,0 +1,3600 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>historical-weather-ui documentation</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">historical-weather-ui documentation</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search">
+    <input type="text" placeholder="Type to search">
+    <button type="button"
+        class="search-input-clear"
+        aria-label="Clear search"
+        data-search-input-clear>&times;</button>
+</div>
+            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  AirQuality</li>
+</ol>
+
+<div class="io-file io-file-path" data-compodoc="entity-file-path">
+    <span class="icon ion-ios-document" aria-hidden="true"></span>
+    <code>src/app/pages/air-quality/air-quality.ts</code>
+</div>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#api" class="nav-link"
+                role="tab" id="api-tab" data-bs-toggle="tab" data-link="api">API</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#styleData" class="nav-link"
+                role="tab" id="styleData-tab" data-bs-toggle="tab" data-link="style">Styles</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+    <p class="comment">
+        <h3>Description</h3>
+    </p>
+    <p class="comment">
+        <p>Angular class that implements air Quality behavior.</p>
+
+    </p>
+
+
+    <p class="comment">
+        <h3>Implements</h3>
+    </p>
+    <p class="comment">
+                    <code><a href="https://angular.dev/api/core/OnInit" target="_blank" >OnInit</a></code>
+    </p>
+
+    <p class="comment">
+        <h3>Example</h3>
+    </p>
+    <div class="io-description">
+    </div>
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+            <tr>
+                <td class="col-md-3">changeDetection</td>
+                <td class="col-md-9"><code>ChangeDetectionStrategy.OnPush</code></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-air-quality</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                        <div>        <code><a href="../directives/AdminOnlyDirective.html" target="_self" >AdminOnlyDirective</a></code>
+</div>
+                        <div>        <code><a href="https://angular.dev/api/forms/FormsModule" target="_blank" >FormsModule</a></code>
+</div>
+                        <div>        <code><a href="https://angular.dev/api/router/RouterLink" target="_blank" >RouterLink</a></code>
+</div>
+                </td>
+            </tr>
+
+
+            <tr>
+                <td class="col-md-3">styles</td>
+                <td class="col-md-9"><code>
+    :host {
+      display: block;
+    }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      color: #1d4ed8;
+    }
+
+    .back:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .page-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+    }
+
+    .notice {
+      margin: 0 0 1rem;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid #2563eb;
+      background: #eef4ff;
+    }
+
+    .panel {
+      margin-bottom: 1.25rem;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      background: #f8fafd;
+    }
+
+    .panel h2 {
+      margin-top: 0;
+    }
+
+    ul {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      padding: 0.75rem 1rem;
+      border: 1px solid #d7e0ed;
+      background: white;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      padding: 0.125rem 0.5rem;
+      border-radius: 999px;
+      background: #e6edf7;
+      color: #1e3a5f;
+      font-size: 0.8125rem;
+    }
+
+    .value {
+      color: #455468;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e6edf7;
+    }
+
+    .details dt {
+      color: #455468;
+      font-size: 0.8125rem;
+    }
+
+    .details dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.25rem;
+      flex: 1 1 10rem;
+      max-width: 16rem;
+    }
+
+    .field-error {
+      flex-basis: 100%;
+      margin: 0;
+    }
+
+    input,
+    select,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .primary {
+      border: 1px solid #1d4ed8;
+      background: #2563eb;
+      color: white;
+    }
+
+    .danger {
+      border: 1px solid #b91c1c;
+      background: white;
+      color: #b91c1c;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">template</td>
+                <td class="col-md-9"><pre class="line-numbers"><code class="language-html">&lt;section aria-labelledby&#x3D;&quot;air-quality-title&quot;&gt;
+  @if (weatherId) {
+    &lt;a class&#x3D;&quot;back&quot; [routerLink]&#x3D;&quot;[&#x27;/weather&#x27;, weatherId]&quot;&gt;← Back to weather record&lt;/a&gt;
+  }
+
+  &lt;header class&#x3D;&quot;page-heading&quot;&gt;
+    &lt;h1 id&#x3D;&quot;air-quality-title&quot;&gt;Air Quality&lt;/h1&gt;
+
+    @if (weatherId) {
+      &lt;button
+        type&#x3D;&quot;button&quot;
+        class&#x3D;&quot;primary&quot;
+        [attr.aria-expanded]&#x3D;&quot;showAddForm()&quot;
+        aria-controls&#x3D;&quot;add-reading-panel&quot;
+        (click)&#x3D;&quot;toggleAddForm()&quot;
+      &gt;
+        {{ showAddForm() ? &#x27;Close&#x27; : &#x27;Add reading&#x27; }}
+      &lt;/button&gt;
+    }
+  &lt;/header&gt;
+
+  @if (feedback()) {
+    &lt;p class&#x3D;&quot;notice&quot; role&#x3D;&quot;status&quot; aria-live&#x3D;&quot;polite&quot;&gt;{{ feedback() }}&lt;/p&gt;
+  }
+
+  @if (weatherId &amp;&amp; showAddForm()) {
+    &lt;section id&#x3D;&quot;add-reading-panel&quot; class&#x3D;&quot;panel&quot; aria-labelledby&#x3D;&quot;reading-form-title&quot;&gt;
+      &lt;h2 id&#x3D;&quot;reading-form-title&quot;&gt;Add an air-quality reading&lt;/h2&gt;
+
+      &lt;form class&#x3D;&quot;inline-form&quot; (ngSubmit)&#x3D;&quot;submitReading()&quot;&gt;
+        &lt;div class&#x3D;&quot;field&quot;&gt;
+          &lt;label for&#x3D;&quot;reading-type&quot;&gt;Reading type&lt;/label&gt;
+          &lt;select
+            id&#x3D;&quot;reading-type&quot;
+            name&#x3D;&quot;type&quot;
+            [ngModel]&#x3D;&quot;type&quot;
+            (change)&#x3D;&quot;onTypeChange($event)&quot;
+            required
+          &gt;
+            &lt;option value&#x3D;&quot;&quot;&gt;Select a type&lt;/option&gt;
+            &lt;option value&#x3D;&quot;pollutant&quot;&gt;Pollutant&lt;/option&gt;
+            &lt;option value&#x3D;&quot;index&quot;&gt;Index&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+
+        &lt;div class&#x3D;&quot;field&quot;&gt;
+          &lt;label for&#x3D;&quot;reading-name&quot;&gt;Name&lt;/label&gt;
+          &lt;input
+            id&#x3D;&quot;reading-name&quot;
+            name&#x3D;&quot;name&quot;
+            type&#x3D;&quot;text&quot;
+            maxlength&#x3D;&quot;100&quot;
+            [ngModel]&#x3D;&quot;name&quot;
+            (input)&#x3D;&quot;onNameInput($event)&quot;
+            required
+          /&gt;
+        &lt;/div&gt;
+
+        &lt;div class&#x3D;&quot;field&quot;&gt;
+          &lt;label for&#x3D;&quot;reading-value&quot;&gt;Value&lt;/label&gt;
+          &lt;input
+            id&#x3D;&quot;reading-value&quot;
+            name&#x3D;&quot;value&quot;
+            type&#x3D;&quot;number&quot;
+            min&#x3D;&quot;0&quot;
+            step&#x3D;&quot;any&quot;
+            [ngModel]&#x3D;&quot;value&quot;
+            (input)&#x3D;&quot;onValueInput($event)&quot;
+            required
+          /&gt;
+        &lt;/div&gt;
+
+        &lt;button type&#x3D;&quot;submit&quot; class&#x3D;&quot;primary&quot; [disabled]&#x3D;&quot;saving()&quot;&gt;
+          {{ saving() ? &#x27;Saving...&#x27; : &#x27;Save Reading&#x27; }}
+        &lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+  }
+
+  @if (readingDetailsLoading()) {
+    &lt;p role&#x3D;&quot;status&quot;&gt;Loading reading details...&lt;/p&gt;
+  }
+
+  @if (readingDetailsError()) {
+    &lt;p role&#x3D;&quot;alert&quot;&gt;{{ readingDetailsError() }}&lt;/p&gt;
+  }
+
+  @if (loading()) {
+    &lt;p role&#x3D;&quot;status&quot;&gt;Loading air-quality readings...&lt;/p&gt;
+  } @else if (error()) {
+    &lt;p role&#x3D;&quot;alert&quot;&gt;{{ error() }}&lt;/p&gt;
+  } @else if (readings().length) {
+    &lt;ul aria-label&#x3D;&quot;Air-quality readings&quot;&gt;
+      @for (reading of readings(); track reading._id) {
+        &lt;li&gt;
+          @if (editingReadingId() &#x3D;&#x3D;&#x3D; reading._id) {
+            &lt;form class&#x3D;&quot;inline-form&quot; (ngSubmit)&#x3D;&quot;updateReading()&quot;&gt;
+              &lt;div class&#x3D;&quot;field&quot;&gt;
+                &lt;label for&#x3D;&quot;edit-type&quot;&gt;Reading type&lt;/label&gt;
+                &lt;select id&#x3D;&quot;edit-type&quot; name&#x3D;&quot;editType&quot; [(ngModel)]&#x3D;&quot;editType&quot; required&gt;
+                  &lt;option value&#x3D;&quot;pollutant&quot;&gt;Pollutant&lt;/option&gt;
+                  &lt;option value&#x3D;&quot;index&quot;&gt;Index&lt;/option&gt;
+                &lt;/select&gt;
+              &lt;/div&gt;
+
+              &lt;div class&#x3D;&quot;field&quot;&gt;
+                &lt;label for&#x3D;&quot;edit-name&quot;&gt;Name&lt;/label&gt;
+                &lt;input
+                  id&#x3D;&quot;edit-name&quot;
+                  name&#x3D;&quot;editName&quot;
+                  type&#x3D;&quot;text&quot;
+                  [(ngModel)]&#x3D;&quot;editName&quot;
+                  required
+                  maxlength&#x3D;&quot;100&quot;
+                /&gt;
+              &lt;/div&gt;
+
+              &lt;div class&#x3D;&quot;field&quot;&gt;
+                &lt;label for&#x3D;&quot;edit-value&quot;&gt;Value&lt;/label&gt;
+                &lt;input
+                  id&#x3D;&quot;edit-value&quot;
+                  name&#x3D;&quot;editValue&quot;
+                  type&#x3D;&quot;number&quot;
+                  min&#x3D;&quot;0&quot;
+                  step&#x3D;&quot;any&quot;
+                  [(ngModel)]&#x3D;&quot;editValue&quot;
+                  required
+                /&gt;
+              &lt;/div&gt;
+
+              &lt;div class&#x3D;&quot;buttons&quot;&gt;
+                &lt;button type&#x3D;&quot;submit&quot; class&#x3D;&quot;primary&quot; [disabled]&#x3D;&quot;updating()&quot;&gt;
+                  {{ updating() ? &#x27;Saving...&#x27; : &#x27;Save Changes&#x27; }}
+                &lt;/button&gt;
+                &lt;button type&#x3D;&quot;button&quot; (click)&#x3D;&quot;cancelEdit()&quot;&gt;Cancel&lt;/button&gt;
+              &lt;/div&gt;
+
+              @if (editFeedback()) {
+                &lt;p class&#x3D;&quot;field-error&quot; role&#x3D;&quot;alert&quot;&gt;{{ editFeedback() }}&lt;/p&gt;
+              }
+            &lt;/form&gt;
+          } @else {
+            &lt;div class&#x3D;&quot;row&quot;&gt;
+              &lt;div class&#x3D;&quot;summary&quot;&gt;
+                &lt;strong&gt;{{ reading.name }}&lt;/strong&gt;
+                &lt;span class&#x3D;&quot;badge&quot;&gt;{{ reading.type }}&lt;/span&gt;
+                &lt;span class&#x3D;&quot;value&quot;&gt;{{ reading.value }}&lt;/span&gt;
+              &lt;/div&gt;
+
+              &lt;div class&#x3D;&quot;buttons&quot;&gt;
+                &lt;button
+                  type&#x3D;&quot;button&quot;
+                  (click)&#x3D;&quot;
+                    selectedReading()?._id &#x3D;&#x3D;&#x3D; reading._id
+                      ? closeDetails()
+                      : viewReading(reading._id)
+                  &quot;
+                  [disabled]&#x3D;&quot;loadingReadingId() &#x3D;&#x3D;&#x3D; reading._id&quot;
+                &gt;
+                  {{
+                    loadingReadingId() &#x3D;&#x3D;&#x3D; reading._id
+                      ? &#x27;Loading...&#x27;
+                      : selectedReading()?._id &#x3D;&#x3D;&#x3D; reading._id
+                        ? &#x27;Hide details&#x27;
+                        : &#x27;View details&#x27;
+                  }}
+                &lt;/button&gt;
+
+                &lt;button
+                  type&#x3D;&quot;button&quot;
+                  (click)&#x3D;&quot;startEdit(reading)&quot;
+                  [disabled]&#x3D;&quot;updating() || deletingReadingId() &#x3D;&#x3D;&#x3D; reading._id&quot;
+                &gt;
+                  Edit
+                &lt;/button&gt;
+
+                &lt;ng-container *appAdminOnly&gt;
+                  &lt;button
+                    type&#x3D;&quot;button&quot;
+                    class&#x3D;&quot;danger&quot;
+                    (click)&#x3D;&quot;deleteReading(reading)&quot;
+                    [disabled]&#x3D;&quot;deletingReadingId() &#x3D;&#x3D;&#x3D; reading._id || updating()&quot;
+                  &gt;
+                    {{ deletingReadingId() &#x3D;&#x3D;&#x3D; reading._id ? &#x27;Deleting...&#x27; : &#x27;Delete&#x27; }}
+                  &lt;/button&gt;
+                &lt;/ng-container&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+
+            @if (selectedReading(); as selected) {
+              @if (selected._id &#x3D;&#x3D;&#x3D; reading._id) {
+                &lt;dl class&#x3D;&quot;details&quot; aria-label&#x3D;&quot;Air-quality reading details&quot;&gt;
+                  &lt;div&gt;&lt;dt&gt;ID&lt;/dt&gt;&lt;dd&gt;{{ selected._id }}&lt;/dd&gt;&lt;/div&gt;
+                  &lt;div&gt;&lt;dt&gt;Name&lt;/dt&gt;&lt;dd&gt;{{ selected.name }}&lt;/dd&gt;&lt;/div&gt;
+                  &lt;div&gt;&lt;dt&gt;Type&lt;/dt&gt;&lt;dd&gt;{{ selected.type }}&lt;/dd&gt;&lt;/div&gt;
+                  &lt;div&gt;&lt;dt&gt;Value&lt;/dt&gt;&lt;dd&gt;{{ selected.value }}&lt;/dd&gt;&lt;/div&gt;
+                &lt;/dl&gt;
+              }
+            }
+          }
+        &lt;/li&gt;
+      }
+    &lt;/ul&gt;
+  } @else {
+    &lt;p role&#x3D;&quot;status&quot;&gt;No air-quality readings are available for this weather record.&lt;/p&gt;
+  }
+&lt;/section&gt;
+</code></pre></td>
+            </tr>
+
+
+
+
+
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+        <section data-compodoc="block-relationships">
+            <h3>Relationships</h3>
+
+            <div class="row pt-3">
+                <div class="col-sm-6">
+                    <h4>Used by</h4>
+                        <p class="comment"><i>No results matching.</i></p>
+                </div>
+
+                <div class="col-sm-6">
+                    <h4>Depends on</h4>
+                        <ul class="list-unstyled relationships-list">
+                                <li>
+                                            <code><a href="../directives/AdminOnlyDirective.html" target="_self" >AdminOnlyDirective</a></code>
+                                </li>
+                                <li>
+                                            <code><a href="https://angular.dev/api/forms/FormsModule" target="_blank" >FormsModule</a></code>
+                                </li>
+                                <li>
+                                            <code><a href="https://angular.dev/api/router/RouterLink" target="_blank" >RouterLink</a></code>
+                                </li>
+                                <li>
+                                            <code><a href="https://angular.dev/api/core/OnInit" target="_blank" >OnInit</a></code>
+                                </li>
+                        </ul>
+                </div>
+            </div>
+        </section>
+</div>
+
+    <div class="tab-pane fade " id="api">    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Private</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#api" >api</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#deletingReadingId" >deletingReadingId</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#editFeedback" >editFeedback</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#editingReadingId" >editingReadingId</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#editName" >editName</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#editType" >editType</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#editValue" >editValue</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#error" >error</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#feedback" >feedback</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#loading" >loading</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#loadingReadingId" >loadingReadingId</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#name" >name</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#readingDetailsError" >readingDetailsError</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#readingDetailsLoading" >readingDetailsLoading</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#readings" >readings</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#saving" >saving</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#selectedReading" >selectedReading</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#showAddForm" >showAddForm</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#type" >type</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#updating" >updating</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#value" >value</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                    <span class="modifier">Protected</span>
+                                    <span class="modifier">Readonly</span>
+                                <a href="#weatherId" >weatherId</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#cancelEdit" >cancelEdit</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#closeDetails" >closeDetails</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#deleteReading" >deleteReading</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Private</span>
+                                <a href="#errorMessage" >errorMessage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Private</span>
+                                <a href="#loadReadings" >loadReadings</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#ngOnInit" >ngOnInit</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#onNameInput" >onNameInput</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#onTypeChange" >onTypeChange</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#onValueInput" >onValueInput</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#startEdit" >startEdit</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#submitReading" >submitReading</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#toggleAddForm" >toggleAddForm</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#updateReading" >updateReading</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Protected</span>
+                                <a href="#viewReading" >viewReading</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+
+
+
+
+</section>
+
+
+
+
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="cancelEdit"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>cancelEdit</b></span>
+                        <a href="#cancelEdit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>cancelEdit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="536"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:536</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles cancel edit data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="closeDetails"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>closeDetails</b></span>
+                        <a href="#closeDetails"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>closeDetails()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="514"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:514</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles close details data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="deleteReading"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>deleteReading</b></span>
+                        <a href="#deleteReading"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>deleteReading(reading: <a href="../interfaces/AirQualityReading.html" target="_self">AirQualityReading</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="626"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:626</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Deletes delete reading data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>reading</td>
+                                            <td>
+                                                            <code><a href="../interfaces/AirQualityReading.html" target="_self" >AirQualityReading</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The reading value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="errorMessage"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>errorMessage</b></span>
+                        <a href="#errorMessage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>errorMessage(error: unknown, fallback: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="739"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:739</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Runs error message data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>error</td>
+                                            <td>
+                                                        <code>unknown</code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The error value.</p>
+
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                                <td>fallback</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The fallback value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                <p>The result of the operation.</p>
+
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loadReadings"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>loadReadings</b></span>
+                        <a href="#loadReadings"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>loadReadings()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="466"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:466</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Retrieves load readings data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ngOnInit"></a>
+                    <span class="name">
+                        <span ><b>ngOnInit</b></span>
+                        <a href="#ngOnInit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>ngOnInit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="445"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:445</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Runs ng on init data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onNameInput"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>onNameInput</b></span>
+                        <a href="#onNameInput"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>onNameInput(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="673"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:673</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles on name input data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onTypeChange"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>onTypeChange</b></span>
+                        <a href="#onTypeChange"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>onTypeChange(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="663"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:663</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles on type change data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="onValueInput"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>onValueInput</b></span>
+                        <a href="#onValueInput"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>onValueInput(event: <a href="https://angular.dev/api/router/Event" target="_blank">Event</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="681"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:681</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles on value input data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>event</td>
+                                            <td>
+                                                            <code><a href="https://angular.dev/api/router/Event" target="_blank" >Event</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The UI event containing the updated value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="startEdit"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>startEdit</b></span>
+                        <a href="#startEdit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>startEdit(reading: <a href="../interfaces/AirQualityReading.html" target="_self">AirQualityReading</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="524"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:524</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles start edit data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>reading</td>
+                                            <td>
+                                                            <code><a href="../interfaces/AirQualityReading.html" target="_self" >AirQualityReading</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The reading value.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="submitReading"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>submitReading</b></span>
+                        <a href="#submitReading"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>submitReading()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="689"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:689</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Creates submit reading data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="toggleAddForm"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>toggleAddForm</b></span>
+                        <a href="#toggleAddForm"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>toggleAddForm()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="457"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:457</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Updates toggle add form data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="updateReading"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>updateReading</b></span>
+                        <a href="#updateReading"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>updateReading()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="548"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:548</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Updates update reading data or state.</p>
+</div>
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="viewReading"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>viewReading</b></span>
+                        <a href="#viewReading"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>viewReading(readingId: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="489"
+                                    class="link-to-prism">src/app/pages/air-quality/air-quality.ts:489</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+                        <div class="io-description"><p>Handles view reading data or state.</p>
+</div>
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                                <td>Description</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>readingId</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                            <td>
+                                                    <p>The air-quality reading identifier.</p>
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="api"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>api</b></span>
+                        <a href="#api"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>inject(ApiService)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="390" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:390</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>api used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="deletingReadingId"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>deletingReadingId</b></span>
+                        <a href="#deletingReadingId"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;string | null&gt;(null)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="412" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:412</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>deleting Reading Id used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="editFeedback"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>editFeedback</b></span>
+                        <a href="#editFeedback"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="440" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:440</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>edit Feedback used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="editingReadingId"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>editingReadingId</b></span>
+                        <a href="#editingReadingId"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;string | null&gt;(null)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="432" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:432</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>editing Reading Id used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="editName"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>editName</b></span>
+                        <a href="#editName"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="436" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:436</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>edit Name used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="editType"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>editType</b></span>
+                        <a href="#editType"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>&quot;pollutant&quot; | &quot;index&quot;</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;pollutant&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="434" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:434</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>edit Type used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="editValue"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>editValue</b></span>
+                        <a href="#editValue"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="438" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:438</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>edit Value used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="error"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>error</b></span>
+                        <a href="#error"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="420" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:420</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>error used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="feedback"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>feedback</b></span>
+                        <a href="#feedback"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="429" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:429</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>feedback used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loading"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>loading</b></span>
+                        <a href="#loading"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="401" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:401</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>loading used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loadingReadingId"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>loadingReadingId</b></span>
+                        <a href="#loadingReadingId"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;string | null&gt;(null)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="410" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:410</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>loading Reading Id used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="name"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>name</b></span>
+                        <a href="#name"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="425" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:425</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>name used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="readingDetailsError"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>readingDetailsError</b></span>
+                        <a href="#readingDetailsError"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="417" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:417</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>reading Details Error used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="readingDetailsLoading"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>readingDetailsLoading</b></span>
+                        <a href="#readingDetailsLoading"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="415" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:415</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>reading Details Loading used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="readings"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>readings</b></span>
+                        <a href="#readings"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;AirQualityReading[]&gt;([])</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="396" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:396</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>readings used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="saving"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>saving</b></span>
+                        <a href="#saving"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="403" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:403</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>saving used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="selectedReading"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>selectedReading</b></span>
+                        <a href="#selectedReading"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;AirQualityReading | null&gt;(null)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="398" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:398</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>selected Reading used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="showAddForm"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>showAddForm</b></span>
+                        <a href="#showAddForm"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="407" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:407</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>show Add Form used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="type"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>type</b></span>
+                        <a href="#type"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>string | &quot;pollutant&quot; | &quot;index&quot;</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="423" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:423</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>type used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="updating"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>updating</b></span>
+                        <a href="#updating"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="405" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:405</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>updating used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="value"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                        <span ><b>value</b></span>
+                        <a href="#value"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>        <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>&#x27;&#x27;</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="427" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:427</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>value used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="weatherId"></a>
+                    <span class="name">
+                            <span class="modifier">Protected</span>
+                            <span class="modifier">Readonly</span>
+                        <span ><b>weatherId</b></span>
+                        <a href="#weatherId"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>inject(ActivatedRoute).snapshot.paramMap.get(&#x27;id&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="393" class="link-to-prism">src/app/pages/air-quality/air-quality.ts:393</a></div>
+                        </td>
+                    </tr>
+
+            <tr>
+                <td class="col-md-4">
+                    <div class="io-description"><p>weather Id used by this component or service;</p>
+</div>
+                </td>
+            </tr>
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { HttpErrorResponse } from &#x27;@angular/common/http&#x27;;
+import { Component, OnInit, inject, signal } from &#x27;@angular/core&#x27;;
+import { FormsModule } from &#x27;@angular/forms&#x27;;
+import { ActivatedRoute, RouterLink } from &#x27;@angular/router&#x27;;
+import { AdminOnlyDirective } from &#x27;../../components/admin-only/admin-only.directive&#x27;;
+import type { AirQualityReading, UpdateAirQualityReadingRequest } from &#x27;../../models&#x27;;
+import { ApiService } from &#x27;../../services/api.service&#x27;;
+
+/** Angular class that implements air Quality behavior. */
+@Component({
+  selector: &#x27;app-air-quality&#x27;,
+  imports: [AdminOnlyDirective, FormsModule, RouterLink],
+  template: &#x60;
+    &lt;section aria-labelledby&#x3D;&quot;air-quality-title&quot;&gt;
+      @if (weatherId) {
+        &lt;a class&#x3D;&quot;back&quot; [routerLink]&#x3D;&quot;[&#x27;/weather&#x27;, weatherId]&quot;&gt;← Back to weather record&lt;/a&gt;
+      }
+
+      &lt;header class&#x3D;&quot;page-heading&quot;&gt;
+        &lt;h1 id&#x3D;&quot;air-quality-title&quot;&gt;Air Quality&lt;/h1&gt;
+
+        @if (weatherId) {
+          &lt;button
+            type&#x3D;&quot;button&quot;
+            class&#x3D;&quot;primary&quot;
+            [attr.aria-expanded]&#x3D;&quot;showAddForm()&quot;
+            aria-controls&#x3D;&quot;add-reading-panel&quot;
+            (click)&#x3D;&quot;toggleAddForm()&quot;
+          &gt;
+            {{ showAddForm() ? &#x27;Close&#x27; : &#x27;Add reading&#x27; }}
+          &lt;/button&gt;
+        }
+      &lt;/header&gt;
+
+      @if (feedback()) {
+        &lt;p class&#x3D;&quot;notice&quot; role&#x3D;&quot;status&quot; aria-live&#x3D;&quot;polite&quot;&gt;{{ feedback() }}&lt;/p&gt;
+      }
+
+      @if (weatherId &amp;&amp; showAddForm()) {
+        &lt;section id&#x3D;&quot;add-reading-panel&quot; class&#x3D;&quot;panel&quot; aria-labelledby&#x3D;&quot;reading-form-title&quot;&gt;
+          &lt;h2 id&#x3D;&quot;reading-form-title&quot;&gt;Add an air-quality reading&lt;/h2&gt;
+
+          &lt;form class&#x3D;&quot;inline-form&quot; (ngSubmit)&#x3D;&quot;submitReading()&quot;&gt;
+            &lt;div class&#x3D;&quot;field&quot;&gt;
+              &lt;label for&#x3D;&quot;reading-type&quot;&gt;Reading type&lt;/label&gt;
+              &lt;select
+                id&#x3D;&quot;reading-type&quot;
+                name&#x3D;&quot;type&quot;
+                [ngModel]&#x3D;&quot;type&quot;
+                (change)&#x3D;&quot;onTypeChange($event)&quot;
+                required
+              &gt;
+                &lt;option value&#x3D;&quot;&quot;&gt;Select a type&lt;/option&gt;
+                &lt;option value&#x3D;&quot;pollutant&quot;&gt;Pollutant&lt;/option&gt;
+                &lt;option value&#x3D;&quot;index&quot;&gt;Index&lt;/option&gt;
+              &lt;/select&gt;
+            &lt;/div&gt;
+
+            &lt;div class&#x3D;&quot;field&quot;&gt;
+              &lt;label for&#x3D;&quot;reading-name&quot;&gt;Name&lt;/label&gt;
+              &lt;input
+                id&#x3D;&quot;reading-name&quot;
+                name&#x3D;&quot;name&quot;
+                type&#x3D;&quot;text&quot;
+                maxlength&#x3D;&quot;100&quot;
+                [ngModel]&#x3D;&quot;name&quot;
+                (input)&#x3D;&quot;onNameInput($event)&quot;
+                required
+              /&gt;
+            &lt;/div&gt;
+
+            &lt;div class&#x3D;&quot;field&quot;&gt;
+              &lt;label for&#x3D;&quot;reading-value&quot;&gt;Value&lt;/label&gt;
+              &lt;input
+                id&#x3D;&quot;reading-value&quot;
+                name&#x3D;&quot;value&quot;
+                type&#x3D;&quot;number&quot;
+                min&#x3D;&quot;0&quot;
+                step&#x3D;&quot;any&quot;
+                [ngModel]&#x3D;&quot;value&quot;
+                (input)&#x3D;&quot;onValueInput($event)&quot;
+                required
+              /&gt;
+            &lt;/div&gt;
+
+            &lt;button type&#x3D;&quot;submit&quot; class&#x3D;&quot;primary&quot; [disabled]&#x3D;&quot;saving()&quot;&gt;
+              {{ saving() ? &#x27;Saving...&#x27; : &#x27;Save Reading&#x27; }}
+            &lt;/button&gt;
+          &lt;/form&gt;
+        &lt;/section&gt;
+      }
+
+      @if (readingDetailsLoading()) {
+        &lt;p role&#x3D;&quot;status&quot;&gt;Loading reading details...&lt;/p&gt;
+      }
+
+      @if (readingDetailsError()) {
+        &lt;p role&#x3D;&quot;alert&quot;&gt;{{ readingDetailsError() }}&lt;/p&gt;
+      }
+
+      @if (loading()) {
+        &lt;p role&#x3D;&quot;status&quot;&gt;Loading air-quality readings...&lt;/p&gt;
+      } @else if (error()) {
+        &lt;p role&#x3D;&quot;alert&quot;&gt;{{ error() }}&lt;/p&gt;
+      } @else if (readings().length) {
+        &lt;ul aria-label&#x3D;&quot;Air-quality readings&quot;&gt;
+          @for (reading of readings(); track reading._id) {
+            &lt;li&gt;
+              @if (editingReadingId() &#x3D;&#x3D;&#x3D; reading._id) {
+                &lt;form class&#x3D;&quot;inline-form&quot; (ngSubmit)&#x3D;&quot;updateReading()&quot;&gt;
+                  &lt;div class&#x3D;&quot;field&quot;&gt;
+                    &lt;label for&#x3D;&quot;edit-type&quot;&gt;Reading type&lt;/label&gt;
+                    &lt;select id&#x3D;&quot;edit-type&quot; name&#x3D;&quot;editType&quot; [(ngModel)]&#x3D;&quot;editType&quot; required&gt;
+                      &lt;option value&#x3D;&quot;pollutant&quot;&gt;Pollutant&lt;/option&gt;
+                      &lt;option value&#x3D;&quot;index&quot;&gt;Index&lt;/option&gt;
+                    &lt;/select&gt;
+                  &lt;/div&gt;
+
+                  &lt;div class&#x3D;&quot;field&quot;&gt;
+                    &lt;label for&#x3D;&quot;edit-name&quot;&gt;Name&lt;/label&gt;
+                    &lt;input
+                      id&#x3D;&quot;edit-name&quot;
+                      name&#x3D;&quot;editName&quot;
+                      type&#x3D;&quot;text&quot;
+                      [(ngModel)]&#x3D;&quot;editName&quot;
+                      required
+                      maxlength&#x3D;&quot;100&quot;
+                    /&gt;
+                  &lt;/div&gt;
+
+                  &lt;div class&#x3D;&quot;field&quot;&gt;
+                    &lt;label for&#x3D;&quot;edit-value&quot;&gt;Value&lt;/label&gt;
+                    &lt;input
+                      id&#x3D;&quot;edit-value&quot;
+                      name&#x3D;&quot;editValue&quot;
+                      type&#x3D;&quot;number&quot;
+                      min&#x3D;&quot;0&quot;
+                      step&#x3D;&quot;any&quot;
+                      [(ngModel)]&#x3D;&quot;editValue&quot;
+                      required
+                    /&gt;
+                  &lt;/div&gt;
+
+                  &lt;div class&#x3D;&quot;buttons&quot;&gt;
+                    &lt;button type&#x3D;&quot;submit&quot; class&#x3D;&quot;primary&quot; [disabled]&#x3D;&quot;updating()&quot;&gt;
+                      {{ updating() ? &#x27;Saving...&#x27; : &#x27;Save Changes&#x27; }}
+                    &lt;/button&gt;
+                    &lt;button type&#x3D;&quot;button&quot; (click)&#x3D;&quot;cancelEdit()&quot;&gt;Cancel&lt;/button&gt;
+                  &lt;/div&gt;
+
+                  @if (editFeedback()) {
+                    &lt;p class&#x3D;&quot;field-error&quot; role&#x3D;&quot;alert&quot;&gt;{{ editFeedback() }}&lt;/p&gt;
+                  }
+                &lt;/form&gt;
+              } @else {
+                &lt;div class&#x3D;&quot;row&quot;&gt;
+                  &lt;div class&#x3D;&quot;summary&quot;&gt;
+                    &lt;strong&gt;{{ reading.name }}&lt;/strong&gt;
+                    &lt;span class&#x3D;&quot;badge&quot;&gt;{{ reading.type }}&lt;/span&gt;
+                    &lt;span class&#x3D;&quot;value&quot;&gt;{{ reading.value }}&lt;/span&gt;
+                  &lt;/div&gt;
+
+                  &lt;div class&#x3D;&quot;buttons&quot;&gt;
+                    &lt;button
+                      type&#x3D;&quot;button&quot;
+                      (click)&#x3D;&quot;
+                        selectedReading()?._id &#x3D;&#x3D;&#x3D; reading._id
+                          ? closeDetails()
+                          : viewReading(reading._id)
+                      &quot;
+                      [disabled]&#x3D;&quot;loadingReadingId() &#x3D;&#x3D;&#x3D; reading._id&quot;
+                    &gt;
+                      {{
+                        loadingReadingId() &#x3D;&#x3D;&#x3D; reading._id
+                          ? &#x27;Loading...&#x27;
+                          : selectedReading()?._id &#x3D;&#x3D;&#x3D; reading._id
+                            ? &#x27;Hide details&#x27;
+                            : &#x27;View details&#x27;
+                      }}
+                    &lt;/button&gt;
+
+                    &lt;button
+                      type&#x3D;&quot;button&quot;
+                      (click)&#x3D;&quot;startEdit(reading)&quot;
+                      [disabled]&#x3D;&quot;updating() || deletingReadingId() &#x3D;&#x3D;&#x3D; reading._id&quot;
+                    &gt;
+                      Edit
+                    &lt;/button&gt;
+
+                    &lt;ng-container *appAdminOnly&gt;
+                      &lt;button
+                        type&#x3D;&quot;button&quot;
+                        class&#x3D;&quot;danger&quot;
+                        (click)&#x3D;&quot;deleteReading(reading)&quot;
+                        [disabled]&#x3D;&quot;deletingReadingId() &#x3D;&#x3D;&#x3D; reading._id || updating()&quot;
+                      &gt;
+                        {{ deletingReadingId() &#x3D;&#x3D;&#x3D; reading._id ? &#x27;Deleting...&#x27; : &#x27;Delete&#x27; }}
+                      &lt;/button&gt;
+                    &lt;/ng-container&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+
+                @if (selectedReading(); as selected) {
+                  @if (selected._id &#x3D;&#x3D;&#x3D; reading._id) {
+                    &lt;dl class&#x3D;&quot;details&quot; aria-label&#x3D;&quot;Air-quality reading details&quot;&gt;
+                      &lt;div&gt;&lt;dt&gt;ID&lt;/dt&gt;&lt;dd&gt;{{ selected._id }}&lt;/dd&gt;&lt;/div&gt;
+                      &lt;div&gt;&lt;dt&gt;Name&lt;/dt&gt;&lt;dd&gt;{{ selected.name }}&lt;/dd&gt;&lt;/div&gt;
+                      &lt;div&gt;&lt;dt&gt;Type&lt;/dt&gt;&lt;dd&gt;{{ selected.type }}&lt;/dd&gt;&lt;/div&gt;
+                      &lt;div&gt;&lt;dt&gt;Value&lt;/dt&gt;&lt;dd&gt;{{ selected.value }}&lt;/dd&gt;&lt;/div&gt;
+                    &lt;/dl&gt;
+                  }
+                }
+              }
+            &lt;/li&gt;
+          }
+        &lt;/ul&gt;
+      } @else {
+        &lt;p role&#x3D;&quot;status&quot;&gt;No air-quality readings are available for this weather record.&lt;/p&gt;
+      }
+    &lt;/section&gt;
+  &#x60;,
+  styles: &#x60;
+    :host {
+      display: block;
+    }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      color: #1d4ed8;
+    }
+
+    .back:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .page-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+    }
+
+    .notice {
+      margin: 0 0 1rem;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid #2563eb;
+      background: #eef4ff;
+    }
+
+    .panel {
+      margin-bottom: 1.25rem;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      background: #f8fafd;
+    }
+
+    .panel h2 {
+      margin-top: 0;
+    }
+
+    ul {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      padding: 0.75rem 1rem;
+      border: 1px solid #d7e0ed;
+      background: white;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      padding: 0.125rem 0.5rem;
+      border-radius: 999px;
+      background: #e6edf7;
+      color: #1e3a5f;
+      font-size: 0.8125rem;
+    }
+
+    .value {
+      color: #455468;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e6edf7;
+    }
+
+    .details dt {
+      color: #455468;
+      font-size: 0.8125rem;
+    }
+
+    .details dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.25rem;
+      flex: 1 1 10rem;
+      max-width: 16rem;
+    }
+
+    .field-error {
+      flex-basis: 100%;
+      margin: 0;
+    }
+
+    input,
+    select,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .primary {
+      border: 1px solid #1d4ed8;
+      background: #2563eb;
+      color: white;
+    }
+
+    .danger {
+      border: 1px solid #b91c1c;
+      background: white;
+      color: #b91c1c;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  &#x60;,
+})
+export class AirQuality implements OnInit {
+  /** api used by this component or service; */
+  private readonly api &#x3D; inject(ApiService);
+
+  /** weather Id used by this component or service; */
+  protected readonly weatherId &#x3D; inject(ActivatedRoute).snapshot.paramMap.get(&#x27;id&#x27;);
+
+  /** readings used by this component or service; */
+  protected readings &#x3D; signal&lt;AirQualityReading[]&gt;([]);
+  /** selected Reading used by this component or service; */
+  protected selectedReading &#x3D; signal&lt;AirQualityReading | null&gt;(null);
+
+  /** loading used by this component or service; */
+  protected loading &#x3D; signal(false);
+  /** saving used by this component or service; */
+  protected saving &#x3D; signal(false);
+  /** updating used by this component or service; */
+  protected updating &#x3D; signal(false);
+  /** show Add Form used by this component or service; */
+  protected showAddForm &#x3D; signal(false);
+
+  /** loading Reading Id used by this component or service; */
+  protected loadingReadingId &#x3D; signal&lt;string | null&gt;(null);
+  /** deleting Reading Id used by this component or service; */
+  protected deletingReadingId &#x3D; signal&lt;string | null&gt;(null);
+
+  /** reading Details Loading used by this component or service; */
+  protected readingDetailsLoading &#x3D; signal(false);
+  /** reading Details Error used by this component or service; */
+  protected readingDetailsError &#x3D; signal(&#x27;&#x27;);
+
+  /** error used by this component or service; */
+  protected error &#x3D; signal(&#x27;&#x27;);
+
+  /** type used by this component or service; */
+  protected type: &#x27;&#x27; | &#x27;pollutant&#x27; | &#x27;index&#x27; &#x3D; &#x27;&#x27;;
+  /** name used by this component or service; */
+  protected name &#x3D; &#x27;&#x27;;
+  /** value used by this component or service; */
+  protected value &#x3D; &#x27;&#x27;;
+  /** feedback used by this component or service; */
+  protected feedback &#x3D; signal(&#x27;&#x27;);
+
+  /** editing Reading Id used by this component or service; */
+  protected editingReadingId &#x3D; signal&lt;string | null&gt;(null);
+  /** edit Type used by this component or service; */
+  protected editType: &#x27;pollutant&#x27; | &#x27;index&#x27; &#x3D; &#x27;pollutant&#x27;;
+  /** edit Name used by this component or service; */
+  protected editName &#x3D; &#x27;&#x27;;
+  /** edit Value used by this component or service; */
+  protected editValue &#x3D; &#x27;&#x27;;
+  /** edit Feedback used by this component or service; */
+  protected editFeedback &#x3D; signal(&#x27;&#x27;);
+
+  /**
+   * Runs ng on init data or state.
+   */
+  ngOnInit(): void {
+    if (!this.weatherId) {
+      this.error.set(&#x27;Select a weather record to see its air-quality readings.&#x27;);
+      return;
+    }
+
+    this.loadReadings();
+  }
+
+  /**
+   * Updates toggle add form data or state.
+   */
+  protected toggleAddForm(): void {
+    this.showAddForm.update((open) &#x3D;&gt; !open);
+    this.feedback.set(&#x27;&#x27;);
+  }
+
+  // GET all air-quality readings
+  /**
+   * Retrieves load readings data or state.
+   */
+  private loadReadings(): void {
+    if (!this.weatherId) return;
+
+    this.loading.set(true);
+    this.error.set(&#x27;&#x27;);
+
+    this.api.getAirQualityReadings(this.weatherId).subscribe({
+      next: (response) &#x3D;&gt; {
+        this.readings.set(response.air_quality_readings);
+        this.loading.set(false);
+      },
+      error: (error: unknown) &#x3D;&gt; {
+        this.error.set(this.errorMessage(error, &#x27;Unable to load air-quality readings.&#x27;));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  // GET individual air-quality reading
+  /**
+   * Handles view reading data or state.
+   * @param readingId The air-quality reading identifier.
+   */
+  protected viewReading(readingId: string): void {
+    if (!this.weatherId) return;
+
+    this.loadingReadingId.set(readingId);
+    this.readingDetailsLoading.set(true);
+    this.readingDetailsError.set(&#x27;&#x27;);
+    this.selectedReading.set(null);
+
+    this.api.getAirQualityReading(this.weatherId, readingId).subscribe({
+      next: (response) &#x3D;&gt; {
+        this.selectedReading.set(response.air_quality_reading);
+        this.loadingReadingId.set(null);
+        this.readingDetailsLoading.set(false);
+      },
+      error: (error: unknown) &#x3D;&gt; {
+        this.readingDetailsError.set(this.errorMessage(error, &#x27;Unable to load this reading.&#x27;));
+        this.loadingReadingId.set(null);
+        this.readingDetailsLoading.set(false);
+      },
+    });
+  }
+
+  /**
+   * Handles close details data or state.
+   */
+  protected closeDetails(): void {
+    this.selectedReading.set(null);
+    this.readingDetailsError.set(&#x27;&#x27;);
+  }
+
+  // Start editing
+  /**
+   * Handles start edit data or state.
+   * @param reading The reading value.
+   */
+  protected startEdit(reading: AirQualityReading): void {
+    this.editingReadingId.set(reading._id);
+    this.editType &#x3D; reading.type;
+    this.editName &#x3D; reading.name;
+    this.editValue &#x3D; String(reading.value);
+    this.editFeedback.set(&#x27;&#x27;);
+    this.feedback.set(&#x27;&#x27;);
+  }
+
+  /**
+   * Handles cancel edit data or state.
+   */
+  protected cancelEdit(): void {
+    this.editingReadingId.set(null);
+    this.editType &#x3D; &#x27;pollutant&#x27;;
+    this.editName &#x3D; &#x27;&#x27;;
+    this.editValue &#x3D; &#x27;&#x27;;
+    this.editFeedback.set(&#x27;&#x27;);
+  }
+
+  // PATCH update air-quality reading
+  /**
+   * Updates update reading data or state.
+   */
+  protected updateReading(): void {
+    /** Defines reading Id for application use. */
+const readingId &#x3D; this.editingReadingId();
+    /** Defines reading Value for application use. */
+const readingValue &#x3D; Number(this.editValue);
+
+    if (
+      !this.weatherId ||
+      !readingId ||
+      !this.editName.trim() ||
+      !this.editValue ||
+      !Number.isFinite(readingValue) ||
+      readingValue &lt; 0
+    ) {
+      this.editFeedback.set(&#x27;Enter a valid type, name, and non-negative value.&#x27;);
+      return;
+    }
+
+    /** Defines updated Type for application use. */
+const updatedType &#x3D; this.editType;
+    /** Defines updated Name for application use. */
+const updatedName &#x3D; this.editName.trim();
+    /** Defines updated Value for application use. */
+const updatedValue &#x3D; readingValue;
+
+    /** Defines request for application use. */
+const request: UpdateAirQualityReadingRequest &#x3D; {
+      type: updatedType,
+      name: updatedName,
+      value: updatedValue,
+    };
+
+    this.updating.set(true);
+    this.editFeedback.set(&#x27;&#x27;);
+
+    this.api.updateAirQualityReading(this.weatherId, readingId, request).subscribe({
+      next: () &#x3D;&gt; {
+        this.readings.update((readings) &#x3D;&gt;
+          readings.map((reading) &#x3D;&gt;
+            reading._id &#x3D;&#x3D;&#x3D; readingId
+              ? {
+                  ...reading,
+                  type: updatedType,
+                  name: updatedName,
+                  value: updatedValue,
+                }
+              : reading,
+          ),
+        );
+
+              /** Defines current Selected for application use. */
+  const currentSelected &#x3D; this.selectedReading();
+
+        if (currentSelected?._id &#x3D;&#x3D;&#x3D; readingId) {
+          this.selectedReading.set({
+            ...currentSelected,
+            type: updatedType,
+            name: updatedName,
+            value: updatedValue,
+          });
+        }
+
+        this.updating.set(false);
+        this.cancelEdit();
+        this.feedback.set(&#x27;Air-quality reading updated successfully.&#x27;);
+      },
+      error: (error: unknown) &#x3D;&gt; {
+        this.editFeedback.set(this.errorMessage(error, &#x27;Unable to update this reading.&#x27;));
+        this.updating.set(false);
+      },
+    });
+  }
+
+  // DELETE air-quality reading
+  /**
+   * Deletes delete reading data or state.
+   * @param reading The reading value.
+   */
+  protected deleteReading(reading: AirQualityReading): void {
+    if (!this.weatherId) return;
+
+    /** Defines confirmed for application use. */
+const confirmed &#x3D; confirm(&#x27;Are you sure you want to delete this air-quality reading?&#x27;);
+
+    if (!confirmed) return;
+
+    this.deletingReadingId.set(reading._id);
+    this.feedback.set(&#x27;&#x27;);
+
+    this.api.deleteAirQualityReading(this.weatherId, reading._id).subscribe({
+      next: () &#x3D;&gt; {
+        this.readings.update((readings) &#x3D;&gt; readings.filter((item) &#x3D;&gt; item._id !&#x3D;&#x3D; reading._id));
+
+        if (this.selectedReading()?._id &#x3D;&#x3D;&#x3D; reading._id) {
+          this.selectedReading.set(null);
+        }
+
+        if (this.editingReadingId() &#x3D;&#x3D;&#x3D; reading._id) {
+          this.cancelEdit();
+        }
+
+        this.deletingReadingId.set(null);
+        this.feedback.set(&#x27;Air-quality reading deleted successfully.&#x27;);
+      },
+      error: (error: unknown) &#x3D;&gt; {
+        this.feedback.set(this.errorMessage(error, &#x27;Unable to delete this reading.&#x27;));
+        this.deletingReadingId.set(null);
+      },
+    });
+  }
+
+  /**
+   * Handles on type change data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected onTypeChange(event: Event): void {
+    /** Defines value for application use. */
+const value &#x3D; (event.target as HTMLSelectElement).value;
+    this.type &#x3D; value &#x3D;&#x3D;&#x3D; &#x27;pollutant&#x27; || value &#x3D;&#x3D;&#x3D; &#x27;index&#x27; ? value : &#x27;&#x27;;
+  }
+
+  /**
+   * Handles on name input data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected onNameInput(event: Event): void {
+    this.name &#x3D; (event.target as HTMLInputElement).value;
+  }
+
+  /**
+   * Handles on value input data or state.
+   * @param event The UI event containing the updated value.
+   */
+  protected onValueInput(event: Event): void {
+    this.value &#x3D; (event.target as HTMLInputElement).value;
+  }
+
+  // POST create air-quality reading
+  /**
+   * Creates submit reading data or state.
+   */
+  protected submitReading(): void {
+    /** Defines reading Value for application use. */
+const readingValue &#x3D; Number(this.value);
+
+    if (
+      !this.weatherId ||
+      !this.type ||
+      !this.name.trim() ||
+      !this.value ||
+      !Number.isFinite(readingValue) ||
+      readingValue &lt; 0
+    ) {
+      this.feedback.set(&#x27;Enter a type, name, and valid non-negative value to continue.&#x27;);
+      return;
+    }
+
+    this.saving.set(true);
+    this.feedback.set(&#x27;&#x27;);
+
+    this.api
+      .createAirQualityReading(this.weatherId, {
+        type: this.type,
+        name: this.name.trim(),
+        value: readingValue,
+      })
+      .subscribe({
+        next: (response) &#x3D;&gt; {
+          this.readings.update((readings) &#x3D;&gt; [...readings, response.air_quality_reading]);
+
+          this.feedback.set(&#x27;Reading saved.&#x27;);
+          this.saving.set(false);
+
+          this.type &#x3D; &#x27;&#x27;;
+          this.name &#x3D; &#x27;&#x27;;
+          this.value &#x3D; &#x27;&#x27;;
+          this.showAddForm.set(false);
+        },
+        error: (error: unknown) &#x3D;&gt; {
+          this.feedback.set(this.errorMessage(error, &#x27;Unable to save this reading.&#x27;));
+          this.saving.set(false);
+        },
+      });
+  }
+
+  /**
+   * Runs error message data or state.
+   * @param error The error value.
+   * @param fallback The fallback value.
+   * @returns The result of the operation.
+   */
+  private errorMessage(error: unknown, fallback: string): string {
+    return error instanceof HttpErrorResponse ? (error.error?.message ?? fallback) : fallback;
+  }
+}</code></pre>
+    </div>
+
+
+    <div class="tab-pane fade " id="styleData">
+            <pre class="line-numbers"><code class="language-scss">
+    :host {
+      display: block;
+    }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      color: #1d4ed8;
+    }
+
+    .back:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .page-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+    }
+
+    .notice {
+      margin: 0 0 1rem;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid #2563eb;
+      background: #eef4ff;
+    }
+
+    .panel {
+      margin-bottom: 1.25rem;
+      padding: 1rem;
+      border: 1px solid #d7e0ed;
+      background: #f8fafd;
+    }
+
+    .panel h2 {
+      margin-top: 0;
+    }
+
+    ul {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      padding: 0.75rem 1rem;
+      border: 1px solid #d7e0ed;
+      background: white;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      padding: 0.125rem 0.5rem;
+      border-radius: 999px;
+      background: #e6edf7;
+      color: #1e3a5f;
+      font-size: 0.8125rem;
+    }
+
+    .value {
+      color: #455468;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e6edf7;
+    }
+
+    .details dt {
+      color: #455468;
+      font-size: 0.8125rem;
+    }
+
+    .details dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.25rem;
+      flex: 1 1 10rem;
+      max-width: 16rem;
+    }
+
+    .field-error {
+      flex-basis: 100%;
+      margin: 0;
+    }
+
+    input,
+    select,
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      font: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .primary {
+      border: 1px solid #1d4ed8;
+      background: #2563eb;
+      color: white;
+    }
+
+    .danger {
+      border: 1px solid #b91c1c;
+      background: white;
+      color: #b91c1c;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  
+</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><section aria-labelledby="air-quality-title">  @if (weatherId) {    <a class="back" [routerLink]="[\'/weather\', weatherId]">← Back to weather record</a>  }  <header class="page-heading">    <h1 id="air-quality-title">Air Quality</h1>    @if (weatherId) {      <button        type="button"        class="primary"        [attr.aria-expanded]="showAddForm()"        aria-controls="add-reading-panel"        (click)="toggleAddForm()"      >        {{ showAddForm() ? \'Close\' : \'Add reading\' }}      </button>    }  </header>  @if (feedback()) {    <p class="notice" role="status" aria-live="polite">{{ feedback() }}</p>  }  @if (weatherId && showAddForm()) {    <section id="add-reading-panel" class="panel" aria-labelledby="reading-form-title">      <h2 id="reading-form-title">Add an air-quality reading</h2>      <form class="inline-form" (ngSubmit)="submitReading()">        <div class="field">          <label for="reading-type">Reading type</label>          <select            id="reading-type"            name="type"            [ngModel]="type"            (change)="onTypeChange($event)"            required          >            <option value="">Select a type</option>            <option value="pollutant">Pollutant</option>            <option value="index">Index</option>          </select>        </div>        <div class="field">          <label for="reading-name">Name</label>          <input            id="reading-name"            name="name"            type="text"            maxlength="100"            [ngModel]="name"            (input)="onNameInput($event)"            required          />        </div>        <div class="field">          <label for="reading-value">Value</label>          <input            id="reading-value"            name="value"            type="number"            min="0"            step="any"            [ngModel]="value"            (input)="onValueInput($event)"            required          />        </div>        <button type="submit" class="primary" [disabled]="saving()">          {{ saving() ? \'Saving...\' : \'Save Reading\' }}        </button>      </form>    </section>  }  @if (readingDetailsLoading()) {    <p role="status">Loading reading details...</p>  }  @if (readingDetailsError()) {    <p role="alert">{{ readingDetailsError() }}</p>  }  @if (loading()) {    <p role="status">Loading air-quality readings...</p>  } @else if (error()) {    <p role="alert">{{ error() }}</p>  } @else if (readings().length) {    <ul aria-label="Air-quality readings">      @for (reading of readings(); track reading._id) {        <li>          @if (editingReadingId() === reading._id) {            <form class="inline-form" (ngSubmit)="updateReading()">              <div class="field">                <label for="edit-type">Reading type</label>                <select id="edit-type" name="editType" [(ngModel)]="editType" required>                  <option value="pollutant">Pollutant</option>                  <option value="index">Index</option>                </select>              </div>              <div class="field">                <label for="edit-name">Name</label>                <input                  id="edit-name"                  name="editName"                  type="text"                  [(ngModel)]="editName"                  required                  maxlength="100"                />              </div>              <div class="field">                <label for="edit-value">Value</label>                <input                  id="edit-value"                  name="editValue"                  type="number"                  min="0"                  step="any"                  [(ngModel)]="editValue"                  required                />              </div>              <div class="buttons">                <button type="submit" class="primary" [disabled]="updating()">                  {{ updating() ? \'Saving...\' : \'Save Changes\' }}                </button>                <button type="button" (click)="cancelEdit()">Cancel</button>              </div>              @if (editFeedback()) {                <p class="field-error" role="alert">{{ editFeedback() }}</p>              }            </form>          } @else {            <div class="row">              <div class="summary">                <strong>{{ reading.name }}</strong>                <span class="badge">{{ reading.type }}</span>                <span class="value">{{ reading.value }}</span>              </div>              <div class="buttons">                <button                  type="button"                  (click)="                    selectedReading()?._id === reading._id                      ? closeDetails()                      : viewReading(reading._id)                  "                  [disabled]="loadingReadingId() === reading._id"                >                  {{                    loadingReadingId() === reading._id                      ? \'Loading...\'                      : selectedReading()?._id === reading._id                        ? \'Hide details\'                        : \'View details\'                  }}                </button>                <button                  type="button"                  (click)="startEdit(reading)"                  [disabled]="updating() || deletingReadingId() === reading._id"                >                  Edit                </button>                <ng-container *appAdminOnly>                  <button                    type="button"                    class="danger"                    (click)="deleteReading(reading)"                    [disabled]="deletingReadingId() === reading._id || updating()"                  >                    {{ deletingReadingId() === reading._id ? \'Deleting...\' : \'Delete\' }}                  </button>                </ng-container>              </div>            </div>            @if (selectedReading(); as selected) {              @if (selected._id === reading._id) {                <dl class="details" aria-label="Air-quality reading details">                  <div><dt>ID</dt><dd>{{ selected._id }}</dd></div>                  <div><dt>Name</dt><dd>{{ selected.name }}</dd></div>                  <div><dt>Type</dt><dd>{{ selected.type }}</dd></div>                  <div><dt>Value</dt><dd>{{ selected.value }}</dd></div>                </dl>              }            }          }        </li>      }    </ul>  } @else {    <p role="status">No air-quality readings are available for this weather record.</p>  }</section></div>'
+    var COMPONENTS = [{'name': 'Account', 'selector': 'app-account'},{'name': 'AdminUsers', 'selector': 'app-admin-users'},{'name': 'AirQuality', 'selector': 'app-air-quality'},{'name': 'Analytics', 'selector': 'app-analytics'},{'name': 'App', 'selector': 'app-root'},{'name': 'AppShell', 'selector': 'app-shell'},{'name': 'AstronomicalEvents', 'selector': 'app-astronomical-events'},{'name': 'Comparison', 'selector': 'app-comparison'},{'name': 'Favourites', 'selector': 'app-favourites'},{'name': 'Home', 'selector': 'app-home'},{'name': 'LocationSuggestions', 'selector': 'app-location-suggestions'},{'name': 'Login', 'selector': 'app-login'},{'name': 'MonthlyTrendChart', 'selector': 'app-monthly-trend-chart'},{'name': 'NearbyWeather', 'selector': 'app-nearby-weather'},{'name': 'NotFound', 'selector': 'app-not-found'},{'name': 'PasswordStrength', 'selector': 'app-password-strength'},{'name': 'Profile', 'selector': 'app-profile'},{'name': 'TemperatureColor', 'selector': 'app-temperature-color'},{'name': 'TokenExpiration', 'selector': 'app-token-expiration'},{'name': 'Weather', 'selector': 'app-weather'},{'name': 'WeatherDetails', 'selector': 'app-weather-details'},{'name': 'WeatherSearch', 'selector': 'app-weather-search'}];
+    var DIRECTIVES = [{'name': 'AdminOnlyDirective', 'selector': '[appAdminOnly]'}];
+    var ACTUAL_COMPONENT = {'name': 'AirQuality'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'AirQuality.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var updateDarkModeSwitchOffset = function () {
+                    var content = document.querySelector('.content');
+                    var scrollbarWidth = 0;
+
+                    if (content) {
+                         scrollbarWidth = Math.max(0, content.offsetWidth - content.clientWidth);
+                    }
+
+                    document.documentElement.style.setProperty(
+                         '--content-scrollbar-width',
+                         scrollbarWidth + 'px'
+                    );
+               };
+
+               updateDarkModeSwitchOffset();
+               requestAnimationFrame(updateDarkModeSwitchOffset);
+               window.addEventListener('resize', updateDarkModeSwitchOffset);
+
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>
